@@ -1,0 +1,472 @@
+import type {
+  ChallengeMonthStatus,
+  CheckInDataResponse,
+  ChallengeRunDataResponse,
+  CheckpointDataResponse,
+} from "@map-gallery/shared";
+import { Hono, type Context } from "hono";
+import {
+  deriveRunStatus,
+  localDateString,
+  monthKeyOf,
+  monthStatusForRuns,
+  nextMidnightUtc,
+} from "../challenge-time";
+import {
+  getActiveRun,
+  getChallengeEvent,
+  getCheckInByClientToken,
+  getCheckInsWithPhotos,
+  getCheckpoint,
+  getEventCheckpoints,
+  getRunById,
+  getRunsForMonth,
+  getStampCount,
+  listChallengeEventsByArea,
+  performCheckIn,
+  type ChallengeRunRow,
+  type CheckInRow,
+} from "../data/challenges";
+import { areaExists } from "../data/areas";
+import { haversineMeters } from "../geo";
+import { fail, readJsonObject } from "./errors";
+import { isNonEmptyString, isValidDateString } from "./validators";
+
+const FRESH_FIX_WINDOW_MS = 60_000;
+const MAX_FUTURE_SKEW_MS = 15_000;
+const MAX_CLIENT_TOKEN_LENGTH = 200;
+const MONTH_KEY_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
+
+export const challengesRoute = new Hono();
+
+type CheckInWithPhoto = {
+  checkIn: CheckInRow;
+  photo: { id: string; image: string } | null;
+};
+
+function toCheckpointResponse(
+  checkpoint: ReturnType<typeof getEventCheckpoints>[number],
+): CheckpointDataResponse {
+  return {
+    id: checkpoint.id,
+    eventId: checkpoint.eventId,
+    seq: checkpoint.seq,
+    name: checkpoint.name,
+    intro: checkpoint.intro,
+    photoHint: checkpoint.photoHint,
+    displayX: checkpoint.displayX,
+    displayY: checkpoint.displayY,
+    latitude: checkpoint.latitude,
+    longitude: checkpoint.longitude,
+    coordsSource: checkpoint.coordsSource,
+    coordsVerified: checkpoint.coordsVerified,
+    radiusMeters: checkpoint.radiusMeters,
+    maxAccuracyMeters: checkpoint.maxAccuracyMeters,
+  };
+}
+
+function toRunResponse(
+  run: ChallengeRunRow,
+  stampCount: number,
+  now: Date,
+): ChallengeRunDataResponse {
+  return {
+    id: run.id,
+    eventId: run.eventId,
+    monthKey: run.monthKey,
+    challengeDate: run.challengeDate,
+    attemptNo: run.attemptNo,
+    startedAt: run.startedAt,
+    deadlineAt: run.deadlineAt,
+    status: deriveRunStatus(run, now),
+    completedAt: run.completedAt,
+    stampCount,
+  };
+}
+
+function toCheckInResponse(row: CheckInWithPhoto): CheckInDataResponse {
+  return {
+    id: row.checkIn.id,
+    runId: row.checkIn.runId,
+    checkpointId: row.checkIn.checkpointId,
+    photo: row.photo,
+    acceptedAt: row.checkIn.acceptedAt,
+    distanceMeters: row.checkIn.distanceMeters,
+    accuracyMeters: row.checkIn.accuracyMeters,
+  };
+}
+
+function monthStatus(
+  eventId: string,
+  timeZone: string,
+  now: Date,
+): { monthKey: string; status: ChallengeMonthStatus } {
+  const monthKey = monthKeyOf(localDateString(now, timeZone));
+  const runs = getRunsForMonth(eventId, monthKey);
+
+  return {
+    monthKey,
+    status: monthStatusForRuns(
+      runs.map((run) => deriveRunStatus(run, now)),
+      monthKey,
+      monthKey,
+    ),
+  };
+}
+
+function isFiniteNumber(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value);
+}
+
+/** GET /areas/:areaId/challenges — mounted under /areas. */
+export function listAreaChallenges(context: Context) {
+  const areaId = context.req.param("areaId") ?? "";
+
+  if (!areaId || !areaExists(areaId)) {
+    return fail(context, 404, "AREA_NOT_FOUND", "Area not found.");
+  }
+
+  const now = new Date();
+  const events = listChallengeEventsByArea(areaId).map((event) => {
+    const { status } = monthStatus(event.id, event.timeZone, now);
+
+    return {
+      id: event.id,
+      areaId: event.areaId,
+      title: event.title,
+      description: event.description,
+      coverImage: event.coverImage,
+      refDistanceKm: event.refDistanceKm,
+      checkpointCount: event.checkpointCount,
+      monthStatus: status,
+    };
+  });
+
+  return context.json({ areaId, events });
+}
+
+challengesRoute.get("/:eventId", (context) => {
+  const event = getChallengeEvent(context.req.param("eventId"));
+
+  if (!event) {
+    return fail(
+      context,
+      404,
+      "CHALLENGE_NOT_FOUND",
+      "Challenge event not found.",
+    );
+  }
+
+  const now = new Date();
+  const { status } = monthStatus(event.id, event.timeZone, now);
+  const activeRun = getActiveRun(event.id);
+  const currentRun =
+    activeRun && deriveRunStatus(activeRun, now) === "active"
+      ? activeRun
+      : null;
+
+  return context.json({
+    id: event.id,
+    areaId: event.areaId,
+    title: event.title,
+    description: event.description,
+    coverImage: event.coverImage,
+    routeImage: event.routeImage,
+    refDistanceKm: event.refDistanceKm,
+    rulesVersion: event.rulesVersion,
+    timeZone: event.timeZone,
+    disclaimer: event.disclaimer,
+    checkpoints: getEventCheckpoints(event.id).map(toCheckpointResponse),
+    currentRun: currentRun
+      ? toRunResponse(currentRun, getStampCount(currentRun.id), now)
+      : null,
+    currentMonthStatus: status,
+  });
+});
+
+challengesRoute.get("/:eventId/months/:monthKey", (context) => {
+  const event = getChallengeEvent(context.req.param("eventId"));
+
+  if (!event) {
+    return fail(
+      context,
+      404,
+      "CHALLENGE_NOT_FOUND",
+      "Challenge event not found.",
+    );
+  }
+
+  const monthKey = context.req.param("monthKey");
+
+  if (!MONTH_KEY_PATTERN.test(monthKey)) {
+    return fail(
+      context,
+      400,
+      "INVALID_QUERY",
+      "monthKey must use the YYYY-MM format.",
+    );
+  }
+
+  const now = new Date();
+  const currentMonthKey = monthKeyOf(
+    localDateString(now, event.timeZone),
+  );
+  const runs = getRunsForMonth(event.id, monthKey);
+  const checkInsByRun = new Map<string, CheckInWithPhoto[]>();
+
+  for (const row of getCheckInsWithPhotos(runs.map((run) => run.id))) {
+    const list = checkInsByRun.get(row.checkIn.runId) ?? [];
+    list.push(row);
+    checkInsByRun.set(row.checkIn.runId, list);
+  }
+
+  const runResponses = runs.map((run) => ({
+    ...toRunResponse(run, checkInsByRun.get(run.id)?.length ?? 0, now),
+    checkIns: (checkInsByRun.get(run.id) ?? []).map(toCheckInResponse),
+  }));
+
+  return context.json({
+    eventId: event.id,
+    monthKey,
+    monthStatus: monthStatusForRuns(
+      runs.map((run) => deriveRunStatus(run, now)),
+      monthKey,
+      currentMonthKey,
+    ),
+    runs: runResponses,
+  });
+});
+
+challengesRoute.post("/:eventId/check-ins", async (context) => {
+  const event = getChallengeEvent(context.req.param("eventId"));
+
+  if (!event) {
+    return fail(
+      context,
+      404,
+      "CHALLENGE_NOT_FOUND",
+      "Challenge event not found.",
+    );
+  }
+
+  const parsedBody = await readJsonObject(context);
+
+  if (!parsedBody.ok) {
+    return parsedBody.response;
+  }
+
+  const { checkpointId, image, gps, clientToken } = parsedBody.payload;
+
+  if (!isNonEmptyString(checkpointId)) {
+    return fail(
+      context,
+      400,
+      "INVALID_BODY",
+      "checkpointId must be a non-empty string.",
+    );
+  }
+
+  if (
+    !isNonEmptyString(image) ||
+    !image.startsWith("/uploads/")
+  ) {
+    return fail(
+      context,
+      400,
+      "INVALID_BODY",
+      "image must be an uploaded image path.",
+    );
+  }
+
+  if (
+    !isNonEmptyString(clientToken) ||
+    clientToken.length > MAX_CLIENT_TOKEN_LENGTH
+  ) {
+    return fail(
+      context,
+      400,
+      "INVALID_BODY",
+      `clientToken must be a non-empty string of at most ${MAX_CLIENT_TOKEN_LENGTH} characters.`,
+    );
+  }
+
+  if (!gps || typeof gps !== "object" || Array.isArray(gps)) {
+    return fail(
+      context,
+      400,
+      "INVALID_BODY",
+      "gps must be an object with lat, lng, accuracyMeters, and observedAt.",
+    );
+  }
+
+  const { lat, lng, accuracyMeters, observedAt } = gps as Record<
+    string,
+    unknown
+  >;
+
+  if (
+    !isFiniteNumber(lat) ||
+    lat < -90 ||
+    lat > 90 ||
+    !isFiniteNumber(lng) ||
+    lng < -180 ||
+    lng > 180 ||
+    !isFiniteNumber(accuracyMeters) ||
+    accuracyMeters < 0
+  ) {
+    return fail(
+      context,
+      400,
+      "INVALID_BODY",
+      "gps must contain finite lat, lng, and a non-negative accuracyMeters.",
+    );
+  }
+
+  if (!isNonEmptyString(observedAt) || !isValidDateString(observedAt)) {
+    return fail(
+      context,
+      400,
+      "INVALID_BODY",
+      "gps.observedAt must be a valid date string.",
+    );
+  }
+
+  const checkpoint = getCheckpoint(checkpointId);
+
+  if (!checkpoint || checkpoint.eventId !== event.id) {
+    return fail(
+      context,
+      404,
+      "CHALLENGE_NOT_FOUND",
+      "Checkpoint not found for this challenge.",
+    );
+  }
+
+  if (checkpoint.latitude === null || checkpoint.longitude === null) {
+    return fail(
+      context,
+      422,
+      "CHECKPOINT_UNVERIFIED",
+      "Checkpoint coordinates are not confirmed yet.",
+    );
+  }
+
+  const now = new Date();
+  const existing = getCheckInByClientToken(clientToken);
+
+  if (existing) {
+    const run = getRunById(existing.checkIn.runId);
+
+    if (!run) {
+      return fail(
+        context,
+        500,
+        "INTERNAL_ERROR",
+        "Check-in record is incomplete.",
+      );
+    }
+
+    return context.json(
+      {
+        checkIn: toCheckInResponse(existing),
+        run: toRunResponse(
+          run,
+          getStampCount(run.id),
+          now,
+        ),
+        completed: run.status === "completed",
+      },
+      200,
+    );
+  }
+
+  const fixAgeMs = now.getTime() - new Date(observedAt).getTime();
+
+  if (
+    fixAgeMs > FRESH_FIX_WINDOW_MS ||
+    fixAgeMs < -MAX_FUTURE_SKEW_MS
+  ) {
+    return fail(
+      context,
+      422,
+      "STALE_FIX",
+      "GPS fix is too old; get a fresh fix and try again.",
+    );
+  }
+
+  if (accuracyMeters > checkpoint.maxAccuracyMeters) {
+    return fail(
+      context,
+      422,
+      "ACCURACY_TOO_LOW",
+      `GPS accuracy ${Math.round(accuracyMeters)} m exceeds the ${checkpoint.maxAccuracyMeters} m limit for this checkpoint.`,
+    );
+  }
+
+  const distanceMeters = haversineMeters(
+    lat,
+    lng,
+    checkpoint.latitude,
+    checkpoint.longitude,
+  );
+
+  if (distanceMeters > checkpoint.radiusMeters) {
+    return fail(
+      context,
+      422,
+      "OUT_OF_RANGE",
+      `You are about ${Math.round(distanceMeters)} m from the checkpoint (limit ${checkpoint.radiusMeters} m).`,
+    );
+  }
+
+  const localDate = localDateString(now, event.timeZone);
+  const monthKey = monthKeyOf(localDate);
+
+  const result = performCheckIn({
+    event,
+    checkpoint,
+    image,
+    distanceMeters,
+    accuracyMeters,
+    clientToken,
+    now,
+    localDate,
+    monthKey,
+    deadlineAt: nextMidnightUtc(localDate, event.timeZone),
+    checkpointTotal: getEventCheckpoints(event.id).length,
+  });
+
+  if (!result.ok) {
+    if (result.code === "MONTH_COMPLETED") {
+      return fail(
+        context,
+        409,
+        "MONTH_COMPLETED",
+        "This month's challenge is already completed.",
+      );
+    }
+
+    return fail(
+      context,
+      409,
+      "ALREADY_CHECKED_IN",
+      "This checkpoint is already stamped in the current run.",
+    );
+  }
+
+  const run = result.run;
+
+  return context.json(
+    {
+      checkIn: toCheckInResponse({
+        checkIn: result.checkIn,
+        photo: result.checkIn.photoId
+          ? { id: result.checkIn.photoId, image }
+          : null,
+      }),
+      run: toRunResponse(run, getStampCount(run.id), now),
+      completed: result.completed,
+    },
+    201,
+  );
+});

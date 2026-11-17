@@ -6,6 +6,7 @@ import {
   upsertAreaContent,
 } from "../data/areas";
 import { getPhoto } from "../data/photos";
+import { listAreaChallenges } from "./challenges";
 import { fail, readJsonObject } from "./errors";
 import { isNullableString } from "./validators";
 
@@ -24,6 +25,8 @@ areasRoute.get("/:areaId", (context) => {
 
   return context.json(item);
 });
+
+areasRoute.get("/:areaId/challenges", listAreaChallenges);
 
 areasRoute.patch("/:areaId/content", async (context) => {
   const areaId = context.req.param("areaId");

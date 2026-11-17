@@ -5,6 +5,7 @@ export type ChallengeMonthStatus =
   | "in_progress"
   | "retry_ready"
   | "completed"
+  | "expired"
   | "not_joined"
   | "unavailable";
 

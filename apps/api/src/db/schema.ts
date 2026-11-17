@@ -167,7 +167,9 @@ export const challengeRuns = sqliteTable(
     attemptNo: integer("attempt_no").notNull(),
     startedAt: text("started_at").notNull(),
     deadlineAt: text("deadline_at").notNull(),
-    status: text("status", { enum: ["active", "completed"] }).notNull(),
+    status: text("status", {
+      enum: ["active", "completed", "expired"],
+    }).notNull(),
     completedAt: text("completed_at"),
     rulesVersion: integer("rules_version").notNull(),
     createdAt: text("created_at").notNull(),

@@ -4,6 +4,7 @@ import { serveStatic } from "@hono/node-server/serve-static";
 import { isAdminAuthorized, requireAdmin } from "./auth";
 import { fail } from "./routes/errors";
 import { areasRoute } from "./routes/areas";
+import { challengesRoute } from "./routes/challenges";
 import { collectionPhotosRoute } from "./routes/collection-photos";
 import { collectionsRoute } from "./routes/collections";
 import { photosRoute } from "./routes/photos";
@@ -46,6 +47,7 @@ app.route("/api/v1/collections", collectionsRoute);
 app.route("/api/v1/collection-photos", collectionPhotosRoute);
 app.route("/api/v1/photos", photosRoute);
 app.route("/api/v1/uploads", uploadsRoute);
+app.route("/api/v1/challenges", challengesRoute);
 
 app.all("/api/*", (context) => {
   return fail(context, 404, "NOT_FOUND", "API route not found.");
