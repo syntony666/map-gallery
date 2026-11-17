@@ -1,6 +1,9 @@
+import { sql } from "drizzle-orm";
 import {
   index,
+  integer,
   primaryKey,
+  real,
   sqliteTable,
   text,
   uniqueIndex,
@@ -98,5 +101,120 @@ export const photoCollections = sqliteTable(
       columns: [table.photoId, table.collectionId],
     }),
     index("photo_collections_collection_id_idx").on(table.collectionId),
+  ],
+);
+
+export const challengeEvents = sqliteTable("challenge_events", {
+  id: text("id").primaryKey(),
+  areaId: text("area_id")
+    .notNull()
+    .references(() => areas.id, {
+      onDelete: "cascade",
+      onUpdate: "cascade",
+    }),
+  title: text("title").notNull(),
+  description: text("description"),
+  coverImage: text("cover_image"),
+  routeImage: text("route_image"),
+  refDistanceKm: real("ref_distance_km"),
+  rulesVersion: integer("rules_version").notNull().default(1),
+  timeZone: text("time_zone").notNull().default("Asia/Taipei"),
+  disclaimer: text("disclaimer"),
+  createdAt: text("created_at").notNull(),
+  updatedAt: text("updated_at").notNull(),
+});
+
+export const checkpoints = sqliteTable(
+  "checkpoints",
+  {
+    id: text("id").primaryKey(),
+    eventId: text("event_id")
+      .notNull()
+      .references(() => challengeEvents.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    seq: integer("seq").notNull(),
+    name: text("name").notNull(),
+    intro: text("intro"),
+    photoHint: text("photo_hint"),
+    displayX: real("display_x"),
+    displayY: real("display_y"),
+    latitude: real("latitude"),
+    longitude: real("longitude"),
+    coordsSource: text("coords_source"),
+    coordsVerified: integer("coords_verified", { mode: "boolean" })
+      .notNull()
+      .default(false),
+    radiusMeters: real("radius_meters").notNull().default(150),
+    maxAccuracyMeters: real("max_accuracy_meters").notNull().default(80),
+  },
+  (table) => [index("checkpoints_event_id_idx").on(table.eventId)],
+);
+
+export const challengeRuns = sqliteTable(
+  "challenge_runs",
+  {
+    id: text("id").primaryKey(),
+    eventId: text("event_id")
+      .notNull()
+      .references(() => challengeEvents.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    monthKey: text("month_key").notNull(),
+    challengeDate: text("challenge_date").notNull(),
+    attemptNo: integer("attempt_no").notNull(),
+    startedAt: text("started_at").notNull(),
+    deadlineAt: text("deadline_at").notNull(),
+    status: text("status", { enum: ["active", "completed"] }).notNull(),
+    completedAt: text("completed_at"),
+    rulesVersion: integer("rules_version").notNull(),
+    createdAt: text("created_at").notNull(),
+    updatedAt: text("updated_at").notNull(),
+  },
+  (table) => [
+    index("challenge_runs_event_month_idx").on(table.eventId, table.monthKey),
+    uniqueIndex("challenge_runs_active_unique")
+      .on(table.eventId)
+      .where(sql`${table.status} = 'active'`),
+    uniqueIndex("challenge_runs_completed_month_unique")
+      .on(table.eventId, table.monthKey)
+      .where(sql`${table.status} = 'completed'`),
+  ],
+);
+
+export const checkIns = sqliteTable(
+  "check_ins",
+  {
+    id: text("id").primaryKey(),
+    runId: text("run_id")
+      .notNull()
+      .references(() => challengeRuns.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    checkpointId: text("checkpoint_id")
+      .notNull()
+      .references(() => checkpoints.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    photoId: text("photo_id").references(() => photos.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    acceptedAt: text("accepted_at").notNull(),
+    distanceMeters: real("distance_meters"),
+    accuracyMeters: real("accuracy_meters"),
+    clientToken: text("client_token").notNull(),
+  },
+  (table) => [
+    index("check_ins_run_id_idx").on(table.runId),
+    uniqueIndex("check_ins_run_checkpoint_unique").on(
+      table.runId,
+      table.checkpointId,
+    ),
+    uniqueIndex("check_ins_client_token_unique").on(table.clientToken),
   ],
 );

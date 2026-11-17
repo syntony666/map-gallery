@@ -1,0 +1,113 @@
+export type ChallengeRunStatus = "active" | "completed" | "expired";
+
+export type ChallengeMonthStatus =
+  | "not_started"
+  | "in_progress"
+  | "retry_ready"
+  | "completed"
+  | "not_joined"
+  | "unavailable";
+
+export type CheckpointDataResponse = {
+  id: string;
+  eventId: string;
+  seq: number;
+  name: string;
+  intro: string | null;
+  photoHint: string | null;
+  displayX: number | null;
+  displayY: number | null;
+  latitude: number | null;
+  longitude: number | null;
+  coordsSource: string | null;
+  coordsVerified: boolean;
+  radiusMeters: number;
+  maxAccuracyMeters: number;
+};
+
+export type ChallengeRunDataResponse = {
+  id: string;
+  eventId: string;
+  monthKey: string;
+  challengeDate: string;
+  attemptNo: number;
+  startedAt: string;
+  deadlineAt: string;
+  status: ChallengeRunStatus;
+  completedAt: string | null;
+  stampCount: number;
+};
+
+export type CheckInDataResponse = {
+  id: string;
+  runId: string;
+  checkpointId: string;
+  photo: { id: string; image: string } | null;
+  acceptedAt: string;
+  distanceMeters: number | null;
+  accuracyMeters: number | null;
+};
+
+export type ChallengeEventSummaryDataResponse = {
+  id: string;
+  areaId: string;
+  title: string;
+  description: string | null;
+  coverImage: string | null;
+  refDistanceKm: number | null;
+  checkpointCount: number;
+  monthStatus: ChallengeMonthStatus;
+};
+
+export type ChallengeEventDataResponse = {
+  id: string;
+  areaId: string;
+  title: string;
+  description: string | null;
+  coverImage: string | null;
+  routeImage: string | null;
+  refDistanceKm: number | null;
+  rulesVersion: number;
+  timeZone: string;
+  disclaimer: string | null;
+  checkpoints: CheckpointDataResponse[];
+  currentRun: ChallengeRunDataResponse | null;
+  currentMonthStatus: ChallengeMonthStatus;
+};
+
+export type ChallengeAreaOverviewDataResponse = {
+  areaId: string;
+  events: ChallengeEventSummaryDataResponse[];
+};
+
+export type ChallengeRunWithCheckInsDataResponse =
+  ChallengeRunDataResponse & {
+    checkIns: CheckInDataResponse[];
+  };
+
+export type ChallengeMonthDataResponse = {
+  eventId: string;
+  monthKey: string;
+  monthStatus: ChallengeMonthStatus;
+  runs: ChallengeRunWithCheckInsDataResponse[];
+};
+
+export type CheckInGpsFix = {
+  lat: number;
+  lng: number;
+  accuracyMeters: number;
+  observedAt: string;
+};
+
+export type CreateCheckInRequest = {
+  checkpointId: string;
+  image: string;
+  gps: CheckInGpsFix;
+  clientToken: string;
+};
+
+export type CreateCheckInDataResponse = {
+  checkIn: CheckInDataResponse;
+  run: ChallengeRunDataResponse;
+  completed: boolean;
+};
