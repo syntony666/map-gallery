@@ -1,4 +1,5 @@
 import { useLocation, useNavigate, useParams } from "react-router";
+import { ChallengeEntryCard } from "../components/challenge/ChallengeEntries";
 import { BottomBar } from "../components/common/BottomBar";
 import { BottomBarOverlay } from "../components/common/BottomBarOverlay";
 import { BottomBarStack } from "../components/common/BottomBarStack";
@@ -206,6 +207,8 @@ function AreaContent({ areaId, initialCollectionId }: AreaContentProps) {
         }
         buttonGroup={titleButtons}
       />
+
+      <ChallengeEntryCard areaId={area.id} />
 
       {UI.isAreaEditMode && draftDescription !== null ? (
         <textarea

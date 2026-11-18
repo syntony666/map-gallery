@@ -1,0 +1,113 @@
+import { useState } from "react";
+import { useParams } from "react-router";
+import { MonthStatusBadge } from "../components/challenge/MonthStatusBadge";
+import { StampGrid } from "../components/challenge/StampGrid";
+import { EmptyState } from "../components/common/EmptyState";
+import { TitleBar } from "../components/common/TitleBar";
+import { useAsyncData } from "../hooks/useAsyncData";
+import { useDocumentTitle } from "../hooks/useDocumentTitle";
+import { challengeStore } from "../stores/challenge.store";
+import { monthKeyLabel, RUN_STATUS_LABEL } from "../utils/challenge";
+
+const EMPTY_HINT: Record<string, string> = {
+  not_started: "本月尚未開始挑戰",
+  not_joined: "這個月沒有挑戰紀錄",
+  unavailable: "這個月份尚未開放",
+};
+
+export function ChallengeMonthPage() {
+  const { areaId, eventId, monthKey } = useParams();
+  const [selectedRunId, setSelectedRunId] = useState<string | null>(null);
+
+  const { status, data, error } = useAsyncData(async () => {
+    const [event, month] = await Promise.all([
+      challengeStore.getChallengeEvent(eventId ?? ""),
+      challengeStore.getChallengeMonth(eventId ?? "", monthKey ?? ""),
+    ]);
+
+    return { event, month };
+  }, [eventId, monthKey]);
+
+  useDocumentTitle(
+    monthKey ? `${monthKeyLabel(monthKey)}挑戰相簿` : "挑戰相簿",
+  );
+
+  if (status === "error") {
+    return (
+      <main className="grid content-start gap-4">
+        <TitleBar areaName="挑戰相簿" />
+        <EmptyState title="無法載入挑戰相簿" description={error ?? ""} />
+      </main>
+    );
+  }
+
+  if (!data) {
+    return (
+      <main className="grid content-start gap-4">
+        <TitleBar areaName="挑戰相簿" />
+        <EmptyState title="" description="載入中..." />
+      </main>
+    );
+  }
+
+  const { event, month } = data;
+  const selectedRun =
+    month.runs.find((run) => run.id === selectedRunId) ??
+    month.runs[month.runs.length - 1];
+
+  return (
+    <main className="grid content-start gap-4 pb-8">
+      <TitleBar
+        areaName={`${monthKeyLabel(month.monthKey)}挑戰相簿`}
+        description={event.title}
+      />
+
+      <MonthStatusBadge status={month.monthStatus} />
+
+      {month.runs.length === 0 && (
+        <EmptyState
+          title=""
+          description={EMPTY_HINT[month.monthStatus] ?? "這個月沒有挑戰紀錄"}
+        />
+      )}
+
+      {month.runs.length > 1 && (
+        <div className="flex flex-wrap gap-2">
+          {month.runs.map((run) => (
+            <button
+              key={run.id}
+              type="button"
+              onClick={() => setSelectedRunId(run.id)}
+              className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
+                run.id === selectedRun?.id
+                  ? "bg-amber-200 text-amber-950"
+                  : "bg-slate-100 text-ink-muted hover:bg-slate-200"
+              }`}
+            >
+              第 {run.attemptNo} 次挑戰
+            </button>
+          ))}
+        </div>
+      )}
+
+      {selectedRun && (
+        <section className="grid gap-3">
+          <p className="text-sm text-ink-muted">
+            第 {selectedRun.attemptNo} 次挑戰・
+            {RUN_STATUS_LABEL[selectedRun.status]}・ 已收集{" "}
+            {selectedRun.stampCount}／{event.checkpoints.length} 章・ 挑戰日{" "}
+            {selectedRun.challengeDate}
+            {selectedRun.completedAt &&
+              `・完成於 ${selectedRun.completedAt.slice(0, 10)}`}
+          </p>
+
+          <StampGrid
+            areaId={areaId ?? event.areaId}
+            checkpoints={event.checkpoints}
+            checkIns={selectedRun.checkIns}
+          />
+        </section>
+      )}
+    </main>
+  );
+}

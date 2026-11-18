@@ -1,0 +1,48 @@
+import type {
+  ChallengeMonthStatus,
+  ChallengeRunStatus,
+} from "@map-gallery/shared";
+import type { IconName } from "../components/common/Icon";
+
+/** Only this area has challenge events today; entry points stay hidden elsewhere. */
+export const CHALLENGE_AREA_ID = "taipei-city";
+
+const TAIPEI_ZONE = "Asia/Taipei";
+
+export function taipeiMonthKey(now = new Date()): string {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: TAIPEI_ZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(now);
+  const get = (type: string) =>
+    parts.find((part) => part.type === type)?.value ?? "";
+
+  return `${get("year")}-${get("month")}`;
+}
+
+export function monthKeyLabel(monthKey: string): string {
+  const [year, month] = monthKey.split("-");
+
+  return `${year} 年 ${Number(month)} 月`;
+}
+
+export const MONTH_STATUS_UI: Record<
+  ChallengeMonthStatus,
+  { icon: IconName; label: string }
+> = {
+  not_started: { icon: "bi-flag", label: "本月尚未開始挑戰" },
+  in_progress: { icon: "bi-bicycle", label: "進行中" },
+  retry_ready: { icon: "bi-arrow-repeat", label: "上次未完成・可隨時再試" },
+  completed: { icon: "bi-check-circle", label: "本月已完成" },
+  expired: { icon: "bi-clock", label: "當月未完成" },
+  not_joined: { icon: "bi-calendar3", label: "未參與" },
+  unavailable: { icon: "bi-lock", label: "尚未開放" },
+};
+
+export const RUN_STATUS_LABEL: Record<ChallengeRunStatus, string> = {
+  active: "進行中",
+  completed: "已完成",
+  expired: "未完成",
+};

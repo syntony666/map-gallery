@@ -5,6 +5,9 @@ import {
 } from "react-router";
 import { HomePage } from "./pages/HomePage";
 import { AreaPage } from "./pages/AreaPage";
+import { ChallengeEventPage } from "./pages/ChallengeEventPage";
+import { ChallengeMonthPage } from "./pages/ChallengeMonthPage";
+import { ChallengesOverviewPage } from "./pages/ChallengesOverviewPage";
 import { PhotoDetailPage } from "./pages/PhotoDetailPage";
 import { PhotoEditPage } from "./pages/PhotoEditPage";
 
@@ -28,6 +31,18 @@ export const router = createBrowserRouter([
   {
     path: "/area/:areaId/photo/:photoId/edit",
     Component: PhotoEditPage,
+  },
+  {
+    path: "/area/:areaId/challenges",
+    Component: ChallengesOverviewPage,
+  },
+  {
+    path: "/area/:areaId/challenges/:eventId",
+    Component: ChallengeEventPage,
+  },
+  {
+    path: "/area/:areaId/challenges/:eventId/months/:monthKey",
+    Component: ChallengeMonthPage,
   },
 ]);
 

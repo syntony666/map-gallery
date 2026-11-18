@@ -1,4 +1,5 @@
 import type { Area } from "../../types/gallery.type";
+import { ChallengeLinkButton } from "../challenge/ChallengeEntries";
 import { Button } from "../common/Button";
 import { AreaCover } from "./AreaCover";
 import { Icon } from "../common/Icon";
@@ -54,6 +55,8 @@ export function DistrictInfo({
           className="mt-1 w-fit"
         />
       )}
+
+      <ChallengeLinkButton areaId={area.id} />
     </div>
   );
 }

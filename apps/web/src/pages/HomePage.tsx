@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { ChallengeFlagButton } from "../components/challenge/ChallengeEntries";
 import { ReadonlyToggle } from "../components/common/ReadonlyToggle";
 import {
   AllRegionsButton,
@@ -36,6 +37,7 @@ export function HomePage() {
           selectedAreaId={selectedArea?.id ?? null}
           onSelectArea={selectArea}
         />
+        <ChallengeFlagButton />
         <DistrictPanel
           area={selectedArea}
           areas={areas}

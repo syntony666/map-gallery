@@ -47,7 +47,7 @@ export class GalleryStoreError extends Error {
   }
 }
 
-async function requestData<T>(
+export async function requestData<T>(
   path: string,
   options: { method?: string; body?: unknown; keepalive?: boolean } = {},
 ): Promise<T> {

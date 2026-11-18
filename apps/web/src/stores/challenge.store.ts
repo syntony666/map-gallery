@@ -1,0 +1,44 @@
+import type {
+  ChallengeAreaOverviewDataResponse,
+  ChallengeEventDataResponse,
+  ChallengeMonthDataResponse,
+  CreateCheckInDataResponse,
+  CreateCheckInRequest,
+} from "@map-gallery/shared";
+
+import { requestData } from "./gallery.store";
+
+async function getAreaChallenges(areaId: string) {
+  return requestData<ChallengeAreaOverviewDataResponse>(
+    `/api/v1/areas/${areaId}/challenges`,
+  );
+}
+
+async function getChallengeEvent(eventId: string) {
+  return requestData<ChallengeEventDataResponse>(
+    `/api/v1/challenges/${eventId}`,
+  );
+}
+
+async function getChallengeMonth(eventId: string, monthKey: string) {
+  return requestData<ChallengeMonthDataResponse>(
+    `/api/v1/challenges/${eventId}/months/${monthKey}`,
+  );
+}
+
+async function createCheckIn(
+  eventId: string,
+  payload: CreateCheckInRequest,
+) {
+  return requestData<CreateCheckInDataResponse>(
+    `/api/v1/challenges/${eventId}/check-ins`,
+    { method: "POST", body: payload },
+  );
+}
+
+export const challengeStore = {
+  getAreaChallenges,
+  getChallengeEvent,
+  getChallengeMonth,
+  createCheckIn,
+};
