@@ -1,7 +1,22 @@
 import { Link } from "react-router";
-import { CHALLENGE_AREA_ID } from "../../utils/challenge";
+import {
+  CHALLENGE_AREA_ID,
+  CHALLENGE_AREA_IDS,
+} from "../../utils/challenge";
 import { Button } from "../common/Button";
 import { Icon } from "../common/Icon";
+
+/** Album-page card copy per area — one event per area today. */
+const ENTRY_CARD_COPY: Record<string, { title: string; subtitle: string }> = {
+  "taipei-city": {
+    title: "當地挑戰・臺北環騎",
+    subtitle: "沿著河濱集滿 11 個章，留下這個月的騎行紀錄",
+  },
+  "new-taipei-city": {
+    title: "當地挑戰・新店瑠公散步",
+    subtitle: "走到瑠公公園拍張照，留下這個月的散步紀錄",
+  },
+};
 
 /** Home-map capsule entry — top-right, left of the district panel on lg. */
 export function ChallengeFlagButton() {
@@ -20,7 +35,7 @@ export function ChallengeFlagButton() {
 
 /** Link-style button used inside district info cards. */
 export function ChallengeLinkButton({ areaId }: { areaId: string }) {
-  if (areaId !== CHALLENGE_AREA_ID) {
+  if (!CHALLENGE_AREA_IDS.has(areaId)) {
     return null;
   }
 
@@ -36,7 +51,7 @@ export function ChallengeLinkButton({ areaId }: { areaId: string }) {
 
 /** Compact button for the bottom-bar cards where space is tight. */
 export function ChallengeCompactButton({ areaId }: { areaId: string }) {
-  if (areaId !== CHALLENGE_AREA_ID) {
+  if (!CHALLENGE_AREA_IDS.has(areaId)) {
     return null;
   }
 
@@ -53,7 +68,9 @@ export function ChallengeCompactButton({ areaId }: { areaId: string }) {
 
 /** Area-page entry card between the intro and the collection bar. */
 export function ChallengeEntryCard({ areaId }: { areaId: string }) {
-  if (areaId !== CHALLENGE_AREA_ID) {
+  const copy = ENTRY_CARD_COPY[areaId];
+
+  if (!CHALLENGE_AREA_IDS.has(areaId) || !copy) {
     return null;
   }
 
@@ -69,11 +86,9 @@ export function ChallengeEntryCard({ areaId }: { areaId: string }) {
       </span>
       <span className="min-w-0 flex-1">
         <span className="block font-semibold text-ink-strong">
-          當地挑戰・臺北環騎
+          {copy.title}
         </span>
-        <span className="block text-sm text-ink-muted">
-          沿著河濱集滿 11 個章，留下這個月的騎行紀錄
-        </span>
+        <span className="block text-sm text-ink-muted">{copy.subtitle}</span>
       </span>
       <Icon name="bi-arrow-right" className="shrink-0 text-ink-muted" />
     </Link>

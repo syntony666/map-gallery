@@ -13,6 +13,20 @@ export const challengeEventSeedData = [
     disclaimer:
       "本站為專題設計之家庭集章紀錄，非官方活動認證；打卡紀錄僅代表到訪與拍照，不作為完騎里程證明或獎品兌換依據。打卡前請先停車，再操作手機。",
   },
+  {
+    id: "xindian-liugong-stroll",
+    areaId: "new-taipei-city",
+    title: "新店瑠公散步",
+    description:
+      "瑠公圳畔的散步小挑戰：走到新店瑠公公園，拍一張照片打卡，即完成本月挑戰。",
+    coverImage: null,
+    routeImage: null,
+    refDistanceKm: null,
+    rulesVersion: 1,
+    timeZone: "Asia/Taipei",
+    disclaimer:
+      "本站為專題設計之家庭集章紀錄，非官方活動認證；打卡紀錄僅代表到訪與拍照，不作為任何證明或兌換依據。",
+  },
 ] as const;
 
 export const checkpointSeedData = [
@@ -187,6 +201,22 @@ export const checkpointSeedData = [
     displayY: null,
     latitude: 24.9812105,
     longitude: 121.5671593,
+    coordsSource: "google-maps",
+    coordsVerified: false,
+    radiusMeters: 150,
+    maxAccuracyMeters: 80,
+  },
+  {
+    id: "xindian-liugong-cp01",
+    eventId: "xindian-liugong-stroll",
+    seq: 1,
+    name: "瑠公公園",
+    intro: "新店市區的鄰里公園，近瑠公圳綠廊。",
+    photoHint: "拍公園入口招牌或園內景色。",
+    displayX: null,
+    displayY: null,
+    latitude: 24.9690112,
+    longitude: 121.5398708,
     coordsSource: "google-maps",
     coordsVerified: false,
     radiusMeters: 150,
