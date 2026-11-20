@@ -10,10 +10,13 @@ import { challengeStore } from "../stores/challenge.store";
 
 export function ChallengesOverviewPage() {
   const { areaId } = useParams();
-  const { status, data, error } = useAsyncData(
-    () => challengeStore.getAreaChallenges(areaId ?? ""),
-    [areaId],
-  );
+  const { status, data, error } = useAsyncData(async () => {
+    const response = areaId
+      ? await challengeStore.getAreaChallenges(areaId)
+      : await challengeStore.getAllChallenges();
+
+    return response.events;
+  }, [areaId]);
 
   useDocumentTitle("當地挑戰");
 
@@ -32,15 +35,15 @@ export function ChallengesOverviewPage() {
         <EmptyState title="無法載入挑戰" description={error ?? ""} />
       )}
 
-      {data && data.events.length === 0 && (
+      {data && data.length === 0 && (
         <EmptyState
           title=""
           description="此縣市尚未推出當地挑戰"
         />
       )}
 
-      {data?.events.map((event) => (
-        <EventCard key={event.id} event={event} areaId={areaId ?? ""} />
+      {data?.map((event) => (
+        <EventCard key={event.id} event={event} />
       ))}
     </main>
   );
@@ -48,14 +51,12 @@ export function ChallengesOverviewPage() {
 
 function EventCard({
   event,
-  areaId,
 }: {
-  event: ChallengeEventSummaryDataResponse;
-  areaId: string;
+  event: ChallengeEventSummaryDataResponse & { areaName?: string };
 }) {
   return (
     <Link
-      to={`/area/${areaId}/challenges/${event.id}`}
+      to={`/area/${event.areaId}/challenges/${event.id}`}
       className="glass group overflow-hidden rounded-md shadow-sm transition
         hover:shadow-md"
     >
@@ -74,6 +75,11 @@ function EventCard({
       <div className="grid gap-2 p-4">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-lg font-semibold text-ink-strong">
+            {event.areaName && (
+              <span className="mr-2 rounded-full bg-slate-100 px-2 py-0.5 align-middle text-xs font-normal text-ink-muted">
+                {event.areaName}
+              </span>
+            )}
             {event.title}
           </h2>
           <MonthStatusBadge status={event.monthStatus} />

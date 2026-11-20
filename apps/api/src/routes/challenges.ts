@@ -22,6 +22,7 @@ import {
   getRunById,
   getRunsForMonth,
   getStampCount,
+  listAllChallengeEvents,
   listChallengeEventsByArea,
   performCheckIn,
   type ChallengeRunRow,
@@ -144,6 +145,28 @@ export function listAreaChallenges(context: Context) {
 
   return context.json({ areaId, events });
 }
+
+/** GET /challenges — every event across areas, for the global overview. */
+challengesRoute.get("/", (context) => {
+  const now = new Date();
+  const events = listAllChallengeEvents().map((event) => {
+    const { status } = monthStatus(event.id, event.timeZone, now);
+
+    return {
+      id: event.id,
+      areaId: event.areaId,
+      areaName: event.areaName,
+      title: event.title,
+      description: event.description,
+      coverImage: event.coverImage,
+      refDistanceKm: event.refDistanceKm,
+      checkpointCount: event.checkpointCount,
+      monthStatus: status,
+    };
+  });
+
+  return context.json({ events });
+});
 
 challengesRoute.get("/:eventId", (context) => {
   const event = getChallengeEvent(context.req.param("eventId"));

@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "../db";
 import {
+  areas,
   challengeEvents,
   challengeRuns,
   checkIns,
@@ -41,6 +42,34 @@ export function listChallengeEventsByArea(areaId: string) {
 
   return events.map((event) => ({
     ...event,
+    checkpointCount: countByEvent.get(event.id) ?? 0,
+  }));
+}
+
+export function listAllChallengeEvents() {
+  const events = db
+    .select({ event: challengeEvents, areaName: areas.name })
+    .from(challengeEvents)
+    .innerJoin(areas, eq(challengeEvents.areaId, areas.id))
+    .orderBy(asc(challengeEvents.areaId), asc(challengeEvents.title))
+    .all();
+
+  const counts = db
+    .select({
+      eventId: checkpoints.eventId,
+      count: sql<number>`count(*)`,
+    })
+    .from(checkpoints)
+    .groupBy(checkpoints.eventId)
+    .all();
+
+  const countByEvent = new Map(
+    counts.map((row) => [row.eventId, row.count]),
+  );
+
+  return events.map(({ event, areaName }) => ({
+    ...event,
+    areaName,
     checkpointCount: countByEvent.get(event.id) ?? 0,
   }));
 }

@@ -33,6 +33,10 @@ export const router = createBrowserRouter([
     Component: PhotoEditPage,
   },
   {
+    path: "/challenges",
+    Component: ChallengesOverviewPage,
+  },
+  {
     path: "/area/:areaId/challenges",
     Component: ChallengesOverviewPage,
   },

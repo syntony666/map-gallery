@@ -2,6 +2,7 @@ import type {
   ChallengeAreaOverviewDataResponse,
   ChallengeEventDataResponse,
   ChallengeMonthDataResponse,
+  ChallengeOverviewDataResponse,
   CreateCheckInDataResponse,
   CreateCheckInRequest,
 } from "@map-gallery/shared";
@@ -12,6 +13,10 @@ async function getAreaChallenges(areaId: string) {
   return requestData<ChallengeAreaOverviewDataResponse>(
     `/api/v1/areas/${areaId}/challenges`,
   );
+}
+
+async function getAllChallenges() {
+  return requestData<ChallengeOverviewDataResponse>(`/api/v1/challenges`);
 }
 
 async function getChallengeEvent(eventId: string) {
@@ -38,6 +43,7 @@ async function createCheckIn(
 
 export const challengeStore = {
   getAreaChallenges,
+  getAllChallenges,
   getChallengeEvent,
   getChallengeMonth,
   createCheckIn,

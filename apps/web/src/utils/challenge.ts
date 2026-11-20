@@ -4,9 +4,6 @@ import type {
 } from "@map-gallery/shared";
 import type { IconName } from "../components/common/Icon";
 
-/** Flagship event's home — the home-map capsule links to its overview. */
-export const CHALLENGE_AREA_ID = "taipei-city";
-
 /** Areas with at least one challenge event; entry points show only there. */
 export const CHALLENGE_AREA_IDS: ReadonlySet<string> = new Set([
   "taipei-city",

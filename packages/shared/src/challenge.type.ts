@@ -81,6 +81,10 @@ export type ChallengeAreaOverviewDataResponse = {
   events: ChallengeEventSummaryDataResponse[];
 };
 
+export type ChallengeOverviewDataResponse = {
+  events: (ChallengeEventSummaryDataResponse & { areaName: string })[];
+};
+
 export type ChallengeRunWithCheckInsDataResponse =
   ChallengeRunDataResponse & {
     checkIns: CheckInDataResponse[];
