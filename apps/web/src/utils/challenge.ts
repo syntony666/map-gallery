@@ -28,6 +28,22 @@ export function monthKeyLabel(monthKey: string): string {
   return `${year} 年 ${Number(month)} 月`;
 }
 
+/**
+ * crypto.randomUUID needs a secure context; plain HTTP on a LAN address
+ * only guarantees crypto.getRandomValues.
+ */
+export function newClientToken(): string {
+  if (typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+
+  return Array.from(bytes, (byte) =>
+    byte.toString(16).padStart(2, "0"),
+  ).join("");
+}
+
 export const MONTH_STATUS_UI: Record<
   ChallengeMonthStatus,
   { icon: IconName; label: string }

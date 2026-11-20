@@ -8,7 +8,7 @@ import { useDialogs } from "../../hooks/useDialogs";
 import { challengeStore } from "../../stores/challenge.store";
 import { galleryStore, GalleryStoreError } from "../../stores/gallery.store";
 import { ensureAdminToken } from "../../utils/auth";
-import { taipeiMonthKey } from "../../utils/challenge";
+import { newClientToken, taipeiMonthKey } from "../../utils/challenge";
 import {
   GeolocationError,
   getCurrentFix,
@@ -51,9 +51,11 @@ function locateErrorMessage(reason: unknown): string {
     if (reason.code === GeolocationPositionError.PERMISSION_DENIED) {
       return "無法取得定位：請允許瀏覽器的定位權限";
     }
+
+    return "無法取得定位，請再試一次";
   }
 
-  return "無法取得定位，請再試一次";
+  return reason instanceof Error ? reason.message : "無法取得定位，請再試一次";
 }
 
 type CheckpointSheetProps = {
@@ -79,7 +81,7 @@ export function CheckpointSheet({
   const dialogs = useDialogs();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const [clientToken] = useState(() => crypto.randomUUID());
+  const [clientToken] = useState(newClientToken);
   const [fix, setFix] = useState<CheckInGpsFix | null>(null);
   const [locating, setLocating] = useState(false);
   const [locateError, setLocateError] = useState<string | null>(null);

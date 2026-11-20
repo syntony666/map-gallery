@@ -37,6 +37,11 @@ export class GeolocationError extends Error {
 /** Acquires one fresh high-accuracy fix; observedAt is the real fix time. */
 export function getCurrentFix(): Promise<CheckInGpsFix> {
   return new Promise((resolve, reject) => {
+    if (!window.isSecureContext) {
+      reject(new Error("定位功能需要安全連線（HTTPS 或 localhost）"));
+      return;
+    }
+
     if (!navigator.geolocation) {
       reject(new Error("此裝置不支援定位"));
       return;
