@@ -23,7 +23,7 @@ function checkInErrorMessage(reason: unknown): string {
   if (reason instanceof GalleryStoreError) {
     switch (reason.code) {
       case "STALE_FIX":
-        return "定位已過期，請重新取得定位後再打卡";
+        return "定位已過期，請重新取得定位後再打卡（若重複出現，請檢查裝置的日期時間設定）";
       case "ACCURACY_TOO_LOW":
         return "定位誤差太大，請到空曠處重新定位後再試";
       case "OUT_OF_RANGE":
@@ -83,6 +83,7 @@ export function CheckpointSheet({
 
   const [clientToken] = useState(newClientToken);
   const [fix, setFix] = useState<CheckInGpsFix | null>(null);
+  const fixReceivedAtRef = useRef(0);
   const [locating, setLocating] = useState(false);
   const [locateError, setLocateError] = useState<string | null>(null);
   const [photo, setPhoto] = useState<{ file: File; url: string } | null>(null);
@@ -125,7 +126,9 @@ export function CheckpointSheet({
     setLocateError(null);
 
     try {
-      setFix(await getCurrentFix());
+      const next = await getCurrentFix();
+      fixReceivedAtRef.current = Date.now();
+      setFix(next);
     } catch (reason) {
       setFix(null);
       setLocateError(locateErrorMessage(reason));
@@ -140,6 +143,20 @@ export function CheckpointSheet({
     setSubmitError(null);
 
     try {
+      // The server rejects fixes older than 60s; picking the photo and the
+      // admin prompt can burn through that, so refresh a stale fix quietly.
+      let submitFix = fix;
+      if (Date.now() - fixReceivedAtRef.current > 45_000) {
+        try {
+          submitFix = await getCurrentFix();
+          fixReceivedAtRef.current = Date.now();
+          setFix(submitFix);
+        } catch {
+          setSubmitError("定位已過期，請重新取得定位後再打卡");
+          return;
+        }
+      }
+
       if (!(await ensureAdminToken(dialogs))) return;
 
       const blob = await compressImage(photo.file);
@@ -149,7 +166,7 @@ export function CheckpointSheet({
         const result = await challengeStore.createCheckIn(event.id, {
           checkpointId: checkpoint.id,
           image,
-          gps: fix,
+          gps: submitFix,
           clientToken,
         });
 

@@ -34,7 +34,11 @@ export class GeolocationError extends Error {
   }
 }
 
-/** Acquires one fresh high-accuracy fix; observedAt is the real fix time. */
+/**
+ * Acquires one fresh high-accuracy fix. observedAt is stamped at delivery —
+ * position.timestamp is unreliable on WebKit (non-epoch values) and the
+ * fix is fresh anyway thanks to maximumAge: 0.
+ */
 export function getCurrentFix(): Promise<CheckInGpsFix> {
   return new Promise((resolve, reject) => {
     if (!window.isSecureContext) {
@@ -53,7 +57,7 @@ export function getCurrentFix(): Promise<CheckInGpsFix> {
           lat: position.coords.latitude,
           lng: position.coords.longitude,
           accuracyMeters: position.coords.accuracy,
-          observedAt: new Date(position.timestamp).toISOString(),
+          observedAt: new Date().toISOString(),
         }),
       (error) => reject(new GeolocationError(error)),
       { enableHighAccuracy: true, timeout: 20_000, maximumAge: 0 },
