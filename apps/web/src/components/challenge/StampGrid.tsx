@@ -10,10 +10,17 @@ type StampGridProps = {
   areaId: string;
   checkpoints: CheckpointDataResponse[];
   checkIns: CheckInDataResponse[];
+  /** When set, unclaimed cells open the check-in flow for that checkpoint. */
+  onPick?: (checkpoint: CheckpointDataResponse) => void;
 };
 
 /** Stamp slots for one run — filled cells show the check-in photo. */
-export function StampGrid({ areaId, checkpoints, checkIns }: StampGridProps) {
+export function StampGrid({
+  areaId,
+  checkpoints,
+  checkIns,
+  onPick,
+}: StampGridProps) {
   const byCheckpoint = new Map(
     checkIns.map((checkIn) => [checkIn.checkpointId, checkIn]),
   );
@@ -51,6 +58,17 @@ export function StampGrid({ areaId, checkpoints, checkIns }: StampGridProps) {
                   <span className="text-xs">照片已移除</span>
                 </div>
               )
+            ) : onPick ? (
+              <button
+                type="button"
+                onClick={() => onPick(checkpoint)}
+                className="flex aspect-square flex-col items-center justify-center
+                  gap-1 border-2 border-dashed border-slate-300 text-ink-muted
+                  transition hover:border-amber-400 hover:text-amber-600"
+              >
+                <Icon name="bi-stamp" className="text-2xl" />
+                <span className="text-xs">點我打卡</span>
+              </button>
             ) : (
               <div
                 className="flex aspect-square flex-col items-center justify-center

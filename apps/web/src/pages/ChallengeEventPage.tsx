@@ -1,11 +1,17 @@
-import type { ChallengeMonthStatus } from "@map-gallery/shared";
+import type {
+  ChallengeMonthStatus,
+  CheckpointDataResponse,
+} from "@map-gallery/shared";
+import { useState } from "react";
 import { useParams } from "react-router";
+import { CheckpointSheet } from "../components/challenge/CheckpointSheet";
 import { MonthStatusBadge } from "../components/challenge/MonthStatusBadge";
 import { Button } from "../components/common/Button";
 import { EmptyState } from "../components/common/EmptyState";
 import { Icon } from "../components/common/Icon";
 import { TitleBar } from "../components/common/TitleBar";
 import { useAsyncData } from "../hooks/useAsyncData";
+import { useDelayedUnmount } from "../hooks/useDelayedUnmount";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { challengeStore } from "../stores/challenge.store";
 import { taipeiMonthKey } from "../utils/challenge";
@@ -19,7 +25,10 @@ const CTA_LABEL: Partial<Record<ChallengeMonthStatus, string>> = {
 
 export function ChallengeEventPage() {
   const { areaId, eventId } = useParams();
-  const { status, data, error } = useAsyncData(
+  const [sheetCheckpoint, setSheetCheckpoint] =
+    useState<CheckpointDataResponse | null>(null);
+  const mountedCheckpoint = useDelayedUnmount(sheetCheckpoint);
+  const { status, data, error, refresh } = useAsyncData(
     () => challengeStore.getChallengeEvent(eventId ?? ""),
     [eventId],
   );
@@ -107,38 +116,46 @@ export function ChallengeEventPage() {
         </h2>
         <ol className="grid gap-2">
           {event.checkpoints.map((checkpoint) => (
-            <li
-              key={checkpoint.id}
-              className="glass flex gap-3 rounded-md p-3 shadow-sm"
-            >
-              <span
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full
-                  bg-slate-100 text-sm font-semibold text-ink-muted"
+            <li key={checkpoint.id}>
+              <button
+                type="button"
+                onClick={() => setSheetCheckpoint(checkpoint)}
+                className="glass flex w-full gap-3 rounded-md p-3 text-left shadow-sm
+                  transition hover:shadow-md"
               >
-                {String(checkpoint.seq).padStart(2, "0")}
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="font-semibold text-ink-strong">
-                  {checkpoint.name}
-                  {checkpoint.latitude === null && (
-                    <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-normal text-ink-muted">
-                      <Icon name="bi-exclamation-triangle" />
-                      位置資料待確認
-                    </span>
+                <span
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full
+                    bg-slate-100 text-sm font-semibold text-ink-muted"
+                >
+                  {String(checkpoint.seq).padStart(2, "0")}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold text-ink-strong">
+                    {checkpoint.name}
+                    {checkpoint.latitude === null && (
+                      <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-normal text-ink-muted">
+                        <Icon name="bi-exclamation-triangle" />
+                        位置資料待確認
+                      </span>
+                    )}
+                  </p>
+                  {checkpoint.intro && (
+                    <p className="mt-0.5 text-sm text-ink-secondary">
+                      {checkpoint.intro}
+                    </p>
                   )}
-                </p>
-                {checkpoint.intro && (
-                  <p className="mt-0.5 text-sm text-ink-secondary">
-                    {checkpoint.intro}
-                  </p>
-                )}
-                {checkpoint.photoHint && (
-                  <p className="mt-0.5 text-xs text-ink-muted">
-                    <Icon name="bi-camera" className="mr-1" />
-                    {checkpoint.photoHint}
-                  </p>
-                )}
-              </div>
+                  {checkpoint.photoHint && (
+                    <p className="mt-0.5 text-xs text-ink-muted">
+                      <Icon name="bi-camera" className="mr-1" />
+                      {checkpoint.photoHint}
+                    </p>
+                  )}
+                </div>
+                <Icon
+                  name="bi-stamp"
+                  className="mt-1 shrink-0 text-ink-muted"
+                />
+              </button>
             </li>
           ))}
         </ol>
@@ -149,6 +166,21 @@ export function ChallengeEventPage() {
           <Icon name="bi-exclamation-triangle" className="mr-1" />
           {event.disclaimer}
         </p>
+      )}
+
+      {mountedCheckpoint && (
+        <CheckpointSheet
+          event={event}
+          checkpoint={mountedCheckpoint}
+          blockedReason={
+            event.currentMonthStatus === "completed"
+              ? "本月挑戰已完成，下個月再來"
+              : null
+          }
+          exiting={!sheetCheckpoint}
+          onClose={() => setSheetCheckpoint(null)}
+          onDone={refresh}
+        />
       )}
     </main>
   );

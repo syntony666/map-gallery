@@ -1,25 +1,43 @@
+import type {
+  ChallengeMonthStatus,
+  CheckpointDataResponse,
+} from "@map-gallery/shared";
 import { useState } from "react";
 import { useParams } from "react-router";
+import { CheckpointSheet } from "../components/challenge/CheckpointSheet";
 import { MonthStatusBadge } from "../components/challenge/MonthStatusBadge";
 import { StampGrid } from "../components/challenge/StampGrid";
 import { EmptyState } from "../components/common/EmptyState";
 import { TitleBar } from "../components/common/TitleBar";
 import { useAsyncData } from "../hooks/useAsyncData";
+import { useDelayedUnmount } from "../hooks/useDelayedUnmount";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { challengeStore } from "../stores/challenge.store";
-import { monthKeyLabel, RUN_STATUS_LABEL } from "../utils/challenge";
+import {
+  monthKeyLabel,
+  RUN_STATUS_LABEL,
+  taipeiMonthKey,
+} from "../utils/challenge";
 
 const EMPTY_HINT: Record<string, string> = {
-  not_started: "本月尚未開始挑戰",
   not_joined: "這個月沒有挑戰紀錄",
   unavailable: "這個月份尚未開放",
 };
 
+const ACTIONABLE: ChallengeMonthStatus[] = [
+  "not_started",
+  "in_progress",
+  "retry_ready",
+];
+
 export function ChallengeMonthPage() {
   const { areaId, eventId, monthKey } = useParams();
   const [selectedRunId, setSelectedRunId] = useState<string | null>(null);
+  const [sheetCheckpoint, setSheetCheckpoint] =
+    useState<CheckpointDataResponse | null>(null);
+  const mountedCheckpoint = useDelayedUnmount(sheetCheckpoint);
 
-  const { status, data, error } = useAsyncData(async () => {
+  const { status, data, error, refresh } = useAsyncData(async () => {
     const [event, month] = await Promise.all([
       challengeStore.getChallengeEvent(eventId ?? ""),
       challengeStore.getChallengeMonth(eventId ?? "", monthKey ?? ""),
@@ -54,6 +72,13 @@ export function ChallengeMonthPage() {
   const selectedRun =
     month.runs.find((run) => run.id === selectedRunId) ??
     month.runs[month.runs.length - 1];
+  const lastRun = month.runs[month.runs.length - 1];
+
+  const actionable =
+    month.monthKey === taipeiMonthKey() &&
+    ACTIONABLE.includes(month.monthStatus);
+  const canPick =
+    actionable && (selectedRun === undefined || selectedRun === lastRun);
 
   return (
     <main className="grid content-start gap-4 pb-8">
@@ -64,12 +89,20 @@ export function ChallengeMonthPage() {
 
       <MonthStatusBadge status={month.monthStatus} />
 
-      {month.runs.length === 0 && (
-        <EmptyState
-          title=""
-          description={EMPTY_HINT[month.monthStatus] ?? "這個月沒有挑戰紀錄"}
-        />
-      )}
+      {month.runs.length === 0 &&
+        (actionable ? (
+          <StampGrid
+            areaId={areaId ?? event.areaId}
+            checkpoints={event.checkpoints}
+            checkIns={[]}
+            onPick={setSheetCheckpoint}
+          />
+        ) : (
+          <EmptyState
+            title=""
+            description={EMPTY_HINT[month.monthStatus] ?? "這個月沒有挑戰紀錄"}
+          />
+        ))}
 
       {month.runs.length > 1 && (
         <div className="flex flex-wrap gap-2">
@@ -105,8 +138,22 @@ export function ChallengeMonthPage() {
             areaId={areaId ?? event.areaId}
             checkpoints={event.checkpoints}
             checkIns={selectedRun.checkIns}
+            onPick={canPick ? setSheetCheckpoint : undefined}
           />
         </section>
+      )}
+
+      {mountedCheckpoint && (
+        <CheckpointSheet
+          event={event}
+          checkpoint={mountedCheckpoint}
+          exiting={!sheetCheckpoint}
+          onClose={() => setSheetCheckpoint(null)}
+          onDone={() => {
+            setSelectedRunId(null);
+            refresh();
+          }}
+        />
       )}
     </main>
   );

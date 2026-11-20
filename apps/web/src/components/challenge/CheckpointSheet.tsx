@@ -1,0 +1,391 @@
+import type {
+  ChallengeEventDataResponse,
+  CheckpointDataResponse,
+  CheckInGpsFix,
+} from "@map-gallery/shared";
+import { useEffect, useRef, useState } from "react";
+import { useDialogs } from "../../hooks/useDialogs";
+import { challengeStore } from "../../stores/challenge.store";
+import { galleryStore, GalleryStoreError } from "../../stores/gallery.store";
+import { ensureAdminToken } from "../../utils/auth";
+import { taipeiMonthKey } from "../../utils/challenge";
+import {
+  GeolocationError,
+  getCurrentFix,
+  haversineMeters,
+} from "../../utils/geo";
+import { compressImage } from "../../utils/image";
+import { Button } from "../common/Button";
+import { FloatingCard } from "../common/FloatingCard";
+import { Icon } from "../common/Icon";
+
+function checkInErrorMessage(reason: unknown): string {
+  if (reason instanceof GalleryStoreError) {
+    switch (reason.code) {
+      case "STALE_FIX":
+        return "定位已過期，請重新取得定位後再打卡";
+      case "ACCURACY_TOO_LOW":
+        return "定位誤差太大，請到空曠處重新定位後再試";
+      case "OUT_OF_RANGE":
+        return "距離打卡點太遠，請靠近一點再試";
+      case "ALREADY_CHECKED_IN":
+        return "這一站已經蓋過章了";
+      case "MONTH_COMPLETED":
+        return "本月挑戰已完成，下個月再來";
+      case "CHECKPOINT_UNVERIFIED":
+        return "此站點位置資料待確認，暫時無法打卡";
+      case "UNAUTHORIZED":
+        return "管理碼已失效，請重新輸入";
+      case "UPLOAD_TOO_LARGE":
+        return "照片超過大小上限";
+      default:
+        return reason.message;
+    }
+  }
+
+  return "打卡失敗，請再試一次";
+}
+
+function locateErrorMessage(reason: unknown): string {
+  if (reason instanceof GeolocationError) {
+    if (reason.code === GeolocationPositionError.PERMISSION_DENIED) {
+      return "無法取得定位：請允許瀏覽器的定位權限";
+    }
+  }
+
+  return "無法取得定位，請再試一次";
+}
+
+type CheckpointSheetProps = {
+  event: ChallengeEventDataResponse;
+  checkpoint: CheckpointDataResponse;
+  /** When set, the form is replaced by this notice (e.g. month completed). */
+  blockedReason?: string | null;
+  /** True while the delayed-unmount exit animation is playing. */
+  exiting?: boolean;
+  onClose: () => void;
+  /** Fires after a check-in is accepted — parents refresh their data. */
+  onDone: () => void;
+};
+
+export function CheckpointSheet({
+  event,
+  checkpoint,
+  blockedReason,
+  exiting = false,
+  onClose,
+  onDone,
+}: CheckpointSheetProps) {
+  const dialogs = useDialogs();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const [clientToken] = useState(() => crypto.randomUUID());
+  const [fix, setFix] = useState<CheckInGpsFix | null>(null);
+  const [locating, setLocating] = useState(false);
+  const [locateError, setLocateError] = useState<string | null>(null);
+  const [photo, setPhoto] = useState<{ file: File; url: string } | null>(null);
+  const photoRef = useRef<{ url: string } | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [done, setDone] = useState<{ completed: boolean } | null>(null);
+
+  // Object URLs are released eagerly on the next pick and on unmount.
+  useEffect(
+    () => () => {
+      if (photoRef.current) URL.revokeObjectURL(photoRef.current.url);
+    },
+    [],
+  );
+
+  function pickFile(next: File | null) {
+    const stale = photoRef.current;
+    if (stale) URL.revokeObjectURL(stale.url);
+    const value = next ? { file: next, url: URL.createObjectURL(next) } : null;
+    photoRef.current = value;
+    setPhoto(value);
+  }
+
+  const { latitude, longitude } = checkpoint;
+  const hasCoords = latitude !== null && longitude !== null;
+  const blocked = blockedReason ?? null;
+
+  const distanceMeters =
+    fix && hasCoords
+      ? haversineMeters(fix.lat, fix.lng, latitude, longitude)
+      : null;
+  const inRange =
+    distanceMeters !== null && distanceMeters <= checkpoint.radiusMeters;
+  const accurateEnough =
+    fix !== null && fix.accuracyMeters <= checkpoint.maxAccuracyMeters;
+
+  async function handleLocate() {
+    setLocating(true);
+    setLocateError(null);
+
+    try {
+      setFix(await getCurrentFix());
+    } catch (reason) {
+      setFix(null);
+      setLocateError(locateErrorMessage(reason));
+    } finally {
+      setLocating(false);
+    }
+  }
+
+  async function handleSubmit() {
+    if (!photo || !fix || submitting) return;
+    setSubmitting(true);
+    setSubmitError(null);
+
+    try {
+      if (!(await ensureAdminToken(dialogs))) return;
+
+      const blob = await compressImage(photo.file);
+      const { image } = await galleryStore.uploadImage(blob);
+
+      try {
+        const result = await challengeStore.createCheckIn(event.id, {
+          checkpointId: checkpoint.id,
+          image,
+          gps: fix,
+          clientToken,
+        });
+
+        setDone({ completed: result.completed });
+        onDone();
+      } catch (reason) {
+        await galleryStore.deleteUpload(image).catch(() => {});
+        throw reason;
+      }
+    } catch (reason) {
+      setSubmitError(checkInErrorMessage(reason));
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <div
+      className={`fixed inset-0 z-50 flex items-center justify-center p-4 ${
+        exiting ? "overlay-exit" : "overlay-enter"
+      }`}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") {
+          event.stopPropagation();
+          onClose();
+        }
+      }}
+    >
+      <button
+        type="button"
+        aria-label="關閉打卡"
+        className="absolute inset-0 cursor-default bg-ink/20"
+        onClick={onClose}
+      />
+
+      <FloatingCard
+        className="relative flex max-h-[85dvh] w-full max-w-md flex-col overflow-hidden"
+        aria-label={checkpoint.name}
+      >
+        <div className="flex items-start gap-3 p-4 pb-0">
+          <span
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full
+              bg-slate-100 text-sm font-semibold text-ink-muted"
+          >
+            {String(checkpoint.seq).padStart(2, "0")}
+          </span>
+          <div className="min-w-0 flex-1">
+            <h2 className="font-semibold text-ink-strong">{checkpoint.name}</h2>
+            {checkpoint.intro && (
+              <p className="mt-0.5 text-sm text-ink-secondary">
+                {checkpoint.intro}
+              </p>
+            )}
+            {checkpoint.photoHint && (
+              <p className="mt-0.5 text-xs text-ink-muted">
+                <Icon name="bi-camera" className="mr-1" />
+                {checkpoint.photoHint}
+              </p>
+            )}
+          </div>
+          <Button
+            icon="bi-x-lg"
+            label="關閉"
+            iconOnly
+            ghost
+            onClick={onClose}
+            className="shrink-0"
+          />
+        </div>
+
+        <div className="grid gap-3 overflow-y-auto p-4">
+          {done ? (
+            <DoneView
+              completed={done.completed}
+              areaId={event.areaId}
+              eventId={event.id}
+              onClose={onClose}
+            />
+          ) : blocked ? (
+            <p className="rounded-md bg-slate-100 p-3 text-sm text-ink-secondary">
+              <Icon name="bi-lock" className="mr-1.5" />
+              {blocked}
+            </p>
+          ) : !hasCoords ? (
+            <p className="rounded-md bg-slate-100 p-3 text-sm text-ink-secondary">
+              <Icon name="bi-exclamation-triangle" className="mr-1.5" />
+              此站點位置資料待確認，暫時無法打卡
+            </p>
+          ) : (
+            <>
+              <section className="grid gap-2 rounded-md bg-slate-100/70 p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-semibold text-ink-strong">
+                    <Icon name="bi-navigation" className="mr-1.5" />
+                    定位
+                  </span>
+                  <Button
+                    size="sm"
+                    icon="bi-geo-alt"
+                    label={fix ? "重新定位" : "取得定位"}
+                    onClick={() => void handleLocate()}
+                    disabled={locating || submitting}
+                  />
+                </div>
+
+                {locating && (
+                  <p className="text-xs text-ink-muted">定位中…</p>
+                )}
+
+                {fix && distanceMeters !== null && (
+                  <ul className="grid gap-0.5 text-xs">
+                    <li
+                      className={
+                        inRange ? "text-emerald-700" : "text-danger"
+                      }
+                    >
+                      <Icon
+                        name={inRange ? "bi-check" : "bi-x-lg"}
+                        className="mr-1"
+                      />
+                      距離約 {Math.round(distanceMeters)} m（需在{" "}
+                      {checkpoint.radiusMeters} m 內）
+                    </li>
+                    <li
+                      className={
+                        accurateEnough ? "text-emerald-700" : "text-danger"
+                      }
+                    >
+                      <Icon
+                        name={accurateEnough ? "bi-check" : "bi-x-lg"}
+                        className="mr-1"
+                      />
+                      誤差 ±{Math.round(fix.accuracyMeters)} m（上限{" "}
+                      {checkpoint.maxAccuracyMeters} m）
+                    </li>
+                  </ul>
+                )}
+
+                {locateError && (
+                  <p className="text-xs text-danger">{locateError}</p>
+                )}
+              </section>
+
+              <section className="grid gap-2 rounded-md bg-slate-100/70 p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-semibold text-ink-strong">
+                    <Icon name="bi-camera" className="mr-1.5" />
+                    打卡照片
+                  </span>
+                  <Button
+                    size="sm"
+                    icon="bi-images"
+                    label={photo ? "換一張" : "選擇照片"}
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={submitting}
+                  />
+                </div>
+
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(event) =>
+                    pickFile(event.target.files?.[0] ?? null)
+                  }
+                />
+
+                {photo && (
+                  <img
+                    src={photo.url}
+                    alt="打卡照片預覽"
+                    className="aspect-[4/3] w-full rounded object-cover"
+                  />
+                )}
+              </section>
+
+              {submitError && (
+                <p className="text-sm text-danger">{submitError}</p>
+              )}
+
+              <Button
+                variant="primary"
+                size="md"
+                icon="bi-stamp"
+                label={submitting ? "打卡中…" : "確認打卡"}
+                disabled={!photo || !fix || submitting}
+                onClick={() => void handleSubmit()}
+                className="w-full justify-center"
+              />
+
+              <p className="text-center text-xs text-ink-muted">
+                請先停車再操作手機・定位與照片都成立才會蓋章
+              </p>
+            </>
+          )}
+        </div>
+      </FloatingCard>
+    </div>
+  );
+}
+
+function DoneView({
+  completed,
+  areaId,
+  eventId,
+  onClose,
+}: {
+  completed: boolean;
+  areaId: string;
+  eventId: string;
+  onClose: () => void;
+}) {
+  return (
+    <div className="grid justify-items-center gap-3 py-4 text-center">
+      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-3xl text-emerald-600">
+        <Icon name={completed ? "bi-flag-fill" : "bi-check-lg"} />
+      </span>
+      <div>
+        <p className="text-lg font-semibold text-ink-strong">
+          {completed ? "挑戰完成！" : "打卡成功！"}
+        </p>
+        <p className="mt-1 text-sm text-ink-secondary">
+          {completed
+            ? "本月的章全部集滿，這趟環騎已記錄下來"
+            : "這一站的章已收進本月挑戰相簿"}
+        </p>
+      </div>
+      <div className="flex gap-2">
+        <Button label="關閉" ghost onClick={onClose} />
+        <Button
+          variant="primary"
+          label="查看本月紀錄"
+          iconEnd="bi-arrow-right"
+          to={`/area/${areaId}/challenges/${eventId}/months/${taipeiMonthKey()}`}
+          onClick={onClose}
+        />
+      </div>
+    </div>
+  );
+}
