@@ -287,9 +287,8 @@ export function CheckpointSheet({
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <span className="flex h-full flex-col items-center justify-center gap-2 text-ink-muted">
-                      <Icon name="bi-images" className="text-3xl" />
-                      <span className="text-sm">點選選擇照片</span>
+                    <span className="flex h-full items-center justify-center text-3xl text-ink-muted/60">
+                      <Icon name="bi-plus-lg" />
                     </span>
                   )}
                   {photo && (
