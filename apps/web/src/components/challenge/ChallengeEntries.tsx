@@ -7,7 +7,7 @@ import { Icon } from "../common/Icon";
 const ENTRY_CARD_COPY: Record<string, { title: string; subtitle: string }> = {
   "taipei-city": {
     title: "當地挑戰・臺北環騎",
-    subtitle: "沿著河濱集滿 11 個章，留下這個月的騎行紀錄",
+    subtitle: "沿著河濱集滿 8 個章，留下這個月的騎行紀錄",
   },
   "new-taipei-city": {
     title: "當地挑戰・新店瑠公散步",
