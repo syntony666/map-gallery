@@ -287,7 +287,7 @@ export function CheckpointSheet({
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <span className="flex h-full items-center justify-center text-3xl text-ink-muted/60">
+                    <span className="absolute inset-3 flex items-center justify-center rounded-md border-2 border-dashed border-ink-muted/30 text-3xl text-ink-muted/50">
                       <Icon name="bi-plus-lg" />
                     </span>
                   )}
