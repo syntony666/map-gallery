@@ -103,7 +103,7 @@ export function ChallengeEventPage() {
         <ul className="grid gap-1 text-ink-secondary">
           <li>・隨時可以開始挑戰，不限起點與順序。</li>
           <li>
-            ・到每個打卡點拍照打卡，當日期限內集滿{" "}
+            ・到每個打卡點拍照打卡，當天內集滿{" "}
             {event.checkpoints.length} 站即完成。
           </li>
           <li>・當天沒集滿沒關係，隨時可以再挑戰一次，但章要從頭集。</li>
