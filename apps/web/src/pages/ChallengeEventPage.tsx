@@ -144,9 +144,12 @@ export function ChallengeEventPage() {
                 <span className="line-clamp-2 min-h-10 text-sm font-semibold text-ink-strong">
                   {checkpoint.name}
                 </span>
-                <span className="mt-auto flex items-center gap-1 text-xs text-ink-muted">
+                <span
+                  className="mx-auto mt-auto flex aspect-square w-14 items-center
+                    justify-center rounded-md border-2 border-dashed
+                    border-ink-muted/30 text-lg text-ink-muted/50"
+                >
                   <Icon name="bi-stamp" />
-                  打卡認證
                 </span>
               </button>
             </li>
