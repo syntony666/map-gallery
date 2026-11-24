@@ -257,6 +257,50 @@ export function CheckpointSheet({
             </p>
           ) : (
             <>
+              <section className="grid gap-2">
+                <span className="text-sm font-semibold text-ink-strong">
+                  <Icon name="bi-camera" className="mr-1.5" />
+                  打卡照片
+                </span>
+
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(event) =>
+                    pickFile(event.target.files?.[0] ?? null)
+                  }
+                />
+
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={submitting}
+                  className="group relative aspect-[4/3] w-full overflow-hidden
+                    rounded-md bg-slate-100/70 transition hover:bg-slate-100"
+                >
+                  {photo ? (
+                    <img
+                      src={photo.url}
+                      alt="打卡照片預覽"
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <span className="flex h-full flex-col items-center justify-center gap-2 text-ink-muted">
+                      <Icon name="bi-images" className="text-3xl" />
+                      <span className="text-sm">點選選擇照片</span>
+                    </span>
+                  )}
+                  {photo && (
+                    <span className="absolute right-2 top-2 rounded-full bg-ink/60 px-2.5 py-1 text-xs text-white opacity-0 transition group-hover:opacity-100">
+                      <Icon name="bi-arrow-repeat" className="mr-1" />
+                      換一張
+                    </span>
+                  )}
+                </button>
+              </section>
+
               <section className="grid gap-2 rounded-md bg-slate-100/70 p-3">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-sm font-semibold text-ink-strong">
@@ -307,40 +351,6 @@ export function CheckpointSheet({
 
                 {locateError && (
                   <p className="text-xs text-danger">{locateError}</p>
-                )}
-              </section>
-
-              <section className="grid gap-2 rounded-md bg-slate-100/70 p-3">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-semibold text-ink-strong">
-                    <Icon name="bi-camera" className="mr-1.5" />
-                    打卡照片
-                  </span>
-                  <Button
-                    size="sm"
-                    icon="bi-images"
-                    label={photo ? "換一張" : "選擇照片"}
-                    onClick={() => fileInputRef.current?.click()}
-                    disabled={submitting}
-                  />
-                </div>
-
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={(event) =>
-                    pickFile(event.target.files?.[0] ?? null)
-                  }
-                />
-
-                {photo && (
-                  <img
-                    src={photo.url}
-                    alt="打卡照片預覽"
-                    className="aspect-[4/3] w-full rounded object-cover"
-                  />
                 )}
               </section>
 
