@@ -57,57 +57,44 @@ function EventCard({
   return (
     <Link
       to={`/area/${event.areaId}/challenges/${event.id}`}
-      className="glass group overflow-hidden rounded-md shadow-sm transition
+      className="glass group grid gap-1 rounded-md px-4 py-3 shadow-sm transition
         hover:shadow-md"
     >
-      {event.coverImage ? (
-        <img
-          src={event.coverImage}
-          alt={event.title}
-          className="aspect-[16/7] w-full object-cover"
-        />
-      ) : (
-        <div className="flex aspect-[16/7] w-full items-center justify-center bg-amber-100/70 text-4xl text-amber-600/70">
-          <Icon name="bi-bicycle" />
-        </div>
+      <div className="flex items-center gap-2">
+        <Icon name="bi-flag-fill" className="shrink-0 text-amber-600" />
+        {event.areaName && (
+          <span className="shrink-0 text-xs text-ink-muted">
+            {event.areaName}
+          </span>
+        )}
+        <h2 className="min-w-0 flex-1 truncate font-semibold text-ink-strong">
+          {event.title}
+        </h2>
+        <MonthStatusBadge status={event.monthStatus} />
+      </div>
+
+      {event.description && (
+        <p className="text-sm leading-relaxed text-ink-secondary">
+          {event.description}
+        </p>
       )}
 
-      <div className="grid gap-2 p-4">
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="text-lg font-semibold text-ink-strong">
-            {event.areaName && (
-              <span className="mr-2 rounded-full bg-slate-100 px-2 py-0.5 align-middle text-xs font-normal text-ink-muted">
-                {event.areaName}
-              </span>
-            )}
-            {event.title}
-          </h2>
-          <MonthStatusBadge status={event.monthStatus} />
-        </div>
-
-        {event.description && (
-          <p className="text-sm leading-relaxed text-ink-secondary">
-            {event.description}
-          </p>
-        )}
-
-        <p className="flex items-center gap-3 text-xs text-ink-muted">
+      <p className="flex items-center gap-3 text-xs text-ink-muted">
+        <span>
+          <Icon name="bi-stamp" className="mr-1" />
+          {event.checkpointCount} 個打卡點
+        </span>
+        {event.refDistanceKm && (
           <span>
-            <Icon name="bi-stamp" className="mr-1" />
-            {event.checkpointCount} 個打卡點
+            <Icon name="bi-bicycle" className="mr-1" />
+            參考里程約 {event.refDistanceKm} 公里
           </span>
-          {event.refDistanceKm && (
-            <span>
-              <Icon name="bi-bicycle" className="mr-1" />
-              參考里程約 {event.refDistanceKm} 公里
-            </span>
-          )}
-          <Icon
-            name="bi-arrow-right"
-            className="ml-auto text-ink-muted transition group-hover:translate-x-0.5"
-          />
-        </p>
-      </div>
+        )}
+        <Icon
+          name="bi-arrow-right"
+          className="ml-auto transition group-hover:translate-x-0.5"
+        />
+      </p>
     </Link>
   );
 }

@@ -83,13 +83,20 @@ export function ChallengeEventPage() {
         )}
       </section>
 
-      {event.routeImage && (
-        <img
-          src={event.routeImage}
-          alt={`${event.title}路線圖`}
-          className="w-full rounded-md"
-        />
-      )}
+      <section className="glass grid gap-2 rounded-md p-4 shadow-sm">
+        <h2 className="font-semibold text-ink-strong">路線圖</h2>
+        {event.routeImage ? (
+          <img
+            src={event.routeImage}
+            alt={`${event.title}路線圖`}
+            className="w-full rounded-md"
+          />
+        ) : (
+          <div className="flex h-40 items-center justify-center rounded-md border border-dashed border-slate-300 text-sm text-ink-muted">
+            路線圖待上傳
+          </div>
+        )}
+      </section>
 
       <section className="glass grid gap-2 rounded-md p-4 text-sm shadow-sm">
         <h2 className="font-semibold text-ink-strong">玩法</h2>
@@ -120,8 +127,8 @@ export function ChallengeEventPage() {
               <button
                 type="button"
                 onClick={() => setSheetCheckpoint(checkpoint)}
-                className="glass flex w-full gap-3 rounded-md p-3 text-left shadow-sm
-                  transition hover:shadow-md"
+                className="glass flex w-full items-center gap-3 rounded-md p-3
+                  text-left shadow-sm transition hover:shadow-md"
               >
                 <span
                   className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full
@@ -129,32 +136,19 @@ export function ChallengeEventPage() {
                 >
                   {String(checkpoint.seq).padStart(2, "0")}
                 </span>
-                <div className="min-w-0 flex-1">
-                  <p className="font-semibold text-ink-strong">
-                    {checkpoint.name}
-                    {checkpoint.latitude === null && (
-                      <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-normal text-ink-muted">
-                        <Icon name="bi-exclamation-triangle" />
-                        位置資料待確認
-                      </span>
-                    )}
-                  </p>
-                  {checkpoint.intro && (
-                    <p className="mt-0.5 text-sm text-ink-secondary">
-                      {checkpoint.intro}
-                    </p>
+                <span className="min-w-0 flex-1 font-semibold text-ink-strong">
+                  {checkpoint.name}
+                  {checkpoint.latitude === null && (
+                    <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-normal text-ink-muted">
+                      <Icon name="bi-exclamation-triangle" />
+                      位置資料待確認
+                    </span>
                   )}
-                  {checkpoint.photoHint && (
-                    <p className="mt-0.5 text-xs text-ink-muted">
-                      <Icon name="bi-camera" className="mr-1" />
-                      {checkpoint.photoHint}
-                    </p>
-                  )}
-                </div>
-                <Icon
-                  name="bi-stamp"
-                  className="mt-1 shrink-0 text-ink-muted"
-                />
+                </span>
+                <span className="flex shrink-0 items-center gap-1 text-xs text-ink-muted">
+                  <Icon name="bi-stamp" />
+                  打卡認證
+                </span>
               </button>
             </li>
           ))}
