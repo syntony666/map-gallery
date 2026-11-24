@@ -121,7 +121,7 @@ export function ChallengeEventPage() {
         <h2 className="px-1 font-semibold text-ink-strong">
           {event.checkpoints.length} 個打卡點
         </h2>
-        <ol className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+        <ol className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {event.checkpoints.map((checkpoint) => (
             <li key={checkpoint.id} className="min-w-0">
               <button
