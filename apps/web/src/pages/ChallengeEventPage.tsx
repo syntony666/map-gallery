@@ -121,31 +121,30 @@ export function ChallengeEventPage() {
         <h2 className="px-1 font-semibold text-ink-strong">
           {event.checkpoints.length} 個打卡點
         </h2>
-        <ol className="grid gap-2">
+        <ol className="grid grid-cols-3 gap-2 md:grid-cols-4 xl:grid-cols-5">
           {event.checkpoints.map((checkpoint) => (
-            <li key={checkpoint.id}>
+            <li key={checkpoint.id} className="min-w-0">
               <button
                 type="button"
                 onClick={() => setSheetCheckpoint(checkpoint)}
-                className="glass flex w-full items-center gap-3 rounded-md p-3
-                  text-left shadow-sm transition hover:shadow-md"
+                className="glass flex h-full w-full flex-col items-start gap-1.5
+                  rounded-md p-3 text-left shadow-sm transition hover:shadow-md"
               >
-                <span
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full
-                    bg-slate-100 text-sm font-semibold text-ink-muted"
-                >
-                  {String(checkpoint.seq).padStart(2, "0")}
-                </span>
-                <span className="min-w-0 flex-1 font-semibold text-ink-strong">
-                  {checkpoint.name}
+                <span className="flex w-full items-center justify-between">
+                  <span className="text-xs font-semibold text-ink-muted">
+                    {String(checkpoint.seq).padStart(2, "0")}
+                  </span>
                   {checkpoint.latitude === null && (
-                    <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-normal text-ink-muted">
-                      <Icon name="bi-exclamation-triangle" />
-                      位置資料待確認
-                    </span>
+                    <Icon
+                      name="bi-exclamation-triangle"
+                      className="text-ink-muted"
+                    />
                   )}
                 </span>
-                <span className="flex shrink-0 items-center gap-1 text-xs text-ink-muted">
+                <span className="line-clamp-2 min-h-10 text-sm font-semibold text-ink-strong">
+                  {checkpoint.name}
+                </span>
+                <span className="mt-auto flex items-center gap-1 text-xs text-ink-muted">
                   <Icon name="bi-stamp" />
                   打卡認證
                 </span>
