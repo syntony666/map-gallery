@@ -1,4 +1,4 @@
-import { sql } from "drizzle-orm";
+import { and, inArray, notInArray, sql } from "drizzle-orm";
 import { db, sqlite } from "./index";
 import { areas, challengeEvents, checkpoints } from "./schema";
 import { areaSeedData } from "./seed-data/areas";
@@ -63,15 +63,34 @@ async function seedChallenges() {
           latitude: sql`excluded.latitude`,
           longitude: sql`excluded.longitude`,
           coordsSource: sql`excluded.coords_source`,
+          coordsVerified: sql`excluded.coords_verified`,
           radiusMeters: sql`excluded.radius_meters`,
           maxAccuracyMeters: sql`excluded.max_accuracy_meters`,
         },
       });
   }
 
+  // Seed is authoritative for seeded events: checkpoints absent from the seed
+  // list are pruned (their check-ins cascade away with the checkpoint FK).
+  const pruned = await db
+    .delete(checkpoints)
+    .where(
+      and(
+        inArray(
+          checkpoints.eventId,
+          challengeEventSeedData.map((event) => event.id),
+        ),
+        notInArray(
+          checkpoints.id,
+          checkpointSeedData.map((checkpoint) => checkpoint.id),
+        ),
+      ),
+    );
+
   console.log(
     `Seeded ${challengeEventSeedData.length} challenge event(s), ` +
-      `${checkpointSeedData.length} checkpoints.`,
+      `${checkpointSeedData.length} checkpoints` +
+      (pruned.changes ? ` (pruned ${pruned.changes} stale).` : "."),
   );
 }
 
