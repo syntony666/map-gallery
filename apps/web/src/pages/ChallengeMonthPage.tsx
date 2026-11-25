@@ -14,9 +14,9 @@ import { useDelayedUnmount } from "../hooks/useDelayedUnmount";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { challengeStore } from "../stores/challenge.store";
 import {
+  monthKeyFor,
   monthKeyLabel,
   RUN_STATUS_LABEL,
-  taipeiMonthKey,
 } from "../utils/challenge";
 
 const EMPTY_HINT: Record<string, string> = {
@@ -75,7 +75,7 @@ export function ChallengeMonthPage() {
   const lastRun = month.runs[month.runs.length - 1];
 
   const actionable =
-    month.monthKey === taipeiMonthKey() &&
+    month.monthKey === monthKeyFor(event.timeZone) &&
     ACTIONABLE.includes(month.monthStatus);
   const canPick =
     actionable && (selectedRun === undefined || selectedRun === lastRun);

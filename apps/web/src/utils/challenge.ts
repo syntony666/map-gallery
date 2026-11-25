@@ -10,11 +10,10 @@ export const CHALLENGE_AREA_IDS: ReadonlySet<string> = new Set([
   "new-taipei-city",
 ]);
 
-const TAIPEI_ZONE = "Asia/Taipei";
-
-export function taipeiMonthKey(now = new Date()): string {
+/** Month key (YYYY-MM) of `now` in the event's own time zone. */
+export function monthKeyFor(timeZone: string, now = new Date()): string {
   const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: TAIPEI_ZONE,
+    timeZone,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",

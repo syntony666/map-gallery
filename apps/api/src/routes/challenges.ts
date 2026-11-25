@@ -5,12 +5,12 @@ import type {
   CheckpointDataResponse,
 } from "@map-gallery/shared";
 import { Hono, type Context } from "hono";
+import { haversineMeters } from "@map-gallery/shared";
 import {
   deriveRunStatus,
   localDateString,
   monthKeyOf,
   monthStatusForRuns,
-  nextMidnightUtc,
 } from "../challenge-time";
 import {
   getActiveRun,
@@ -29,7 +29,6 @@ import {
   type CheckInRow,
 } from "../data/challenges";
 import { areaExists } from "../data/areas";
-import { haversineMeters } from "../geo";
 import { fail, readJsonObject } from "./errors";
 import { isNonEmptyString, isValidDateString } from "./validators";
 
@@ -117,6 +116,86 @@ function monthStatus(
 
 function isFiniteNumber(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value);
+}
+
+type ParsedCheckIn =
+  | {
+      ok: true;
+      checkpointId: string;
+      image: string;
+      clientToken: string;
+      gps: {
+        lat: number;
+        lng: number;
+        accuracyMeters: number;
+        observedAt: string;
+      };
+    }
+  | { ok: false; response: Response };
+
+function parseCheckInBody(
+  context: Context,
+  payload: Record<string, unknown>,
+): ParsedCheckIn {
+  const invalid = (message: string) =>
+    ({ ok: false as const, response: fail(context, 400, "INVALID_BODY", message) });
+
+  const { checkpointId, image, gps, clientToken } = payload;
+
+  if (!isNonEmptyString(checkpointId)) {
+    return invalid("checkpointId must be a non-empty string.");
+  }
+
+  if (!isNonEmptyString(image) || !image.startsWith("/uploads/")) {
+    return invalid("image must be an uploaded image path.");
+  }
+
+  if (
+    !isNonEmptyString(clientToken) ||
+    clientToken.length > MAX_CLIENT_TOKEN_LENGTH
+  ) {
+    return invalid(
+      `clientToken must be a non-empty string of at most ${MAX_CLIENT_TOKEN_LENGTH} characters.`,
+    );
+  }
+
+  if (!gps || typeof gps !== "object" || Array.isArray(gps)) {
+    return invalid(
+      "gps must be an object with lat, lng, accuracyMeters, and observedAt.",
+    );
+  }
+
+  const { lat, lng, accuracyMeters, observedAt } = gps as Record<
+    string,
+    unknown
+  >;
+
+  if (
+    !isFiniteNumber(lat) ||
+    lat < -90 ||
+    lat > 90 ||
+    !isFiniteNumber(lng) ||
+    lng < -180 ||
+    lng > 180 ||
+    !isFiniteNumber(accuracyMeters) ||
+    accuracyMeters < 0
+  ) {
+    return invalid(
+      "gps must contain finite lat, lng, and a non-negative accuracyMeters.",
+    );
+  }
+
+  if (!isNonEmptyString(observedAt) || !isValidDateString(observedAt)) {
+    return invalid("gps.observedAt must be a valid date string.");
+  }
+
+  return {
+    ok: true,
+    checkpointId,
+    image,
+    clientToken,
+    gps: { lat, lng, accuracyMeters, observedAt },
+  };
 }
 
 /** GET /areas/:areaId/challenges — mounted under /areas. */
@@ -278,81 +357,18 @@ challengesRoute.post("/:eventId/check-ins", async (context) => {
     return parsedBody.response;
   }
 
-  const { checkpointId, image, gps, clientToken } = parsedBody.payload;
+  const parsed = parseCheckInBody(context, parsedBody.payload);
 
-  if (!isNonEmptyString(checkpointId)) {
-    return fail(
-      context,
-      400,
-      "INVALID_BODY",
-      "checkpointId must be a non-empty string.",
-    );
+  if (!parsed.ok) {
+    return parsed.response;
   }
 
-  if (
-    !isNonEmptyString(image) ||
-    !image.startsWith("/uploads/")
-  ) {
-    return fail(
-      context,
-      400,
-      "INVALID_BODY",
-      "image must be an uploaded image path.",
-    );
-  }
-
-  if (
-    !isNonEmptyString(clientToken) ||
-    clientToken.length > MAX_CLIENT_TOKEN_LENGTH
-  ) {
-    return fail(
-      context,
-      400,
-      "INVALID_BODY",
-      `clientToken must be a non-empty string of at most ${MAX_CLIENT_TOKEN_LENGTH} characters.`,
-    );
-  }
-
-  if (!gps || typeof gps !== "object" || Array.isArray(gps)) {
-    return fail(
-      context,
-      400,
-      "INVALID_BODY",
-      "gps must be an object with lat, lng, accuracyMeters, and observedAt.",
-    );
-  }
-
-  const { lat, lng, accuracyMeters, observedAt } = gps as Record<
-    string,
-    unknown
-  >;
-
-  if (
-    !isFiniteNumber(lat) ||
-    lat < -90 ||
-    lat > 90 ||
-    !isFiniteNumber(lng) ||
-    lng < -180 ||
-    lng > 180 ||
-    !isFiniteNumber(accuracyMeters) ||
-    accuracyMeters < 0
-  ) {
-    return fail(
-      context,
-      400,
-      "INVALID_BODY",
-      "gps must contain finite lat, lng, and a non-negative accuracyMeters.",
-    );
-  }
-
-  if (!isNonEmptyString(observedAt) || !isValidDateString(observedAt)) {
-    return fail(
-      context,
-      400,
-      "INVALID_BODY",
-      "gps.observedAt must be a valid date string.",
-    );
-  }
+  const {
+    checkpointId,
+    image,
+    clientToken,
+    gps: { lat, lng, accuracyMeters, observedAt },
+  } = parsed;
 
   const checkpoint = getCheckpoint(checkpointId);
 
@@ -442,9 +458,6 @@ challengesRoute.post("/:eventId/check-ins", async (context) => {
     );
   }
 
-  const localDate = localDateString(now, event.timeZone);
-  const monthKey = monthKeyOf(localDate);
-
   const result = performCheckIn({
     event,
     checkpoint,
@@ -453,10 +466,6 @@ challengesRoute.post("/:eventId/check-ins", async (context) => {
     accuracyMeters,
     clientToken,
     now,
-    localDate,
-    monthKey,
-    deadlineAt: nextMidnightUtc(localDate, event.timeZone),
-    checkpointTotal: getEventCheckpoints(event.id).length,
   });
 
   if (!result.ok) {

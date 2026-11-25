@@ -4,6 +4,7 @@ function toRadians(degrees: number): number {
   return (degrees * Math.PI) / 180;
 }
 
+/** Great-circle distance between two lat/lng points, in meters. */
 export function haversineMeters(
   aLat: number,
   aLng: number,

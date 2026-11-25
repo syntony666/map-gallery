@@ -3,17 +3,14 @@ import type {
   CheckpointDataResponse,
   CheckInGpsFix,
 } from "@map-gallery/shared";
+import { haversineMeters } from "@map-gallery/shared";
 import { useEffect, useRef, useState } from "react";
 import { useDialogs } from "../../hooks/useDialogs";
 import { challengeStore } from "../../stores/challenge.store";
 import { galleryStore, GalleryStoreError } from "../../stores/gallery.store";
 import { ensureAdminToken } from "../../utils/auth";
-import { newClientToken, taipeiMonthKey } from "../../utils/challenge";
-import {
-  GeolocationError,
-  getCurrentFix,
-  haversineMeters,
-} from "../../utils/geo";
+import { monthKeyFor, newClientToken } from "../../utils/challenge";
+import { GeolocationError, getCurrentFix } from "../../utils/geo";
 import { compressImage } from "../../utils/image";
 import { Button } from "../common/Button";
 import { FloatingCard } from "../common/FloatingCard";
@@ -243,6 +240,7 @@ export function CheckpointSheet({
               completed={done.completed}
               areaId={event.areaId}
               eventId={event.id}
+              monthKey={monthKeyFor(event.timeZone)}
               onClose={onClose}
             />
           ) : blocked ? (
@@ -382,11 +380,13 @@ function DoneView({
   completed,
   areaId,
   eventId,
+  monthKey,
   onClose,
 }: {
   completed: boolean;
   areaId: string;
   eventId: string;
+  monthKey: string;
   onClose: () => void;
 }) {
   return (
@@ -410,7 +410,7 @@ function DoneView({
           variant="primary"
           label="查看本月紀錄"
           iconEnd="bi-arrow-right"
-          to={`/area/${areaId}/challenges/${eventId}/months/${taipeiMonthKey()}`}
+          to={`/area/${areaId}/challenges/${eventId}/months/${monthKey}`}
           onClick={onClose}
         />
       </div>

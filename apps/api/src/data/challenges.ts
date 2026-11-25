@@ -1,5 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
+import {
+  localDateString,
+  monthKeyOf,
+  nextMidnightUtc,
+} from "../challenge-time";
 import { db } from "../db";
 import {
   areas,
@@ -15,18 +20,7 @@ export type ChallengeRunRow = typeof challengeRuns.$inferSelect;
 export type CheckpointRow = typeof checkpoints.$inferSelect;
 export type CheckInRow = typeof checkIns.$inferSelect;
 
-export function listChallengeEventsByArea(areaId: string) {
-  const events = db
-    .select()
-    .from(challengeEvents)
-    .where(eq(challengeEvents.areaId, areaId))
-    .orderBy(asc(challengeEvents.title))
-    .all();
-
-  if (events.length === 0) {
-    return [];
-  }
-
+function checkpointCountByEvent() {
   const counts = db
     .select({
       eventId: checkpoints.eventId,
@@ -36,9 +30,18 @@ export function listChallengeEventsByArea(areaId: string) {
     .groupBy(checkpoints.eventId)
     .all();
 
-  const countByEvent = new Map(
-    counts.map((row) => [row.eventId, row.count]),
-  );
+  return new Map(counts.map((row) => [row.eventId, row.count]));
+}
+
+export function listChallengeEventsByArea(areaId: string) {
+  const events = db
+    .select()
+    .from(challengeEvents)
+    .where(eq(challengeEvents.areaId, areaId))
+    .orderBy(asc(challengeEvents.title))
+    .all();
+
+  const countByEvent = checkpointCountByEvent();
 
   return events.map((event) => ({
     ...event,
@@ -54,18 +57,7 @@ export function listAllChallengeEvents() {
     .orderBy(asc(challengeEvents.areaId), asc(challengeEvents.title))
     .all();
 
-  const counts = db
-    .select({
-      eventId: checkpoints.eventId,
-      count: sql<number>`count(*)`,
-    })
-    .from(checkpoints)
-    .groupBy(checkpoints.eventId)
-    .all();
-
-  const countByEvent = new Map(
-    counts.map((row) => [row.eventId, row.count]),
-  );
+  const countByEvent = checkpointCountByEvent();
 
   return events.map(({ event, areaName }) => ({
     ...event,
@@ -219,10 +211,6 @@ export function performCheckIn(params: {
   accuracyMeters: number;
   clientToken: string;
   now: Date;
-  localDate: string;
-  monthKey: string;
-  deadlineAt: Date;
-  checkpointTotal: number;
 }): CheckInResult {
   const {
     event,
@@ -232,12 +220,12 @@ export function performCheckIn(params: {
     accuracyMeters,
     clientToken,
     now,
-    localDate,
-    monthKey,
-    deadlineAt,
-    checkpointTotal,
   } = params;
   const nowIso = now.toISOString();
+  const localDate = localDateString(now, event.timeZone);
+  const monthKey = monthKeyOf(localDate);
+  const deadlineAt = nextMidnightUtc(localDate, event.timeZone);
+  const checkpointTotal = getEventCheckpoints(event.id).length;
 
   return db.transaction(() => {
     if (getCompletedMonthRun(event.id, monthKey)) {

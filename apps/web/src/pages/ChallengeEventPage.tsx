@@ -14,7 +14,7 @@ import { useAsyncData } from "../hooks/useAsyncData";
 import { useDelayedUnmount } from "../hooks/useDelayedUnmount";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { challengeStore } from "../stores/challenge.store";
-import { taipeiMonthKey } from "../utils/challenge";
+import { monthKeyFor } from "../utils/challenge";
 
 const CTA_LABEL: Partial<Record<ChallengeMonthStatus, string>> = {
   not_started: "前往本月挑戰",
@@ -54,7 +54,7 @@ export function ChallengeEventPage() {
   }
 
   const event = data;
-  const monthPath = `/area/${areaId}/challenges/${event.id}/months/${taipeiMonthKey()}`;
+  const monthPath = `/area/${areaId}/challenges/${event.id}/months/${monthKeyFor(event.timeZone)}`;
   const ctaLabel = CTA_LABEL[event.currentMonthStatus];
 
   return (
