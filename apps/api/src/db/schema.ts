@@ -115,6 +115,8 @@ export const challengeEvents = sqliteTable("challenge_events", {
   albumEnabled: integer("album_enabled", { mode: "boolean" })
     .notNull()
     .default(true),
+  // "monthly" challenges reset each month; "open" tours have no period framing.
+  cadence: text("cadence").notNull().default("monthly"),
   title: text("title").notNull(),
   description: text("description"),
   coverImage: text("cover_image"),
