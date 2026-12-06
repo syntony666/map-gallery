@@ -55,12 +55,16 @@ export function ChallengeEventPage() {
   }
 
   const event = data;
+  const open = event.cadence === "open";
   const monthPath = eventMonthPath(
     event.areaId,
     event.id,
     monthKeyFor(event.timeZone),
   );
-  const ctaLabel = CTA_LABEL[event.currentMonthStatus];
+  const ctaLabel =
+    open && event.currentMonthStatus === "not_started"
+      ? "前往本次挑戰"
+      : CTA_LABEL[event.currentMonthStatus];
   const checkedById = new Map(
     event.checkedCheckpoints.map((row) => [row.checkpointId, row.photo]),
   );
@@ -72,13 +76,16 @@ export function ChallengeEventPage() {
       <section className="glass grid gap-3 rounded-md p-4 shadow-sm">
         <h2 className="flex items-center gap-2 font-semibold text-ink-strong">
           <Icon name="bi-flag" />
-          我的每月挑戰
+          我的{open ? "" : "每月"}挑戰
         </h2>
-        <MonthStatusBadge status={event.currentMonthStatus} />
+        <MonthStatusBadge
+          status={event.currentMonthStatus}
+          cadence={event.cadence}
+        />
         {event.currentRun && (
           <p className="text-sm text-ink-secondary">
             已收集 {event.currentRun.stampCount}／{event.checkpoints.length}{" "}
-            章・今天結束前完成
+            章{open ? "" : "・今天結束前完成"}
           </p>
         )}
         {ctaLabel && (
@@ -111,11 +118,17 @@ export function ChallengeEventPage() {
         <ul className="grid gap-1 text-ink-secondary">
           <li>・隨時可以開始挑戰，不限起點與順序。</li>
           <li>
-            ・到每個打卡點拍照打卡，當天內集滿{" "}
+            ・到每個打卡點拍照打卡，{open ? "" : "當天內"}集滿{" "}
             {event.checkpoints.length} 站即完成。
           </li>
-          <li>・當天沒集滿沒關係，隨時可以再挑戰一次，但章要從頭集。</li>
-          <li>・每個月完成一次就好，下個月自動有新的機會。</li>
+          {open ? (
+            <li>・環島的旅行可以慢慢體驗，享受旅程中的樂趣吧！</li>
+          ) : (
+            <>
+              <li>・當天沒集滿沒關係，隨時可以再挑戰一次，但章要從頭集。</li>
+              <li>・每個月完成一次就好，下個月自動有新的機會。</li>
+            </>
+          )}
         </ul>
         {event.refDistanceKm && (
           <p className="text-xs text-ink-muted">

@@ -101,7 +101,7 @@ export function ChallengeMonthPage() {
         description={event.title}
       />
 
-      <MonthStatusBadge status={month.monthStatus} />
+      <MonthStatusBadge status={month.monthStatus} cadence={event.cadence} />
 
       {month.runs.length === 0 &&
         (actionable ? (

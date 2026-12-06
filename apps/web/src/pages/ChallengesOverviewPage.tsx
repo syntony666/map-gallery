@@ -71,7 +71,7 @@ function EventCard({
         <h2 className="min-w-0 flex-1 truncate font-semibold text-ink-strong">
           {event.title}
         </h2>
-        <MonthStatusBadge status={event.monthStatus} />
+        <MonthStatusBadge status={event.monthStatus} cadence={event.cadence} />
       </div>
 
       {event.description && (

@@ -1,5 +1,8 @@
 export type ChallengeRunStatus = "active" | "completed" | "expired";
 
+/** "monthly" challenges reset each month; "open" tours have no period framing. */
+export type ChallengeCadence = "monthly" | "open";
+
 export type ChallengeMonthStatus =
   | "not_started"
   | "in_progress"
@@ -53,6 +56,7 @@ export type ChallengeEventSummaryDataResponse = {
   id: string;
   /** Null for island-wide events not owned by one county. */
   areaId: string | null;
+  cadence: ChallengeCadence;
   title: string;
   description: string | null;
   coverImage: string | null;
@@ -67,6 +71,7 @@ export type ChallengeEventDataResponse = {
   areaId: string | null;
   /** True when check-ins auto-create a per-day photo album in the county. */
   albumEnabled: boolean;
+  cadence: ChallengeCadence;
   title: string;
   description: string | null;
   coverImage: string | null;

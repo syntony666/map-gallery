@@ -3,6 +3,7 @@ export const challengeEventSeedData = [
     id: "taipei-riverside-bike-tour",
     areaId: "taipei-city",
     albumEnabled: true,
+    cadence: "monthly",
     title: "臺北環騎挑戰",
     description:
       "沿著臺北河濱自行車道逆時針串起 8 個特色站點，參考里程約 66 公里。不限順序、不限起點，當天內集滿 8 個章即完成本月挑戰。",
@@ -18,6 +19,7 @@ export const challengeEventSeedData = [
     id: "xindian-liugong-stroll",
     areaId: "new-taipei-city",
     albumEnabled: true,
+    cadence: "monthly",
     title: "新店瑠公散步",
     description:
       "瑠公圳畔的散步小挑戰：走到新店瑠公公園，拍一張照片打卡，即完成本月挑戰。",
@@ -33,9 +35,10 @@ export const challengeEventSeedData = [
     id: "taiwan-lighthouse-tour",
     areaId: null,
     albumEnabled: false,
+    cadence: "open",
     title: "臺灣環島燈塔挑戰",
     description:
-      "順時針走遍臺灣四極點的燈塔：富貴角（北）、三貂角（東）、鵝鑾鼻（南）、國聖港（西）。不限順序、不限起點，當天內集滿 4 個章即完成本月挑戰。",
+      "順時針走遍臺灣四極點的燈塔：富貴角（北）、三貂角（東）、鵝鑾鼻（南）、國聖港（西）。不限順序、不限起點，集滿 4 個章即完成挑戰。",
     coverImage: null,
     routeImage: null,
     refDistanceKm: null,

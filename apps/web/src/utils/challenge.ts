@@ -1,4 +1,5 @@
 import type {
+  ChallengeCadence,
   ChallengeMonthStatus,
   ChallengeRunStatus,
 } from "@map-gallery/shared";
@@ -81,6 +82,23 @@ export const MONTH_STATUS_UI: Record<
   not_joined: { icon: "bi-calendar3", label: "未參與" },
   unavailable: { icon: "bi-lock", label: "尚未開放" },
 };
+
+const OPEN_STATUS_UI: Partial<
+  Record<ChallengeMonthStatus, { icon: IconName; label: string }>
+> = {
+  not_started: { icon: "bi-flag", label: "尚未開始挑戰" },
+};
+
+/** Status chip copy; open-cadence events drop the monthly framing. */
+export function monthStatusUi(
+  status: ChallengeMonthStatus,
+  cadence?: ChallengeCadence,
+): { icon: IconName; label: string } {
+  return (
+    (cadence === "open" ? OPEN_STATUS_UI[status] : undefined) ??
+    MONTH_STATUS_UI[status]
+  );
+}
 
 export const RUN_STATUS_LABEL: Record<ChallengeRunStatus, string> = {
   active: "進行中",

@@ -1,5 +1,5 @@
-import type { ChallengeMonthStatus } from "@map-gallery/shared";
-import { MONTH_STATUS_UI } from "../../utils/challenge";
+import type { ChallengeCadence, ChallengeMonthStatus } from "@map-gallery/shared";
+import { monthStatusUi } from "../../utils/challenge";
 import { Icon } from "../common/Icon";
 
 const TONE: Record<ChallengeMonthStatus, string> = {
@@ -15,12 +15,14 @@ const TONE: Record<ChallengeMonthStatus, string> = {
 /** Icon + label chip; status is never carried by color alone. */
 export function MonthStatusBadge({
   status,
+  cadence,
   className = "",
 }: {
   status: ChallengeMonthStatus;
+  cadence?: ChallengeCadence;
   className?: string;
 }) {
-  const ui = MONTH_STATUS_UI[status];
+  const ui = monthStatusUi(status, cadence);
 
   return (
     <span

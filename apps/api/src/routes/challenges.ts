@@ -213,6 +213,7 @@ export function listAreaChallenges(context: Context) {
     return {
       id: event.id,
       areaId: event.areaId,
+      cadence: event.cadence,
       title: event.title,
       description: event.description,
       coverImage: event.coverImage,
@@ -235,6 +236,7 @@ challengesRoute.get("/", (context) => {
       id: event.id,
       areaId: event.areaId,
       areaName: event.areaName,
+      cadence: event.cadence,
       title: event.title,
       description: event.description,
       coverImage: event.coverImage,
@@ -271,6 +273,7 @@ challengesRoute.get("/:eventId", (context) => {
     id: event.id,
     areaId: event.areaId,
     albumEnabled: event.albumEnabled,
+    cadence: event.cadence,
     title: event.title,
     description: event.description,
     coverImage: event.coverImage,
