@@ -15,14 +15,13 @@ const ENTRY_CARD_COPY: Record<string, { title: string; subtitle: string }> = {
   },
 };
 
-/** Home-map capsule entry — top-right, left of the district panel on lg. */
+/** Home-map capsule entry — the caller positions it top-right. */
 export function ChallengeFlagButton() {
   return (
     <Link
       to="/challenges"
-      className="absolute right-4 top-4 z-10 flex items-center gap-1.5 rounded-full
-        bg-amber-200/95 px-4 py-2 text-sm font-semibold text-amber-950 shadow-lg
-        transition hover:bg-amber-300 lg:right-[22.5rem]"
+      className="flex items-center gap-1.5 rounded-full bg-primary/95 px-4 py-2
+        text-sm font-semibold text-primary-fg shadow-lg transition hover:bg-primary"
     >
       <Icon name="bi-flag-fill" />
       當地挑戰

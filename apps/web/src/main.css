@@ -110,8 +110,21 @@ img {
 :root {
   --map-land: #f6f1e7;
   --map-boundary: #57534e;
+  --map-sea: #9ecdda;
   --region-color: #4a4a4a;
   --region-stroke: #232323;
+}
+
+/* Dark mode is only a color-scheme flip — every --sl-* seed in terra.css
+   already carries its dark half behind light-dark(). Map chrome vars
+   need explicit dark values, so they ride the same attribute. */
+:root[data-mode="dark"] {
+  color-scheme: dark;
+  --map-land: #2e2b26;
+  --map-boundary: #b0a89c;
+  --map-sea: #101f28;
+  --region-color: #d4d0ca;
+  --region-stroke: #dcd8d2;
 }
 
 /* Regions with an inline --region-color get a matching rim by default;
@@ -204,6 +217,14 @@ img {
   pointer-events: none;
 }
 
+:root[data-mode="dark"] .map-svg {
+  filter: drop-shadow(0 8px 16px rgb(0 0 0 / 0.55));
+}
+
+:root[data-mode="dark"] .map-region__rim {
+  stroke: rgb(255 255 255 / 0.18);
+}
+
 .map-page {
   height: 100dvh;
   overflow: hidden;
@@ -219,7 +240,7 @@ img {
       rgb(255 255 255 / 0.14),
       transparent 45%
     ),
-    #9ecdda;
+    var(--map-sea);
 }
 
 .map-svg :focus {

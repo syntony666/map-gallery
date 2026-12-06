@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ChallengeFlagButton } from "../components/challenge/ChallengeEntries";
 import { ReadonlyToggle } from "../components/common/ReadonlyToggle";
+import { ThemeToggle } from "../components/common/ThemeToggle";
 import {
   AllRegionsButton,
   AllRegionsOverlay,
@@ -19,10 +20,13 @@ export function HomePage() {
   useDocumentTitle(null);
 
   // iOS Safari tints the status bar and overscroll areas with the root
-  // background — paint it sea blue while this page is mounted.
+  // background — paint it sea colored while this page is mounted.
   useEffect(() => {
     const prev = document.body.style.backgroundColor;
-    document.body.style.backgroundColor = "#9ecdda";
+    const sea = getComputedStyle(document.documentElement)
+      .getPropertyValue("--map-sea")
+      .trim();
+    document.body.style.backgroundColor = sea || "#9ecdda";
     return () => {
       document.body.style.backgroundColor = prev;
     };
@@ -37,7 +41,10 @@ export function HomePage() {
           selectedAreaId={selectedArea?.id ?? null}
           onSelectArea={selectArea}
         />
-        <ChallengeFlagButton />
+        <div className="absolute right-4 top-4 z-10 flex items-center gap-2 lg:right-[22.5rem]">
+          <ThemeToggle raised size="md" />
+          <ChallengeFlagButton />
+        </div>
         <DistrictPanel
           area={selectedArea}
           areas={areas}

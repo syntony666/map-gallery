@@ -8,6 +8,22 @@
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
     <title>地圖相簿</title>
+    <script>
+      // Restore the persisted light/dark choice before first paint; falls
+      // back to the OS preference. Keep the key in sync with utils/theme.ts.
+      (function () {
+        var mode;
+        try {
+          mode = localStorage.getItem("map-gallery:theme");
+        } catch (e) {}
+        if (mode !== "light" && mode !== "dark") {
+          mode = matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light";
+        }
+        document.documentElement.dataset.mode = mode;
+      })();
+    </script>
   </head>
   <body class="bg-page">
     <div id="root"></div>
