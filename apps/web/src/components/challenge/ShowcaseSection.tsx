@@ -151,14 +151,14 @@ function StoryViewer({
 
       <div
         className="relative flex h-[92dvh] w-[96dvw] max-w-6xl flex-col
-          overflow-hidden rounded-lg bg-night text-night-fg shadow-lg"
+          overflow-hidden rounded-lg bg-surface text-ink shadow-lg"
       >
         <div className="flex gap-1 px-3 pt-3">
           {person.photos.map((item, index) => (
             <span
               key={item.image}
               className={`h-0.5 flex-1 rounded-full transition ${
-                index <= photoIdx ? "bg-night-fg" : "bg-night-fg/30"
+                index <= photoIdx ? "bg-ink" : "bg-ink/30"
               }`}
             />
           ))}
@@ -169,12 +169,12 @@ function StoryViewer({
           <span className="min-w-0 truncate text-sm font-semibold">
             {person.name}
           </span>
-          <span className="text-xs text-night-fg/70">{photo.date}</span>
+          <span className="text-xs text-ink-muted">{photo.date}</span>
           <button
             type="button"
             aria-label="關閉"
             onClick={onClose}
-            className="ml-auto rounded-full p-1.5 transition hover:bg-night-fg/10"
+            className="ml-auto rounded-full p-1.5 transition hover:bg-ink/10"
           >
             <Icon name="bi-x-lg" />
           </button>
@@ -216,7 +216,7 @@ function StoryViewer({
             key={`${person.id}-${photo.seq}`}
             photo={photo}
             people={people}
-            className="h-[38%] shrink-0 border-t border-night-fg/10 sm:h-auto sm:w-80 sm:border-l sm:border-t-0 lg:w-96"
+            className="h-[38%] shrink-0 border-t border-line sm:h-auto sm:w-80 sm:border-l sm:border-t-0 lg:w-96"
           />
         </div>
       </div>
@@ -258,7 +258,7 @@ function StoryComments({
   }
 
   return (
-    <div className={`flex min-h-0 flex-col bg-night text-night-fg ${className}`}>
+    <div className={`flex min-h-0 flex-col bg-surface text-ink ${className}`}>
       <ul className="flex flex-1 flex-col gap-3 overflow-y-auto px-4 py-3">
         {comments.map((comment, index) => (
           <CommentRow
@@ -269,13 +269,13 @@ function StoryComments({
           />
         ))}
         {comments.length === 0 && (
-          <p className="py-2 text-center text-xs text-night-fg/50">
+          <p className="py-2 text-center text-xs text-ink-faint">
             成為第一個留言的人
           </p>
         )}
       </ul>
 
-      <div className="flex items-center gap-2 border-t border-night-fg/10 px-3 py-2">
+      <div className="flex items-center gap-2 border-t border-line px-3 py-2">
         <PersonAvatar name="你" color="#666" className="h-7 w-7 text-xs" />
         <input
           value={draft}
@@ -284,15 +284,15 @@ function StoryComments({
             if (event.key === "Enter") submit();
           }}
           placeholder="留言…"
-          className="min-w-0 flex-1 rounded-full bg-night-fg/10 px-3 py-1.5 text-sm
-            outline-none placeholder:text-night-fg/40"
+          className="min-w-0 flex-1 rounded-full bg-ink/10 px-3 py-1.5 text-sm
+            outline-none placeholder:text-ink-faint"
         />
         <button
           type="button"
           onClick={submit}
           disabled={!draft.trim()}
           className="shrink-0 text-sm font-semibold text-accent transition
-            disabled:text-night-fg/30"
+            disabled:text-ink-faint"
         >
           發佈
         </button>
@@ -322,9 +322,9 @@ function CommentRow({
       <div className="min-w-0 flex-1 text-sm">
         <p>
           <span className="font-semibold">{comment.user}</span>{" "}
-          <span className="text-night-fg/85">{comment.text}</span>
+          <span className="text-ink-secondary">{comment.text}</span>
         </p>
-        <p className="mt-0.5 text-xs text-night-fg/45">
+        <p className="mt-0.5 text-xs text-ink-muted">
           {comment.timeAgo}
           {(comment.likes > 0 || liked) &&
             `・${comment.likes + (liked ? 1 : 0)} 個讚`}
@@ -340,7 +340,7 @@ function CommentRow({
           }
         }}
         className={`mt-0.5 shrink-0 transition ${
-          liked ? "text-danger" : "text-night-fg/50 hover:text-night-fg"
+          liked ? "text-danger" : "text-ink-faint hover:text-ink"
         }`}
       >
         <Icon name="bi-chat-square-heart" />
