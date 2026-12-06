@@ -132,7 +132,7 @@ function StoryViewer({
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-center justify-center p-4 ${
+      className={`fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 ${
         exiting ? "overlay-exit" : "overlay-enter"
       }`}
       onKeyDown={(event) => {
@@ -180,7 +180,7 @@ function StoryViewer({
           </button>
         </div>
 
-        <div className="relative aspect-video w-full shrink-0 bg-ink">
+        <div className="relative aspect-[4/5] w-full shrink-0 bg-ink sm:aspect-video">
           <img
             key={photo.image}
             src={photo.image}
