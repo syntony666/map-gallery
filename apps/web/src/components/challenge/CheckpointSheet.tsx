@@ -92,7 +92,10 @@ export function CheckpointSheet({
   const photoRef = useRef<{ url: string } | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [done, setDone] = useState<{ completed: boolean } | null>(null);
+  const [done, setDone] = useState<{
+    completed: boolean;
+    image: string | null;
+  } | null>(null);
 
   // Object URLs are released eagerly on the next pick and on unmount.
   useEffect(
@@ -172,7 +175,10 @@ export function CheckpointSheet({
           clientToken,
         });
 
-        setDone({ completed: result.completed });
+        setDone({
+          completed: result.completed,
+          image: result.checkIn.photo?.image ?? null,
+        });
         onDone();
       } catch (reason) {
         await galleryStore.deleteUpload(image).catch(() => {});
@@ -243,6 +249,7 @@ export function CheckpointSheet({
           {done ? (
             <DoneView
               completed={done.completed}
+              image={done.image}
               checkpoint={checkpoint}
               areaId={event.areaId}
               eventId={event.id}
@@ -384,6 +391,7 @@ export function CheckpointSheet({
 
 function DoneView({
   completed,
+  image,
   checkpoint,
   areaId,
   eventId,
@@ -391,6 +399,7 @@ function DoneView({
   onClose,
 }: {
   completed: boolean;
+  image: string | null;
   checkpoint: CheckpointDataResponse;
   areaId: string | null;
   eventId: string;
@@ -399,12 +408,20 @@ function DoneView({
 }) {
   return (
     <div className="grid justify-items-center gap-3 py-4 text-center">
-      <Stamp
-        eventId={eventId}
-        seq={checkpoint.seq}
-        lit
-        className="h-28 w-28 object-contain"
-      />
+      {image ? (
+        <img
+          src={image}
+          alt={checkpoint.name}
+          className="aspect-square w-28 rounded-md object-cover"
+        />
+      ) : (
+        <Stamp
+          eventId={eventId}
+          seq={checkpoint.seq}
+          lit
+          className="h-28 w-28 object-contain"
+        />
+      )}
       <div>
         <p className="text-lg font-semibold text-ink-strong">
           {completed ? "挑戰完成！" : "打卡成功！"}

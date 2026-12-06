@@ -75,8 +75,11 @@ export type ChallengeEventDataResponse = {
   disclaimer: string | null;
   checkpoints: CheckpointDataResponse[];
   currentRun: ChallengeRunDataResponse | null;
-  /** Checkpoint ids already stamped on the active run (lights the tiles). */
-  checkedCheckpointIds: string[];
+  /** Stamped checkpoints on the active run, with their check-in photos. */
+  checkedCheckpoints: {
+    checkpointId: string;
+    photo: { id: string; image: string; areaId: string } | null;
+  }[];
   currentMonthStatus: ChallengeMonthStatus;
 };
 

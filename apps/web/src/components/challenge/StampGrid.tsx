@@ -37,15 +37,17 @@ export function StampGrid({
               checkIn.photo ? (
                 <Link
                   to={`/area/${checkIn.photo.areaId}/photo/${checkIn.photo.id}`}
-                  className="block aspect-square p-1"
+                  className="relative block aspect-square"
                   title={checkpoint.name}
                 >
-                  <Stamp
-                    eventId={checkpoint.eventId}
-                    seq={checkpoint.seq}
-                    lit
-                    className="h-full w-full object-contain"
+                  <img
+                    src={checkIn.photo.image}
+                    alt={checkpoint.name}
+                    className="h-full w-full rounded-t-md object-cover"
                   />
+                  <span className="absolute inset-x-0 bottom-0 bg-ink/50 py-0.5 text-center text-[10px] text-ink-invert">
+                    已完成打卡
+                  </span>
                 </Link>
               ) : (
                 <div
@@ -97,13 +99,13 @@ export function StampGrid({
               </span>
               <span className="truncate text-ink-strong">
                 {checkpoint.name}
-                {checkIn && (
-                  <Icon
-                    name="bi-check-circle"
-                    className="ml-1 text-ok"
-                  />
-                )}
               </span>
+              {checkIn && (
+                <Icon
+                  name="bi-check-circle"
+                  className="ml-auto shrink-0 text-ok"
+                />
+              )}
             </div>
           </li>
         );
