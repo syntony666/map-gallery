@@ -22,7 +22,7 @@ import { FloatingCard } from "../common/FloatingCard";
 import { Icon } from "../common/Icon";
 import { Stamp } from "./Stamp";
 
-function checkInErrorMessage(reason: unknown): string {
+function checkInErrorMessage(reason: unknown, open: boolean): string {
   if (reason instanceof GalleryStoreError) {
     switch (reason.code) {
       case "STALE_FIX":
@@ -34,7 +34,9 @@ function checkInErrorMessage(reason: unknown): string {
       case "ALREADY_CHECKED_IN":
         return "這一站已經蓋過章了";
       case "MONTH_COMPLETED":
-        return "本月挑戰已完成，下個月再來";
+        return open
+          ? "這趟挑戰已經完成了"
+          : "本月挑戰已完成，下個月再來";
       case "CHECKPOINT_UNVERIFIED":
         return "此站點位置資料待確認，暫時無法打卡";
       case "UNAUTHORIZED":
@@ -106,6 +108,7 @@ export function CheckpointSheet({
     challengeDate: string;
   } | null>(null);
   const [albumId, setAlbumId] = useState<string | null>(null);
+  const open = event.cadence === "open";
 
   // The stamped view jumps straight to the run's photo album when it exists.
   const viewingDone = done !== null || stampedPhoto !== undefined;
@@ -218,7 +221,7 @@ export function CheckpointSheet({
         throw reason;
       }
     } catch (reason) {
-      setSubmitError(checkInErrorMessage(reason));
+      setSubmitError(checkInErrorMessage(reason, open));
     } finally {
       setSubmitting(false);
     }
@@ -290,6 +293,7 @@ export function CheckpointSheet({
               areaId={event.areaId}
               eventId={event.id}
               monthKey={monthKeyFor(event.timeZone)}
+              open={open}
               onClose={onClose}
             />
           ) : blocked ? (
@@ -435,6 +439,7 @@ function DoneView({
   areaId,
   eventId,
   monthKey,
+  open,
   onClose,
 }: {
   fresh: boolean;
@@ -446,6 +451,7 @@ function DoneView({
   areaId: string | null;
   eventId: string;
   monthKey: string;
+  open: boolean;
   onClose: () => void;
 }) {
   const headline = !fresh
@@ -478,14 +484,24 @@ function DoneView({
         <p className="text-lg font-semibold text-ink-strong">{headline}</p>
         <p className="mt-1 text-sm text-ink-secondary">
           {fresh && completed
-            ? "本月的章全部集滿，這趟環騎已記錄下來"
-            : "這一站的章已收進本月挑戰相簿"}
+            ? open
+              ? "所有的章都集滿了，這趟旅程已記錄下來"
+              : "本月的章全部集滿，這趟環騎已記錄下來"
+            : open
+              ? "這一站的章已收進挑戰相簿"
+              : "這一站的章已收進本月挑戰相簿"}
         </p>
       </div>
       <div className="flex gap-2">
         <Button
           variant="primary"
-          label={albumId && albumAreaId ? "查看相簿" : "查看本月紀錄"}
+          label={
+            albumId && albumAreaId
+              ? "查看相簿"
+              : open
+                ? "查看挑戰紀錄"
+                : "查看本月紀錄"
+          }
           iconEnd="bi-arrow-right"
           to={
             albumId && albumAreaId

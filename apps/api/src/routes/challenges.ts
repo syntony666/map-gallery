@@ -14,6 +14,7 @@ import {
 } from "../challenge-time";
 import {
   getActiveRun,
+  getAllRuns,
   getChallengeEvent,
   getCheckInByClientToken,
   getCheckInsWithPhotos,
@@ -97,12 +98,16 @@ function toCheckInResponse(row: CheckInWithPhoto): CheckInDataResponse {
 }
 
 function monthStatus(
-  eventId: string,
-  timeZone: string,
+  event: { id: string; timeZone: string; cadence: string },
   now: Date,
 ): { monthKey: string; status: ChallengeMonthStatus } {
-  const monthKey = monthKeyOf(localDateString(now, timeZone));
-  const runs = getRunsForMonth(eventId, monthKey);
+  const monthKey = monthKeyOf(localDateString(now, event.timeZone));
+  // Open events treat the whole run log as the current challenge — a run
+  // started last month still counts as the ongoing journey.
+  const runs =
+    event.cadence === "open"
+      ? getAllRuns(event.id)
+      : getRunsForMonth(event.id, monthKey);
 
   return {
     monthKey,
@@ -208,7 +213,7 @@ export function listAreaChallenges(context: Context) {
 
   const now = new Date();
   const events = listChallengeEventsByArea(areaId).map((event) => {
-    const { status } = monthStatus(event.id, event.timeZone, now);
+    const { status } = monthStatus(event, now);
 
     return {
       id: event.id,
@@ -230,7 +235,7 @@ export function listAreaChallenges(context: Context) {
 challengesRoute.get("/", (context) => {
   const now = new Date();
   const events = listAllChallengeEvents().map((event) => {
-    const { status } = monthStatus(event.id, event.timeZone, now);
+    const { status } = monthStatus(event, now);
 
     return {
       id: event.id,
@@ -262,7 +267,7 @@ challengesRoute.get("/:eventId", (context) => {
   }
 
   const now = new Date();
-  const { status } = monthStatus(event.id, event.timeZone, now);
+  const { status } = monthStatus(event, now);
   const activeRun = getActiveRun(event.id);
   const currentRun =
     activeRun && deriveRunStatus(activeRun, now) === "active"
@@ -323,7 +328,11 @@ challengesRoute.get("/:eventId/months/:monthKey", (context) => {
   const currentMonthKey = monthKeyOf(
     localDateString(now, event.timeZone),
   );
-  const runs = getRunsForMonth(event.id, monthKey);
+  // Open events have no month partition — the "month" page is the whole log.
+  const open = event.cadence === "open";
+  const runs = open
+    ? getAllRuns(event.id)
+    : getRunsForMonth(event.id, monthKey);
   const checkInsByRun = new Map<string, CheckInWithPhoto[]>();
 
   for (const row of getCheckInsWithPhotos(runs.map((run) => run.id))) {
@@ -339,10 +348,10 @@ challengesRoute.get("/:eventId/months/:monthKey", (context) => {
 
   return context.json({
     eventId: event.id,
-    monthKey,
+    monthKey: open ? currentMonthKey : monthKey,
     monthStatus: monthStatusForRuns(
       runs.map((run) => deriveRunStatus(run, now)),
-      monthKey,
+      open ? currentMonthKey : monthKey,
       currentMonthKey,
     ),
     runs: runResponses,

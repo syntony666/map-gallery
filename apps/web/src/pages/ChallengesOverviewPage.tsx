@@ -25,7 +25,7 @@ export function ChallengesOverviewPage() {
     <main className="grid content-start gap-4">
       <TitleBar
         areaName="當地挑戰"
-        description="實際到訪、拍照集章，留下每個月的地方探索紀錄"
+        description="實際到訪、拍照集章，留下地方探索紀錄"
       />
 
       {status === "loading" && (

@@ -24,6 +24,11 @@ const CTA_LABEL: Partial<Record<ChallengeMonthStatus, string>> = {
   completed: "查看本月紀錄",
 };
 
+const OPEN_CTA_LABEL: Partial<Record<ChallengeMonthStatus, string>> = {
+  not_started: "前往本次挑戰",
+  completed: "查看挑戰紀錄",
+};
+
 export function ChallengeEventPage() {
   const { eventId } = useParams();
   const [sheetCheckpoint, setSheetCheckpoint] =
@@ -61,10 +66,10 @@ export function ChallengeEventPage() {
     event.id,
     monthKeyFor(event.timeZone),
   );
-  const ctaLabel =
-    open && event.currentMonthStatus === "not_started"
-      ? "前往本次挑戰"
-      : CTA_LABEL[event.currentMonthStatus];
+  const ctaLabel = open
+    ? (OPEN_CTA_LABEL[event.currentMonthStatus] ??
+      CTA_LABEL[event.currentMonthStatus])
+    : CTA_LABEL[event.currentMonthStatus];
   const checkedById = new Map(
     event.checkedCheckpoints.map((row) => [row.checkpointId, row.photo]),
   );
@@ -196,7 +201,9 @@ export function ChallengeEventPage() {
           stampedDate={event.currentRun?.challengeDate}
           blockedReason={
             event.currentMonthStatus === "completed"
-              ? "本月挑戰已完成，下個月再來"
+              ? open
+                ? "這趟挑戰已經完成了"
+                : "本月挑戰已完成，下個月再來"
               : null
           }
           exiting={!sheetCheckpoint}

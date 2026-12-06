@@ -107,6 +107,16 @@ export function getRunsForMonth(eventId: string, monthKey: string) {
     .all();
 }
 
+/** Open-cadence events keep one running log across months. */
+export function getAllRuns(eventId: string) {
+  return db
+    .select()
+    .from(challengeRuns)
+    .where(eq(challengeRuns.eventId, eventId))
+    .orderBy(asc(challengeRuns.startedAt))
+    .all();
+}
+
 export function getActiveRun(eventId: string) {
   return db
     .select()
@@ -128,6 +138,19 @@ export function getCompletedMonthRun(eventId: string, monthKey: string) {
       and(
         eq(challengeRuns.eventId, eventId),
         eq(challengeRuns.monthKey, monthKey),
+        eq(challengeRuns.status, "completed"),
+      ),
+    )
+    .get();
+}
+
+export function getCompletedRun(eventId: string) {
+  return db
+    .select()
+    .from(challengeRuns)
+    .where(
+      and(
+        eq(challengeRuns.eventId, eventId),
         eq(challengeRuns.status, "completed"),
       ),
     )
@@ -196,6 +219,16 @@ function countMonthRuns(eventId: string, monthKey: string): number {
   );
 }
 
+function countEventRuns(eventId: string): number {
+  return (
+    db
+      .select({ count: sql<number>`count(*)` })
+      .from(challengeRuns)
+      .where(eq(challengeRuns.eventId, eventId))
+      .get()?.count ?? 0
+  );
+}
+
 export type CheckInResult =
   | {
       ok: true;
@@ -227,7 +260,12 @@ export function performCheckIn(params: {
   const nowIso = now.toISOString();
   const localDate = localDateString(now, event.timeZone);
   const monthKey = monthKeyOf(localDate);
-  const deadlineAt = nextMidnightUtc(localDate, event.timeZone);
+  const open = event.cadence === "open";
+  // Open runs are a slow journey with no same-day expiry — a far-future
+  // deadline keeps deriveRunStatus "active" until the tour is completed.
+  const deadlineAt = open
+    ? new Date("9999-12-31T23:59:59.999Z")
+    : nextMidnightUtc(localDate, event.timeZone);
   const checkpointTotal = getEventCheckpoints(event.id).length;
   // Island-wide events leave the event area null; each checkpoint then
   // carries the county its check-in photo should land in.
@@ -238,7 +276,13 @@ export function performCheckIn(params: {
   }
 
   return db.transaction(() => {
-    if (getCompletedMonthRun(event.id, monthKey)) {
+    // Monthly events reopen each month; an open event closes for good once
+    // the tour is completed.
+    if (
+      open
+        ? getCompletedRun(event.id)
+        : getCompletedMonthRun(event.id, monthKey)
+    ) {
       return { ok: false, code: "MONTH_COMPLETED" };
     }
 
@@ -260,7 +304,10 @@ export function performCheckIn(params: {
         eventId: event.id,
         monthKey,
         challengeDate: localDate,
-        attemptNo: countMonthRuns(event.id, monthKey) + 1,
+        attemptNo:
+          (open
+            ? countEventRuns(event.id)
+            : countMonthRuns(event.id, monthKey)) + 1,
         startedAt: nowIso,
         deadlineAt: deadlineAt.toISOString(),
         status: "active",

@@ -87,6 +87,7 @@ const OPEN_STATUS_UI: Partial<
   Record<ChallengeMonthStatus, { icon: IconName; label: string }>
 > = {
   not_started: { icon: "bi-flag", label: "尚未開始挑戰" },
+  completed: { icon: "bi-check-circle", label: "已完成" },
 };
 
 /** Status chip copy; open-cadence events drop the monthly framing. */
