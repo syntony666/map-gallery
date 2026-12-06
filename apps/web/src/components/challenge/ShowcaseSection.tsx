@@ -132,7 +132,7 @@ function StoryViewer({
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex flex-col bg-ink ${
+      className={`fixed inset-0 z-50 flex items-center justify-center p-4 ${
         exiting ? "overlay-exit" : "overlay-enter"
       }`}
       onKeyDown={(event) => {
@@ -142,69 +142,81 @@ function StoryViewer({
         }
       }}
     >
-      <div className="flex gap-1 px-3 pt-3">
-        {person.photos.map((item, index) => (
-          <span
-            key={item.image}
-            className={`h-0.5 flex-1 rounded-full transition ${
-              index <= photoIdx ? "bg-ink-invert" : "bg-ink-invert/30"
-            }`}
-          />
-        ))}
-      </div>
-
-      <div className="flex items-center gap-2 px-3 py-2 text-ink-invert">
-        <PersonAvatar name={person.name} color={person.color} />
-        <span className="min-w-0 truncate text-sm font-semibold">
-          {person.name}
-        </span>
-        <span className="text-xs text-ink-invert/70">{photo.date}</span>
-        <button
-          type="button"
-          aria-label="關閉"
-          onClick={onClose}
-          className="ml-auto rounded-full p-1.5 transition hover:bg-ink-invert/10"
-        >
-          <Icon name="bi-x-lg" />
-        </button>
-      </div>
-
-      <div className="relative min-h-0 flex-1">
-        <img
-          key={photo.image}
-          src={photo.image}
-          alt={checkpoint?.name ?? "挑戰照片"}
-          className="h-full w-full object-cover"
-        />
-        <button
-          type="button"
-          aria-label="上一張"
-          onClick={goPrev}
-          className="absolute inset-y-0 left-0 w-1/4 cursor-default"
-        />
-        <button
-          type="button"
-          aria-label="下一張"
-          onClick={goNext}
-          className="absolute inset-y-0 right-0 w-3/4 cursor-default"
-        />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/90 to-transparent p-3 pb-4 pt-10 text-ink-invert">
-          <p className="text-sm font-semibold">
-            {checkpoint && `第 ${checkpoint.seq} 站・${checkpoint.name}`}
-          </p>
-          <p className="text-xs text-ink-invert/80">
-            {[checkpoint?.areaName, photo.date]
-              .filter(Boolean)
-              .join("・")}
-          </p>
-        </div>
-      </div>
-
-      <StoryComments
-        key={`${person.id}-${photo.seq}`}
-        photo={photo}
-        people={people}
+      <button
+        type="button"
+        aria-label="關閉照片瀏覽"
+        onClick={onClose}
+        className="absolute inset-0 cursor-default bg-ink/80"
       />
+
+      <div
+        className="relative flex max-h-[90dvh] w-full max-w-3xl flex-col
+          overflow-hidden rounded-lg bg-ink text-ink-invert shadow-lg"
+      >
+        <div className="flex gap-1 px-3 pt-3">
+          {person.photos.map((item, index) => (
+            <span
+              key={item.image}
+              className={`h-0.5 flex-1 rounded-full transition ${
+                index <= photoIdx ? "bg-ink-invert" : "bg-ink-invert/30"
+              }`}
+            />
+          ))}
+        </div>
+
+        <div className="flex items-center gap-2 px-3 py-2">
+          <PersonAvatar name={person.name} color={person.color} />
+          <span className="min-w-0 truncate text-sm font-semibold">
+            {person.name}
+          </span>
+          <span className="text-xs text-ink-invert/70">{photo.date}</span>
+          <button
+            type="button"
+            aria-label="關閉"
+            onClick={onClose}
+            className="ml-auto rounded-full p-1.5 transition hover:bg-ink-invert/10"
+          >
+            <Icon name="bi-x-lg" />
+          </button>
+        </div>
+
+        <div className="relative aspect-video w-full shrink-0">
+          <img
+            key={photo.image}
+            src={photo.image}
+            alt={checkpoint?.name ?? "挑戰照片"}
+            className="h-full w-full object-cover"
+          />
+          <button
+            type="button"
+            aria-label="上一張"
+            onClick={goPrev}
+            className="absolute inset-y-0 left-0 w-1/4 cursor-default"
+          />
+          <button
+            type="button"
+            aria-label="下一張"
+            onClick={goNext}
+            className="absolute inset-y-0 right-0 w-3/4 cursor-default"
+          />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/90 to-transparent p-3 pb-4 pt-10">
+            <p className="text-sm font-semibold">
+              {checkpoint && `第 ${checkpoint.seq} 站・${checkpoint.name}`}
+            </p>
+            <p className="text-xs text-ink-invert/80">
+              {[checkpoint?.areaName, photo.date]
+                .filter(Boolean)
+                .join("・")}
+            </p>
+          </div>
+        </div>
+
+        <StoryComments
+          key={`${person.id}-${photo.seq}`}
+          photo={photo}
+          people={people}
+        />
+      </div>
     </div>
   );
 }
@@ -241,7 +253,7 @@ function StoryComments({
   }
 
   return (
-    <div className="flex h-[34dvh] shrink-0 flex-col border-t border-ink-invert/10 bg-ink text-ink-invert">
+    <div className="flex min-h-0 flex-1 flex-col border-t border-ink-invert/10 bg-ink text-ink-invert">
       <ul className="flex flex-1 flex-col gap-3 overflow-y-auto px-4 py-3">
         {comments.map((comment, index) => (
           <CommentRow
