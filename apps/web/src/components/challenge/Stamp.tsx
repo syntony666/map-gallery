@@ -9,15 +9,20 @@ type StampProps = {
   className?: string;
 };
 
-/** Checkpoint stamp art; falls back to the dashed slot when no PNG exists. */
+/** Checkpoint stamp art; falls back to a plain slot when no PNG exists. */
 export function Stamp({ eventId, seq, lit, className = "" }: StampProps) {
   const [missing, setMissing] = useState(false);
 
   if (missing) {
+    // Stamped cells without art still read as done — solid ok border.
     return (
       <span
         className={`flex aspect-square items-center justify-center rounded-md
-          border-2 border-dashed border-line text-ink-muted ${className}`}
+          border-2 ${
+            lit
+              ? "border-solid border-ok/40 bg-ok/10 text-ok"
+              : "border-dashed border-line text-ink-muted"
+          } ${className}`}
       >
         <Icon name="bi-stamp" className="text-3xl" />
       </span>
