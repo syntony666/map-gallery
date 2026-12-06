@@ -145,15 +145,11 @@ export function ChallengeEventPage() {
                     <span className="text-xs font-semibold text-ink-muted">
                       {String(checkpoint.seq).padStart(2, "0")}
                     </span>
-                    {checked ? (
-                      <Icon name="bi-check-circle" className="text-ok" />
-                    ) : (
-                      checkpoint.latitude === null && (
-                        <Icon
-                          name="bi-exclamation-triangle"
-                          className="text-ink-muted"
-                        />
-                      )
+                    {!checked && checkpoint.latitude === null && (
+                      <Icon
+                        name="bi-exclamation-triangle"
+                        className="text-ink-muted"
+                      />
                     )}
                   </span>
                   <span className="line-clamp-2 min-h-10 text-sm font-semibold text-ink-strong">

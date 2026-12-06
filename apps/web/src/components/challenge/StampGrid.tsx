@@ -2,7 +2,6 @@ import type {
   CheckInDataResponse,
   CheckpointDataResponse,
 } from "@map-gallery/shared";
-import { Icon } from "../common/Icon";
 import { Stamp } from "./Stamp";
 
 type StampGridProps = {
@@ -110,12 +109,6 @@ export function StampGrid({
               <span className="truncate text-ink-strong">
                 {checkpoint.name}
               </span>
-              {checkIn && (
-                <Icon
-                  name="bi-check-circle"
-                  className="ml-auto shrink-0 text-ok"
-                />
-              )}
             </div>
           </li>
         );
