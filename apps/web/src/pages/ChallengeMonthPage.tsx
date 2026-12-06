@@ -175,6 +175,7 @@ export function ChallengeMonthPage() {
               (row) => row.checkpointId === mountedCheckpoint.id,
             )?.photo
           }
+          stampedDate={selectedRun?.challengeDate}
           exiting={!sheetCheckpoint}
           onClose={() => setSheetCheckpoint(null)}
           onDone={() => {

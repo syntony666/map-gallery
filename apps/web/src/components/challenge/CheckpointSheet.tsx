@@ -10,6 +10,7 @@ import { challengeStore } from "../../stores/challenge.store";
 import { galleryStore, GalleryStoreError } from "../../stores/gallery.store";
 import { ensureAdminToken } from "../../utils/auth";
 import {
+  challengeAlbumName,
   eventMonthPath,
   monthKeyFor,
   newClientToken,
@@ -65,6 +66,8 @@ type CheckpointSheetProps = {
   checkpoint: CheckpointDataResponse;
   /** Set when already stamped in the viewed run — the photo, or null when removed. */
   stampedPhoto?: { id: string; image: string; areaId: string } | null;
+  /** Challenge date (YYYY-MM-DD) of the viewed run — names its photo album. */
+  stampedDate?: string;
   /** When set, the form is replaced by this notice (e.g. month completed). */
   blockedReason?: string | null;
   /** True while the delayed-unmount exit animation is playing. */
@@ -78,6 +81,7 @@ export function CheckpointSheet({
   event,
   checkpoint,
   stampedPhoto,
+  stampedDate,
   blockedReason,
   exiting = false,
   onClose,
@@ -98,7 +102,31 @@ export function CheckpointSheet({
   const [done, setDone] = useState<{
     completed: boolean;
     image: string | null;
+    areaId: string | null;
+    challengeDate: string;
   } | null>(null);
+  const [albumId, setAlbumId] = useState<string | null>(null);
+
+  // The stamped view jumps straight to the run's photo album when it exists.
+  const viewingDone = done !== null || stampedPhoto !== undefined;
+  const albumAreaId = done?.areaId ?? stampedPhoto?.areaId ?? event.areaId;
+  const albumDate = done?.challengeDate ?? stampedDate;
+  useEffect(() => {
+    if (!viewingDone || !event.albumEnabled || !albumAreaId || !albumDate)
+      return;
+    let cancelled = false;
+    galleryStore
+      .getCollectionsByAreaId(albumAreaId)
+      .then((collections) => {
+        if (cancelled) return;
+        const name = challengeAlbumName(event.title, albumDate);
+        setAlbumId(collections.find((item) => item.name === name)?.id ?? null);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [viewingDone, event.albumEnabled, event.title, albumAreaId, albumDate]);
 
   // Object URLs are released eagerly on the next pick and on unmount.
   useEffect(
@@ -181,6 +209,8 @@ export function CheckpointSheet({
         setDone({
           completed: result.completed,
           image: result.checkIn.photo?.image ?? null,
+          areaId: result.checkIn.photo?.areaId ?? null,
+          challengeDate: result.run.challengeDate,
         });
         onDone();
       } catch (reason) {
@@ -254,6 +284,8 @@ export function CheckpointSheet({
               fresh={done !== null}
               completed={done?.completed ?? false}
               image={done?.image ?? stampedPhoto?.image ?? null}
+              albumId={albumId}
+              albumAreaId={albumAreaId}
               checkpoint={checkpoint}
               areaId={event.areaId}
               eventId={event.id}
@@ -397,6 +429,8 @@ function DoneView({
   fresh,
   completed,
   image,
+  albumId,
+  albumAreaId,
   checkpoint,
   areaId,
   eventId,
@@ -406,6 +440,8 @@ function DoneView({
   fresh: boolean;
   completed: boolean;
   image: string | null;
+  albumId: string | null;
+  albumAreaId: string | null;
   checkpoint: CheckpointDataResponse;
   areaId: string | null;
   eventId: string;
@@ -450,9 +486,14 @@ function DoneView({
         <Button label="關閉" ghost onClick={onClose} />
         <Button
           variant="primary"
-          label="查看本月紀錄"
+          label={albumId && albumAreaId ? "查看相簿" : "查看本月紀錄"}
           iconEnd="bi-arrow-right"
-          to={eventMonthPath(areaId, eventId, monthKey)}
+          to={
+            albumId && albumAreaId
+              ? `/area/${albumAreaId}`
+              : eventMonthPath(areaId, eventId, monthKey)
+          }
+          linkState={albumId ? { collectionId: albumId } : undefined}
           onClick={onClose}
         />
       </div>

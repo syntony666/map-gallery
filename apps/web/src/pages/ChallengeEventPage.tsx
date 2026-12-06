@@ -180,6 +180,7 @@ export function ChallengeEventPage() {
           event={event}
           checkpoint={mountedCheckpoint}
           stampedPhoto={checkedById.get(mountedCheckpoint.id)}
+          stampedDate={event.currentRun?.challengeDate}
           blockedReason={
             event.currentMonthStatus === "completed"
               ? "本月挑戰已完成，下個月再來"
