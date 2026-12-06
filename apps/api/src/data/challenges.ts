@@ -12,6 +12,8 @@ import {
   challengeRuns,
   checkIns,
   checkpoints,
+  collections,
+  photoCollections,
   photos,
 } from "../db/schema";
 
@@ -302,6 +304,40 @@ export function performCheckIn(params: {
         updatedAt: nowIso,
       })
       .run();
+
+    // Same-day check-ins share one per-event album in the photo's county,
+    // named e.g. "12.07臺北環騎挑戰打卡" from the check-in's local date.
+    if (event.albumEnabled) {
+      const albumName = `${localDate.slice(5).replace("-", ".")}${event.title}打卡`;
+      const existing = db
+        .select({ id: collections.id })
+        .from(collections)
+        .where(
+          and(
+            eq(collections.areaId, photoAreaId),
+            eq(collections.name, albumName),
+          ),
+        )
+        .get();
+      const collectionId = existing?.id ?? randomUUID();
+
+      if (!existing) {
+        db.insert(collections)
+          .values({
+            id: collectionId,
+            areaId: photoAreaId,
+            name: albumName,
+            coverPhotoId: photoId,
+            createdAt: nowIso,
+            updatedAt: nowIso,
+          })
+          .run();
+      }
+
+      db.insert(photoCollections)
+        .values({ photoId, collectionId, createdAt: nowIso })
+        .run();
+    }
 
     const checkIn: CheckInRow = {
       id: randomUUID(),
