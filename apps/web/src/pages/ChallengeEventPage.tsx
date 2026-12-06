@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useParams } from "react-router";
 import { CheckpointSheet } from "../components/challenge/CheckpointSheet";
 import { MonthStatusBadge } from "../components/challenge/MonthStatusBadge";
+import { ShowcaseSection } from "../components/challenge/ShowcaseSection";
 import { Stamp } from "../components/challenge/Stamp";
 import { Button } from "../components/common/Button";
 import { EmptyState } from "../components/common/EmptyState";
@@ -185,6 +186,8 @@ export function ChallengeEventPage() {
           })}
         </ol>
       </section>
+
+      {open && <ShowcaseSection event={event} />}
 
       {event.disclaimer && (
         <p className="px-1 text-xs leading-relaxed text-ink-muted">
