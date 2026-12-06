@@ -33,6 +33,8 @@ async function seedChallenges() {
       .onConflictDoUpdate({
         target: challengeEvents.id,
         set: {
+          areaId: sql`excluded.area_id`,
+          albumEnabled: sql`excluded.album_enabled`,
           title: sql`excluded.title`,
           description: sql`excluded.description`,
           coverImage: sql`excluded.cover_image`,
@@ -54,6 +56,7 @@ async function seedChallenges() {
         target: checkpoints.id,
         set: {
           eventId: sql`excluded.event_id`,
+          areaId: sql`excluded.area_id`,
           seq: sql`excluded.seq`,
           name: sql`excluded.name`,
           intro: sql`excluded.intro`,
