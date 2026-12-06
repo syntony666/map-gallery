@@ -154,24 +154,16 @@ export function ChallengeEventPage() {
                 <span className="line-clamp-2 min-h-10 text-sm font-semibold text-ink-strong">
                   {checkpoint.name}
                 </span>
-                {checkInPhoto ? (
-                  <span className="relative mx-auto mt-auto w-28">
-                    <img
-                      src={checkInPhoto.image}
-                      alt={checkpoint.name}
-                      className="aspect-square w-full rounded-md object-cover"
-                    />
-                    <span className="absolute inset-x-0 bottom-0 rounded-b-md bg-ink/50 py-0.5 text-center text-[10px] text-ink-invert">
-                      已完成打卡
-                    </span>
+                <Stamp
+                  eventId={event.id}
+                  seq={checkpoint.seq}
+                  lit={checkedById.has(checkpoint.id)}
+                  className="mx-auto mt-auto aspect-square w-28 object-contain"
+                />
+                {checkedById.has(checkpoint.id) && (
+                  <span className="mx-auto text-[10px] font-medium text-ok">
+                    已完成打卡
                   </span>
-                ) : (
-                  <Stamp
-                    eventId={event.id}
-                    seq={checkpoint.seq}
-                    lit={checkedById.has(checkpoint.id)}
-                    className="mx-auto mt-auto aspect-square w-28 object-contain"
-                  />
                 )}
               </>
             );
