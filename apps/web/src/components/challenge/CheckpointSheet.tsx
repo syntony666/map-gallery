@@ -15,6 +15,7 @@ import { compressImage } from "../../utils/image";
 import { Button } from "../common/Button";
 import { FloatingCard } from "../common/FloatingCard";
 import { Icon } from "../common/Icon";
+import { Stamp } from "./Stamp";
 
 function checkInErrorMessage(reason: unknown): string {
   if (reason instanceof GalleryStoreError) {
@@ -238,6 +239,7 @@ export function CheckpointSheet({
           {done ? (
             <DoneView
               completed={done.completed}
+              checkpoint={checkpoint}
               areaId={event.areaId}
               eventId={event.id}
               monthKey={monthKeyFor(event.timeZone)}
@@ -378,12 +380,14 @@ export function CheckpointSheet({
 
 function DoneView({
   completed,
+  checkpoint,
   areaId,
   eventId,
   monthKey,
   onClose,
 }: {
   completed: boolean;
+  checkpoint: CheckpointDataResponse;
   areaId: string;
   eventId: string;
   monthKey: string;
@@ -391,9 +395,12 @@ function DoneView({
 }) {
   return (
     <div className="grid justify-items-center gap-3 py-4 text-center">
-      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-ok/15 text-3xl text-ok">
-        <Icon name={completed ? "bi-flag-fill" : "bi-check-lg"} />
-      </span>
+      <Stamp
+        eventId={eventId}
+        seq={checkpoint.seq}
+        lit
+        className="h-14 w-14 object-contain"
+      />
       <div>
         <p className="text-lg font-semibold text-ink-strong">
           {completed ? "挑戰完成！" : "打卡成功！"}

@@ -1,0 +1,35 @@
+import { useState } from "react";
+import { stampPath } from "../../utils/stamps";
+import { Icon } from "../common/Icon";
+
+type StampProps = {
+  eventId: string;
+  seq: number;
+  lit: boolean;
+  className?: string;
+};
+
+/** Checkpoint stamp art; falls back to the dashed slot when no PNG exists. */
+export function Stamp({ eventId, seq, lit, className = "" }: StampProps) {
+  const [missing, setMissing] = useState(false);
+
+  if (missing) {
+    return (
+      <span
+        className={`flex aspect-square items-center justify-center rounded-md
+          border-2 border-dashed border-line text-ink-muted ${className}`}
+      >
+        <Icon name="bi-stamp" />
+      </span>
+    );
+  }
+
+  return (
+    <img
+      src={stampPath(eventId, seq, lit)}
+      alt=""
+      onError={() => setMissing(true)}
+      className={className}
+    />
+  );
+}

@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useParams } from "react-router";
 import { CheckpointSheet } from "../components/challenge/CheckpointSheet";
 import { MonthStatusBadge } from "../components/challenge/MonthStatusBadge";
+import { Stamp } from "../components/challenge/Stamp";
 import { Button } from "../components/common/Button";
 import { EmptyState } from "../components/common/EmptyState";
 import { Icon } from "../components/common/Icon";
@@ -56,6 +57,7 @@ export function ChallengeEventPage() {
   const event = data;
   const monthPath = `/area/${areaId}/challenges/${event.id}/months/${monthKeyFor(event.timeZone)}`;
   const ctaLabel = CTA_LABEL[event.currentMonthStatus];
+  const checkedIds = new Set(event.checkedCheckpointIds);
 
   return (
     <main className="grid content-start gap-4 pb-8">
@@ -144,13 +146,12 @@ export function ChallengeEventPage() {
                 <span className="line-clamp-2 min-h-10 text-sm font-semibold text-ink-strong">
                   {checkpoint.name}
                 </span>
-                <span
-                  className="mx-auto mt-auto flex aspect-square w-14 items-center
-                    justify-center rounded-md border-2 border-dashed
-                    border-ink-muted/30 text-lg text-ink-muted/50"
-                >
-                  <Icon name="bi-stamp" />
-                </span>
+                <Stamp
+                  eventId={event.id}
+                  seq={checkpoint.seq}
+                  lit={checkedIds.has(checkpoint.id)}
+                  className="mx-auto mt-auto aspect-square w-14 object-contain"
+                />
               </button>
             </li>
           ))}

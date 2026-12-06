@@ -73,6 +73,8 @@ export type ChallengeEventDataResponse = {
   disclaimer: string | null;
   checkpoints: CheckpointDataResponse[];
   currentRun: ChallengeRunDataResponse | null;
+  /** Checkpoint ids already stamped on the active run (lights the tiles). */
+  checkedCheckpointIds: string[];
   currentMonthStatus: ChallengeMonthStatus;
 };
 

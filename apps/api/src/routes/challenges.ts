@@ -282,6 +282,11 @@ challengesRoute.get("/:eventId", (context) => {
     currentRun: currentRun
       ? toRunResponse(currentRun, getStampCount(currentRun.id), now)
       : null,
+    checkedCheckpointIds: currentRun
+      ? getCheckInsWithPhotos([currentRun.id]).map(
+          (row) => row.checkIn.checkpointId,
+        )
+      : [],
     currentMonthStatus: status,
   });
 });

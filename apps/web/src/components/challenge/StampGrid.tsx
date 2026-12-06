@@ -4,7 +4,7 @@ import type {
 } from "@map-gallery/shared";
 import { Link } from "react-router";
 import { Icon } from "../common/Icon";
-import { ShimmerImg } from "../common/ShimmerImg";
+import { Stamp } from "./Stamp";
 
 type StampGridProps = {
   areaId: string;
@@ -39,14 +39,14 @@ export function StampGrid({
               checkIn.photo ? (
                 <Link
                   to={`/area/${areaId}/photo/${checkIn.photo.id}`}
-                  className="img-loading block aspect-square"
+                  className="block aspect-square p-1"
                   title={checkpoint.name}
                 >
-                  <ShimmerImg
-                    src={checkIn.photo.image}
-                    alt={checkpoint.name}
-                    loading="lazy"
-                    className="h-full w-full object-cover"
+                  <Stamp
+                    eventId={checkpoint.eventId}
+                    seq={checkpoint.seq}
+                    lit
+                    className="h-full w-full object-contain"
                   />
                 </Link>
               ) : (
@@ -54,7 +54,12 @@ export function StampGrid({
                   className="flex aspect-square flex-col items-center justify-center
                     gap-1 text-ink-muted"
                 >
-                  <Icon name="bi-stamp" className="text-2xl" />
+                  <Stamp
+                    eventId={checkpoint.eventId}
+                    seq={checkpoint.seq}
+                    lit
+                    className="h-3/4 object-contain"
+                  />
                   <span className="text-xs">照片已移除</span>
                 </div>
               )
@@ -63,18 +68,27 @@ export function StampGrid({
                 type="button"
                 onClick={() => onPick(checkpoint)}
                 className="flex aspect-square flex-col items-center justify-center
-                  gap-1 border-2 border-dashed border-line text-ink-muted
-                  transition hover:border-accent hover:text-accent"
+                  gap-1 text-ink-muted transition hover:text-accent"
               >
-                <Icon name="bi-stamp" className="text-2xl" />
+                <Stamp
+                  eventId={checkpoint.eventId}
+                  seq={checkpoint.seq}
+                  lit={false}
+                  className="h-3/4 object-contain"
+                />
                 <span className="text-xs">點我打卡</span>
               </button>
             ) : (
               <div
                 className="flex aspect-square flex-col items-center justify-center
-                  gap-1 border-2 border-dashed border-line text-ink-muted"
+                  gap-1 text-ink-muted"
               >
-                <Icon name="bi-stamp" className="text-2xl" />
+                <Stamp
+                  eventId={checkpoint.eventId}
+                  seq={checkpoint.seq}
+                  lit={false}
+                  className="h-3/4 object-contain"
+                />
                 <span className="text-xs">未打卡</span>
               </div>
             )}
