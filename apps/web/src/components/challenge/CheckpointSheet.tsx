@@ -399,7 +399,7 @@ function DoneView({
         eventId={eventId}
         seq={checkpoint.seq}
         lit
-        className="h-14 w-14 object-contain"
+        className="h-28 w-28 object-contain"
       />
       <div>
         <p className="text-lg font-semibold text-ink-strong">

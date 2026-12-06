@@ -19,7 +19,7 @@ export function Stamp({ eventId, seq, lit, className = "" }: StampProps) {
         className={`flex aspect-square items-center justify-center rounded-md
           border-2 border-dashed border-line text-ink-muted ${className}`}
       >
-        <Icon name="bi-stamp" />
+        <Icon name="bi-stamp" className="text-3xl" />
       </span>
     );
   }

@@ -150,7 +150,7 @@ export function ChallengeEventPage() {
                   eventId={event.id}
                   seq={checkpoint.seq}
                   lit={checkedIds.has(checkpoint.id)}
-                  className="mx-auto mt-auto aspect-square w-14 object-contain"
+                  className="mx-auto mt-auto aspect-square w-28 object-contain"
                 />
               </button>
             </li>
