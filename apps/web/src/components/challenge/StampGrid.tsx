@@ -2,7 +2,6 @@ import type {
   CheckInDataResponse,
   CheckpointDataResponse,
 } from "@map-gallery/shared";
-import { Link } from "react-router";
 import { Icon } from "../common/Icon";
 import { Stamp } from "./Stamp";
 
@@ -11,13 +10,19 @@ type StampGridProps = {
   checkIns: CheckInDataResponse[];
   /** When set, unclaimed cells open the check-in flow for that checkpoint. */
   onPick?: (checkpoint: CheckpointDataResponse) => void;
+  /** When set, filled cells open the stamped view for that checkpoint. */
+  onView?: (
+    checkpoint: CheckpointDataResponse,
+    checkIn: CheckInDataResponse,
+  ) => void;
 };
 
-/** Stamp slots for one run — filled cells show the check-in photo. */
+/** Stamp slots for one run — filled cells show the lit stamp. */
 export function StampGrid({
   checkpoints,
   checkIns,
   onPick,
+  onView,
 }: StampGridProps) {
   const byCheckpoint = new Map(
     checkIns.map((checkIn) => [checkIn.checkpointId, checkIn]),
@@ -34,11 +39,12 @@ export function StampGrid({
             className="glass flex flex-col overflow-hidden rounded-md shadow-sm"
           >
             {checkIn ? (
-              checkIn.photo ? (
-                <Link
-                  to={`/area/${checkIn.photo.areaId}/photo/${checkIn.photo.id}`}
+              onView ? (
+                <button
+                  type="button"
+                  onClick={() => onView(checkpoint, checkIn)}
                   className="flex aspect-square flex-col items-center justify-center
-                    gap-1 transition hover:text-accent"
+                    gap-1 text-ink-muted transition hover:text-accent"
                   title={checkpoint.name}
                 >
                   <Stamp
@@ -47,8 +53,10 @@ export function StampGrid({
                     lit
                     className="h-3/4 object-contain"
                   />
-                  <span className="text-xs text-ok">已完成打卡</span>
-                </Link>
+                  <span className="text-xs text-ok">
+                    {checkIn.photo ? "已完成打卡" : "照片已移除"}
+                  </span>
+                </button>
               ) : (
                 <div
                   className="flex aspect-square flex-col items-center justify-center
@@ -60,7 +68,11 @@ export function StampGrid({
                     lit
                     className="h-3/4 object-contain"
                   />
-                  <span className="text-xs">照片已移除</span>
+                  <span
+                    className={`text-xs ${checkIn.photo ? "text-ok" : ""}`}
+                  >
+                    {checkIn.photo ? "已完成打卡" : "照片已移除"}
+                  </span>
                 </div>
               )
             ) : onPick ? (

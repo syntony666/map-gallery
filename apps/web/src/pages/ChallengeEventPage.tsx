@@ -3,7 +3,7 @@ import type {
   CheckpointDataResponse,
 } from "@map-gallery/shared";
 import { useState } from "react";
-import { Link, useParams } from "react-router";
+import { useParams } from "react-router";
 import { CheckpointSheet } from "../components/challenge/CheckpointSheet";
 import { MonthStatusBadge } from "../components/challenge/MonthStatusBadge";
 import { Stamp } from "../components/challenge/Stamp";
@@ -131,61 +131,46 @@ export function ChallengeEventPage() {
         </h2>
         <ol className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {event.checkpoints.map((checkpoint) => {
-            const checkInPhoto = checkedById.get(checkpoint.id);
-            const tileClass = `glass flex h-full w-full flex-col items-start gap-1.5
-              rounded-md p-3 text-left shadow-sm transition hover:shadow-md`;
-            const tileBody = (
-              <>
-                <span className="flex w-full items-center justify-between">
-                  <span className="text-xs font-semibold text-ink-muted">
-                    {String(checkpoint.seq).padStart(2, "0")}
-                  </span>
-                  {checkedById.has(checkpoint.id) ? (
-                    <Icon name="bi-check-circle" className="text-ok" />
-                  ) : (
-                    checkpoint.latitude === null && (
-                      <Icon
-                        name="bi-exclamation-triangle"
-                        className="text-ink-muted"
-                      />
-                    )
-                  )}
-                </span>
-                <span className="line-clamp-2 min-h-10 text-sm font-semibold text-ink-strong">
-                  {checkpoint.name}
-                </span>
-                <Stamp
-                  eventId={event.id}
-                  seq={checkpoint.seq}
-                  lit={checkedById.has(checkpoint.id)}
-                  className="mx-auto mt-auto aspect-square w-28 object-contain"
-                />
-                {checkedById.has(checkpoint.id) && (
-                  <span className="mx-auto text-[10px] font-medium text-ok">
-                    已完成打卡
-                  </span>
-                )}
-              </>
-            );
+            const checked = checkedById.has(checkpoint.id);
 
             return (
               <li key={checkpoint.id} className="min-w-0">
-                {checkInPhoto ? (
-                  <Link
-                    to={`/area/${checkInPhoto.areaId}/photo/${checkInPhoto.id}`}
-                    className={`block ${tileClass}`}
-                  >
-                    {tileBody}
-                  </Link>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setSheetCheckpoint(checkpoint)}
-                    className={tileClass}
-                  >
-                    {tileBody}
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={() => setSheetCheckpoint(checkpoint)}
+                  className="glass flex h-full w-full flex-col items-start gap-1.5
+                    rounded-md p-3 text-left shadow-sm transition hover:shadow-md"
+                >
+                  <span className="flex w-full items-center justify-between">
+                    <span className="text-xs font-semibold text-ink-muted">
+                      {String(checkpoint.seq).padStart(2, "0")}
+                    </span>
+                    {checked ? (
+                      <Icon name="bi-check-circle" className="text-ok" />
+                    ) : (
+                      checkpoint.latitude === null && (
+                        <Icon
+                          name="bi-exclamation-triangle"
+                          className="text-ink-muted"
+                        />
+                      )
+                    )}
+                  </span>
+                  <span className="line-clamp-2 min-h-10 text-sm font-semibold text-ink-strong">
+                    {checkpoint.name}
+                  </span>
+                  <Stamp
+                    eventId={event.id}
+                    seq={checkpoint.seq}
+                    lit={checked}
+                    className="mx-auto mt-auto aspect-square w-28 object-contain"
+                  />
+                  {checked && (
+                    <span className="mx-auto text-[10px] font-medium text-ok">
+                      已完成打卡
+                    </span>
+                  )}
+                </button>
               </li>
             );
           })}
@@ -203,6 +188,7 @@ export function ChallengeEventPage() {
         <CheckpointSheet
           event={event}
           checkpoint={mountedCheckpoint}
+          stampedPhoto={checkedById.get(mountedCheckpoint.id)}
           blockedReason={
             event.currentMonthStatus === "completed"
               ? "本月挑戰已完成，下個月再來"

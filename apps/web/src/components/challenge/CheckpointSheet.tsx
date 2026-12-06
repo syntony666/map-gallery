@@ -63,6 +63,8 @@ function locateErrorMessage(reason: unknown): string {
 type CheckpointSheetProps = {
   event: ChallengeEventDataResponse;
   checkpoint: CheckpointDataResponse;
+  /** Set when already stamped in the viewed run — the photo, or null when removed. */
+  stampedPhoto?: { id: string; image: string; areaId: string } | null;
   /** When set, the form is replaced by this notice (e.g. month completed). */
   blockedReason?: string | null;
   /** True while the delayed-unmount exit animation is playing. */
@@ -75,6 +77,7 @@ type CheckpointSheetProps = {
 export function CheckpointSheet({
   event,
   checkpoint,
+  stampedPhoto,
   blockedReason,
   exiting = false,
   onClose,
@@ -246,10 +249,11 @@ export function CheckpointSheet({
         </div>
 
         <div className="grid gap-3 overflow-y-auto p-4">
-          {done ? (
+          {done || stampedPhoto !== undefined ? (
             <DoneView
-              completed={done.completed}
-              image={done.image}
+              fresh={done !== null}
+              completed={done?.completed ?? false}
+              image={done?.image ?? stampedPhoto?.image ?? null}
               checkpoint={checkpoint}
               areaId={event.areaId}
               eventId={event.id}
@@ -390,6 +394,7 @@ export function CheckpointSheet({
 }
 
 function DoneView({
+  fresh,
   completed,
   image,
   checkpoint,
@@ -398,6 +403,7 @@ function DoneView({
   monthKey,
   onClose,
 }: {
+  fresh: boolean;
   completed: boolean;
   image: string | null;
   checkpoint: CheckpointDataResponse;
@@ -406,13 +412,23 @@ function DoneView({
   monthKey: string;
   onClose: () => void;
 }) {
+  const headline = !fresh
+    ? "已完成打卡"
+    : completed
+      ? "挑戰完成！"
+      : "打卡成功！";
+
   return (
     <div className="grid justify-items-center gap-3 py-4 text-center">
       {image ? (
         <img
           src={image}
           alt={checkpoint.name}
-          className="aspect-square w-28 rounded-md object-cover"
+          className={
+            fresh
+              ? "aspect-square w-28 rounded-md object-cover"
+              : "aspect-[4/3] w-full rounded-md object-cover"
+          }
         />
       ) : (
         <Stamp
@@ -423,11 +439,9 @@ function DoneView({
         />
       )}
       <div>
-        <p className="text-lg font-semibold text-ink-strong">
-          {completed ? "挑戰完成！" : "打卡成功！"}
-        </p>
+        <p className="text-lg font-semibold text-ink-strong">{headline}</p>
         <p className="mt-1 text-sm text-ink-secondary">
-          {completed
+          {fresh && completed
             ? "本月的章全部集滿，這趟環騎已記錄下來"
             : "這一站的章已收進本月挑戰相簿"}
         </p>

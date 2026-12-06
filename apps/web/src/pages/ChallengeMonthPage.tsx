@@ -137,6 +137,7 @@ export function ChallengeMonthPage() {
             checkpoints={event.checkpoints}
             checkIns={selectedRun.checkIns}
             onPick={canPick ? setSheetCheckpoint : undefined}
+            onView={setSheetCheckpoint}
           />
         </section>
       )}
@@ -145,6 +146,11 @@ export function ChallengeMonthPage() {
         <CheckpointSheet
           event={event}
           checkpoint={mountedCheckpoint}
+          stampedPhoto={
+            selectedRun?.checkIns.find(
+              (row) => row.checkpointId === mountedCheckpoint.id,
+            )?.photo
+          }
           exiting={!sheetCheckpoint}
           onClose={() => setSheetCheckpoint(null)}
           onDone={() => {
