@@ -53,9 +53,9 @@ export function StampGrid({
                     lit
                     className="h-3/4 object-contain"
                   />
-                  <span className="text-xs text-ok">
-                    {checkIn.photo ? "已完成打卡" : "照片已移除"}
-                  </span>
+                  {!checkIn.photo && (
+                    <span className="text-xs">照片已移除</span>
+                  )}
                 </button>
               ) : (
                 <div
@@ -68,11 +68,9 @@ export function StampGrid({
                     lit
                     className="h-3/4 object-contain"
                   />
-                  <span
-                    className={`text-xs ${checkIn.photo ? "text-ok" : ""}`}
-                  >
-                    {checkIn.photo ? "已完成打卡" : "照片已移除"}
-                  </span>
+                  {!checkIn.photo && (
+                    <span className="text-xs">照片已移除</span>
+                  )}
                 </div>
               )
             ) : onPick ? (

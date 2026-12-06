@@ -165,11 +165,6 @@ export function ChallengeEventPage() {
                     lit={checked}
                     className="mx-auto mt-auto aspect-square w-28 object-contain"
                   />
-                  {checked && (
-                    <span className="mx-auto text-[10px] font-medium text-ok">
-                      已完成打卡
-                    </span>
-                  )}
                 </button>
               </li>
             );
