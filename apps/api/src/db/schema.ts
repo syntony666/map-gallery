@@ -106,12 +106,15 @@ export const photoCollections = sqliteTable(
 
 export const challengeEvents = sqliteTable("challenge_events", {
   id: text("id").primaryKey(),
-  areaId: text("area_id")
+  // Null for island-wide events that aren't owned by one county.
+  areaId: text("area_id").references(() => areas.id, {
+    onDelete: "cascade",
+    onUpdate: "cascade",
+  }),
+  // When false, check-in photos join the county map but no album is made.
+  albumEnabled: integer("album_enabled", { mode: "boolean" })
     .notNull()
-    .references(() => areas.id, {
-      onDelete: "cascade",
-      onUpdate: "cascade",
-    }),
+    .default(true),
   title: text("title").notNull(),
   description: text("description"),
   coverImage: text("cover_image"),
@@ -134,6 +137,11 @@ export const checkpoints = sqliteTable(
         onDelete: "cascade",
         onUpdate: "cascade",
       }),
+    // Overrides the event's county for photo routing (island-wide events).
+    areaId: text("area_id").references(() => areas.id, {
+      onDelete: "restrict",
+      onUpdate: "cascade",
+    }),
     seq: integer("seq").notNull(),
     name: text("name").notNull(),
     intro: text("intro"),
