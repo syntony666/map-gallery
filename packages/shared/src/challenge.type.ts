@@ -65,6 +65,8 @@ export type ChallengeEventDataResponse = {
   id: string;
   /** Null for island-wide events not owned by one county. */
   areaId: string | null;
+  /** True when check-ins auto-create a per-day photo album in the county. */
+  albumEnabled: boolean;
   title: string;
   description: string | null;
   coverImage: string | null;

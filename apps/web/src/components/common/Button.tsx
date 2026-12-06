@@ -27,6 +27,8 @@ type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onClick"> & {
   labelClassName?: string;
   /** Render as a router Link instead of a button. */
   to?: string;
+  /** Router navigation state passed to the Link (e.g. a preselected id). */
+  linkState?: unknown;
   children?: ReactNode;
 };
 
@@ -51,6 +53,7 @@ export function Button({
   iconOnly = false,
   labelClassName,
   to,
+  linkState,
   className = "",
   type = "button",
   title,
@@ -108,6 +111,7 @@ export function Button({
     return (
       <Link
         to={to}
+        state={linkState}
         title={title}
         aria-label={accessibleName}
         onClick={onClick}

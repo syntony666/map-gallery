@@ -45,6 +45,14 @@ export function monthKeyLabel(monthKey: string): string {
   return `${year} 年 ${Number(month)} 月`;
 }
 
+/** Same-day check-ins share one album named e.g. "12.07臺北環騎挑戰打卡". */
+export function challengeAlbumName(
+  eventTitle: string,
+  challengeDate: string,
+): string {
+  return `${challengeDate.slice(5).replace("-", ".")}${eventTitle}打卡`;
+}
+
 /**
  * crypto.randomUUID needs a secure context; plain HTTP on a LAN address
  * only guarantees crypto.getRandomValues.

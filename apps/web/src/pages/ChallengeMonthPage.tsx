@@ -7,13 +7,16 @@ import { useParams } from "react-router";
 import { CheckpointSheet } from "../components/challenge/CheckpointSheet";
 import { MonthStatusBadge } from "../components/challenge/MonthStatusBadge";
 import { StampGrid } from "../components/challenge/StampGrid";
+import { Button } from "../components/common/Button";
 import { EmptyState } from "../components/common/EmptyState";
 import { TitleBar } from "../components/common/TitleBar";
 import { useAsyncData } from "../hooks/useAsyncData";
 import { useDelayedUnmount } from "../hooks/useDelayedUnmount";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { challengeStore } from "../stores/challenge.store";
+import { galleryStore } from "../stores/gallery.store";
 import {
+  challengeAlbumName,
   monthKeyFor,
   monthKeyLabel,
   RUN_STATUS_LABEL,
@@ -42,8 +45,12 @@ export function ChallengeMonthPage() {
       challengeStore.getChallengeEvent(eventId ?? ""),
       challengeStore.getChallengeMonth(eventId ?? "", monthKey ?? ""),
     ]);
+    const collections =
+      event.albumEnabled && event.areaId
+        ? await galleryStore.getCollectionsByAreaId(event.areaId).catch(() => [])
+        : [];
 
-    return { event, month };
+    return { event, month, collections };
   }, [eventId, monthKey]);
 
   useDocumentTitle(
@@ -68,11 +75,18 @@ export function ChallengeMonthPage() {
     );
   }
 
-  const { event, month } = data;
+  const { event, month, collections } = data;
   const selectedRun =
     month.runs.find((run) => run.id === selectedRunId) ??
     month.runs[month.runs.length - 1];
   const lastRun = month.runs[month.runs.length - 1];
+  const album = selectedRun
+    ? collections.find(
+        (collection) =>
+          collection.name ===
+          challengeAlbumName(event.title, selectedRun.challengeDate),
+      )
+    : undefined;
 
   const actionable =
     month.monthKey === monthKeyFor(event.timeZone) &&
@@ -124,14 +138,24 @@ export function ChallengeMonthPage() {
 
       {selectedRun && (
         <section className="grid gap-3">
-          <p className="text-sm text-ink-muted">
-            第 {selectedRun.attemptNo} 次挑戰・
-            {RUN_STATUS_LABEL[selectedRun.status]}・ 已收集{" "}
-            {selectedRun.stampCount}／{event.checkpoints.length} 章・ 挑戰日{" "}
-            {selectedRun.challengeDate}
-            {selectedRun.completedAt &&
-              `・完成於 ${selectedRun.completedAt.slice(0, 10)}`}
-          </p>
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="text-sm text-ink-muted">
+              第 {selectedRun.attemptNo} 次挑戰・
+              {RUN_STATUS_LABEL[selectedRun.status]}・ 已收集{" "}
+              {selectedRun.stampCount}／{event.checkpoints.length} 章・ 挑戰日{" "}
+              {selectedRun.challengeDate}
+              {selectedRun.completedAt &&
+                `・完成於 ${selectedRun.completedAt.slice(0, 10)}`}
+            </p>
+            {album && event.areaId && (
+              <Button
+                to={`/area/${event.areaId}`}
+                linkState={{ collectionId: album.id }}
+                icon="bi-images"
+                label="查看相簿"
+              />
+            )}
+          </div>
 
           <StampGrid
             checkpoints={event.checkpoints}

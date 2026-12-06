@@ -270,6 +270,7 @@ challengesRoute.get("/:eventId", (context) => {
   return context.json({
     id: event.id,
     areaId: event.areaId,
+    albumEnabled: event.albumEnabled,
     title: event.title,
     description: event.description,
     coverImage: event.coverImage,
