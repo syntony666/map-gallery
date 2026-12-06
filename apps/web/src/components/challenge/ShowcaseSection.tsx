@@ -180,12 +180,12 @@ function StoryViewer({
           </button>
         </div>
 
-        <div className="relative aspect-video w-full shrink-0">
+        <div className="relative aspect-video w-full shrink-0 bg-ink">
           <img
             key={photo.image}
             src={photo.image}
             alt={checkpoint?.name ?? "挑戰照片"}
-            className="h-full w-full object-cover"
+            className="h-full w-full object-contain"
           />
           <button
             type="button"
