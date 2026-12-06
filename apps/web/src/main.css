@@ -34,6 +34,9 @@
   --color-ok: var(--sl-ok);
   --color-warn: var(--sl-warn);
   --color-danger: var(--sl-danger);
+  /* Fixed dark chrome (photo viewers) — never flips with color-scheme. */
+  --color-night: #242019;
+  --color-night-fg: #f4efe8;
 }
 
 /* The shared frosted-glass surface: mostly-solid warm fill over a

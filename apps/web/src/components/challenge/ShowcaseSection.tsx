@@ -23,7 +23,7 @@ function PersonAvatar({
 }) {
   return (
     <span
-      className={`flex shrink-0 items-center justify-center rounded-full font-semibold text-ink-invert ${className}`}
+      className={`flex shrink-0 items-center justify-center rounded-full font-semibold text-night-fg ${className}`}
       style={{ backgroundColor: color }}
     >
       {name.slice(0, 1)}
@@ -65,7 +65,7 @@ export function ShowcaseSection({
             />
             <span
               className="absolute inset-x-0 bottom-0 flex items-center gap-1.5 bg-gradient-to-t
-                from-ink/80 to-transparent p-2 pt-6 text-ink-invert"
+                from-night/80 to-transparent p-2 pt-6 text-night-fg"
             >
               <PersonAvatar name={person.name} color={person.color} />
               <span className="min-w-0 truncate text-xs font-semibold">
@@ -146,19 +146,19 @@ function StoryViewer({
         type="button"
         aria-label="關閉照片瀏覽"
         onClick={onClose}
-        className="absolute inset-0 cursor-default bg-ink/80"
+        className="absolute inset-0 cursor-default bg-night/80"
       />
 
       <div
         className="relative flex h-[92dvh] w-[96dvw] max-w-6xl flex-col
-          overflow-hidden rounded-lg bg-ink text-ink-invert shadow-lg"
+          overflow-hidden rounded-lg bg-night text-night-fg shadow-lg"
       >
         <div className="flex gap-1 px-3 pt-3">
           {person.photos.map((item, index) => (
             <span
               key={item.image}
               className={`h-0.5 flex-1 rounded-full transition ${
-                index <= photoIdx ? "bg-ink-invert" : "bg-ink-invert/30"
+                index <= photoIdx ? "bg-night-fg" : "bg-night-fg/30"
               }`}
             />
           ))}
@@ -169,19 +169,19 @@ function StoryViewer({
           <span className="min-w-0 truncate text-sm font-semibold">
             {person.name}
           </span>
-          <span className="text-xs text-ink-invert/70">{photo.date}</span>
+          <span className="text-xs text-night-fg/70">{photo.date}</span>
           <button
             type="button"
             aria-label="關閉"
             onClick={onClose}
-            className="ml-auto rounded-full p-1.5 transition hover:bg-ink-invert/10"
+            className="ml-auto rounded-full p-1.5 transition hover:bg-night-fg/10"
           >
             <Icon name="bi-x-lg" />
           </button>
         </div>
 
         <div className="flex min-h-0 flex-1 flex-col sm:flex-row">
-          <div className="relative min-h-0 flex-1 bg-ink">
+          <div className="relative min-h-0 flex-1 bg-night">
             <img
               key={photo.image}
               src={photo.image}
@@ -200,11 +200,11 @@ function StoryViewer({
               onClick={goNext}
               className="absolute inset-y-0 right-0 w-3/4 cursor-default"
             />
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/90 to-transparent p-3 pb-4 pt-10">
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-night/90 to-transparent p-3 pb-4 pt-10">
               <p className="text-sm font-semibold">
                 {checkpoint && `第 ${checkpoint.seq} 站・${checkpoint.name}`}
               </p>
-              <p className="text-xs text-ink-invert/80">
+              <p className="text-xs text-night-fg/80">
                 {[checkpoint?.areaName, photo.date]
                   .filter(Boolean)
                   .join("・")}
@@ -216,7 +216,7 @@ function StoryViewer({
             key={`${person.id}-${photo.seq}`}
             photo={photo}
             people={people}
-            className="h-[38%] shrink-0 border-t border-ink-invert/10 sm:h-auto sm:w-80 sm:border-l sm:border-t-0 lg:w-96"
+            className="h-[38%] shrink-0 border-t border-night-fg/10 sm:h-auto sm:w-80 sm:border-l sm:border-t-0 lg:w-96"
           />
         </div>
       </div>
@@ -258,7 +258,7 @@ function StoryComments({
   }
 
   return (
-    <div className={`flex min-h-0 flex-col bg-ink text-ink-invert ${className}`}>
+    <div className={`flex min-h-0 flex-col bg-night text-night-fg ${className}`}>
       <ul className="flex flex-1 flex-col gap-3 overflow-y-auto px-4 py-3">
         {comments.map((comment, index) => (
           <CommentRow
@@ -269,13 +269,13 @@ function StoryComments({
           />
         ))}
         {comments.length === 0 && (
-          <p className="py-2 text-center text-xs text-ink-invert/50">
+          <p className="py-2 text-center text-xs text-night-fg/50">
             成為第一個留言的人
           </p>
         )}
       </ul>
 
-      <div className="flex items-center gap-2 border-t border-ink-invert/10 px-3 py-2">
+      <div className="flex items-center gap-2 border-t border-night-fg/10 px-3 py-2">
         <PersonAvatar name="你" color="#666" className="h-7 w-7 text-xs" />
         <input
           value={draft}
@@ -284,15 +284,15 @@ function StoryComments({
             if (event.key === "Enter") submit();
           }}
           placeholder="留言…"
-          className="min-w-0 flex-1 rounded-full bg-ink-invert/10 px-3 py-1.5 text-sm
-            outline-none placeholder:text-ink-invert/40"
+          className="min-w-0 flex-1 rounded-full bg-night-fg/10 px-3 py-1.5 text-sm
+            outline-none placeholder:text-night-fg/40"
         />
         <button
           type="button"
           onClick={submit}
           disabled={!draft.trim()}
           className="shrink-0 text-sm font-semibold text-accent transition
-            disabled:text-ink-invert/30"
+            disabled:text-night-fg/30"
         >
           發佈
         </button>
@@ -322,9 +322,9 @@ function CommentRow({
       <div className="min-w-0 flex-1 text-sm">
         <p>
           <span className="font-semibold">{comment.user}</span>{" "}
-          <span className="text-ink-invert/85">{comment.text}</span>
+          <span className="text-night-fg/85">{comment.text}</span>
         </p>
-        <p className="mt-0.5 text-xs text-ink-invert/45">
+        <p className="mt-0.5 text-xs text-night-fg/45">
           {comment.timeAgo}
           {(comment.likes > 0 || liked) &&
             `・${comment.likes + (liked ? 1 : 0)} 個讚`}
@@ -340,7 +340,7 @@ function CommentRow({
           }
         }}
         className={`mt-0.5 shrink-0 transition ${
-          liked ? "text-danger" : "text-ink-invert/50 hover:text-ink-invert"
+          liked ? "text-danger" : "text-night-fg/50 hover:text-night-fg"
         }`}
       >
         <Icon name="bi-chat-square-heart" />
