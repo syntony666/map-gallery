@@ -78,11 +78,13 @@ export function getChallengeEvent(eventId: string) {
 
 export function getEventCheckpoints(eventId: string) {
   return db
-    .select()
+    .select({ checkpoint: checkpoints, areaName: areas.name })
     .from(checkpoints)
+    .leftJoin(areas, eq(checkpoints.areaId, areas.id))
     .where(eq(checkpoints.eventId, eventId))
     .orderBy(asc(checkpoints.seq))
-    .all();
+    .all()
+    .map(({ checkpoint, areaName }) => ({ ...checkpoint, areaName }));
 }
 
 export function getCheckpoint(checkpointId: string) {

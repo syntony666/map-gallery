@@ -17,6 +17,8 @@ export type CheckpointDataResponse = {
   eventId: string;
   seq: number;
   name: string;
+  /** County the checkpoint belongs to — null when it inherits the event's. */
+  areaName: string | null;
   intro: string | null;
   photoHint: string | null;
   displayX: number | null;

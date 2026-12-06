@@ -53,6 +53,7 @@ function toCheckpointResponse(
     eventId: checkpoint.eventId,
     seq: checkpoint.seq,
     name: checkpoint.name,
+    areaName: checkpoint.areaName,
     intro: checkpoint.intro,
     photoHint: checkpoint.photoHint,
     displayX: checkpoint.displayX,
