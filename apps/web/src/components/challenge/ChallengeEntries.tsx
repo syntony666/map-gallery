@@ -77,7 +77,7 @@ export function ChallengeEntryCard({ areaId }: { areaId: string }) {
         transition hover:shadow-md"
     >
       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full
-        bg-amber-200 text-lg text-amber-900">
+        bg-secondary text-lg text-secondary-fg">
         <Icon name="bi-flag-fill" />
       </span>
       <span className="min-w-0 flex-1">

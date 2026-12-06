@@ -63,8 +63,8 @@ export function StampGrid({
                 type="button"
                 onClick={() => onPick(checkpoint)}
                 className="flex aspect-square flex-col items-center justify-center
-                  gap-1 border-2 border-dashed border-slate-300 text-ink-muted
-                  transition hover:border-amber-400 hover:text-amber-600"
+                  gap-1 border-2 border-dashed border-line text-ink-muted
+                  transition hover:border-accent hover:text-accent"
               >
                 <Icon name="bi-stamp" className="text-2xl" />
                 <span className="text-xs">點我打卡</span>
@@ -72,7 +72,7 @@ export function StampGrid({
             ) : (
               <div
                 className="flex aspect-square flex-col items-center justify-center
-                  gap-1 border-2 border-dashed border-slate-300 text-ink-muted"
+                  gap-1 border-2 border-dashed border-line text-ink-muted"
               >
                 <Icon name="bi-stamp" className="text-2xl" />
                 <span className="text-xs">未打卡</span>
@@ -88,7 +88,7 @@ export function StampGrid({
                 {checkIn && (
                   <Icon
                     name="bi-check-circle"
-                    className="ml-1 text-emerald-600"
+                    className="ml-1 text-ok"
                   />
                 )}
               </span>

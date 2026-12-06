@@ -61,7 +61,7 @@ function EventCard({
         hover:shadow-md"
     >
       <div className="flex items-center gap-2">
-        <Icon name="bi-flag-fill" className="shrink-0 text-amber-600" />
+        <Icon name="bi-flag-fill" className="shrink-0 text-accent" />
         {event.areaName && (
           <span className="shrink-0 text-xs text-ink-muted">
             {event.areaName}

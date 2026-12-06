@@ -206,7 +206,7 @@ export function CheckpointSheet({
         <div className="flex items-start gap-3 p-4 pb-0">
           <span
             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full
-              bg-slate-100 text-sm font-semibold text-ink-muted"
+              bg-fill text-sm font-semibold text-ink-muted"
           >
             {String(checkpoint.seq).padStart(2, "0")}
           </span>
@@ -244,12 +244,12 @@ export function CheckpointSheet({
               onClose={onClose}
             />
           ) : blocked ? (
-            <p className="rounded-md bg-slate-100 p-3 text-sm text-ink-secondary">
+            <p className="rounded-md bg-fill p-3 text-sm text-ink-secondary">
               <Icon name="bi-lock" className="mr-1.5" />
               {blocked}
             </p>
           ) : !hasCoords ? (
-            <p className="rounded-md bg-slate-100 p-3 text-sm text-ink-secondary">
+            <p className="rounded-md bg-fill p-3 text-sm text-ink-secondary">
               <Icon name="bi-exclamation-triangle" className="mr-1.5" />
               此站點位置資料待確認，暫時無法打卡
             </p>
@@ -276,7 +276,7 @@ export function CheckpointSheet({
                   onClick={() => fileInputRef.current?.click()}
                   disabled={submitting}
                   className="group relative aspect-[4/3] w-full overflow-hidden
-                    rounded-md bg-slate-100/70 transition hover:bg-slate-100"
+                    rounded-md bg-fill/70 transition hover:bg-fill"
                 >
                   {photo ? (
                     <img
@@ -290,7 +290,7 @@ export function CheckpointSheet({
                     </span>
                   )}
                   {photo && (
-                    <span className="absolute right-2 top-2 rounded-full bg-ink/60 px-2.5 py-1 text-xs text-white opacity-0 transition group-hover:opacity-100">
+                    <span className="absolute right-2 top-2 rounded-full bg-ink/60 px-2.5 py-1 text-xs text-ink-invert opacity-0 transition group-hover:opacity-100">
                       <Icon name="bi-arrow-repeat" className="mr-1" />
                       換一張
                     </span>
@@ -298,7 +298,7 @@ export function CheckpointSheet({
                 </button>
               </section>
 
-              <section className="grid gap-2 rounded-md bg-slate-100/70 p-3">
+              <section className="grid gap-2 rounded-md bg-fill/70 p-3">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-sm font-semibold text-ink-strong">
                     <Icon name="bi-navigation" className="mr-1.5" />
@@ -321,7 +321,7 @@ export function CheckpointSheet({
                   <ul className="grid gap-0.5 text-xs">
                     <li
                       className={
-                        inRange ? "text-emerald-700" : "text-danger"
+                        inRange ? "text-ok" : "text-danger"
                       }
                     >
                       <Icon
@@ -333,7 +333,7 @@ export function CheckpointSheet({
                     </li>
                     <li
                       className={
-                        accurateEnough ? "text-emerald-700" : "text-danger"
+                        accurateEnough ? "text-ok" : "text-danger"
                       }
                     >
                       <Icon
@@ -391,7 +391,7 @@ function DoneView({
 }) {
   return (
     <div className="grid justify-items-center gap-3 py-4 text-center">
-      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-3xl text-emerald-600">
+      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-ok/15 text-3xl text-ok">
         <Icon name={completed ? "bi-flag-fill" : "bi-check-lg"} />
       </span>
       <div>

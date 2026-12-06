@@ -92,7 +92,7 @@ export function ChallengeEventPage() {
             className="w-full rounded-md"
           />
         ) : (
-          <div className="flex h-40 items-center justify-center rounded-md border border-dashed border-slate-300 text-sm text-ink-muted">
+          <div className="flex h-40 items-center justify-center rounded-md border border-dashed border-line text-sm text-ink-muted">
             路線圖待上傳
           </div>
         )}

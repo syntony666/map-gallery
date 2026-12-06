@@ -113,8 +113,8 @@ export function ChallengeMonthPage() {
               onClick={() => setSelectedRunId(run.id)}
               className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
                 run.id === selectedRun?.id
-                  ? "bg-amber-200 text-amber-950"
-                  : "bg-slate-100 text-ink-muted hover:bg-slate-200"
+                  ? "bg-secondary text-secondary-fg"
+                  : "bg-fill text-ink-muted hover:bg-secondary-bg"
               }`}
             >
               第 {run.attemptNo} 次挑戰
