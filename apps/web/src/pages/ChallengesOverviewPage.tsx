@@ -7,6 +7,7 @@ import { TitleBar } from "../components/common/TitleBar";
 import { useAsyncData } from "../hooks/useAsyncData";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { challengeStore } from "../stores/challenge.store";
+import { eventPath } from "../utils/challenge";
 
 export function ChallengesOverviewPage() {
   const { areaId } = useParams();
@@ -52,11 +53,11 @@ export function ChallengesOverviewPage() {
 function EventCard({
   event,
 }: {
-  event: ChallengeEventSummaryDataResponse & { areaName?: string };
+  event: ChallengeEventSummaryDataResponse & { areaName?: string | null };
 }) {
   return (
     <Link
-      to={`/area/${event.areaId}/challenges/${event.id}`}
+      to={eventPath(event.areaId, event.id)}
       className="glass group grid gap-1 rounded-md px-4 py-3 shadow-sm transition
         hover:shadow-md"
     >

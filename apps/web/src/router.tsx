@@ -41,6 +41,14 @@ export const router = createBrowserRouter([
     Component: ChallengesOverviewPage,
   },
   {
+    path: "/challenges/:eventId",
+    Component: ChallengeEventPage,
+  },
+  {
+    path: "/challenges/:eventId/months/:monthKey",
+    Component: ChallengeMonthPage,
+  },
+  {
     path: "/area/:areaId/challenges/:eventId",
     Component: ChallengeEventPage,
   },

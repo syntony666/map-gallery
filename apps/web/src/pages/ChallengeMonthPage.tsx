@@ -31,7 +31,7 @@ const ACTIONABLE: ChallengeMonthStatus[] = [
 ];
 
 export function ChallengeMonthPage() {
-  const { areaId, eventId, monthKey } = useParams();
+  const { eventId, monthKey } = useParams();
   const [selectedRunId, setSelectedRunId] = useState<string | null>(null);
   const [sheetCheckpoint, setSheetCheckpoint] =
     useState<CheckpointDataResponse | null>(null);
@@ -92,7 +92,6 @@ export function ChallengeMonthPage() {
       {month.runs.length === 0 &&
         (actionable ? (
           <StampGrid
-            areaId={areaId ?? event.areaId}
             checkpoints={event.checkpoints}
             checkIns={[]}
             onPick={setSheetCheckpoint}
@@ -135,7 +134,6 @@ export function ChallengeMonthPage() {
           </p>
 
           <StampGrid
-            areaId={areaId ?? event.areaId}
             checkpoints={event.checkpoints}
             checkIns={selectedRun.checkIns}
             onPick={canPick ? setSheetCheckpoint : undefined}

@@ -53,7 +53,7 @@ export function listAllChallengeEvents() {
   const events = db
     .select({ event: challengeEvents, areaName: areas.name })
     .from(challengeEvents)
-    .innerJoin(areas, eq(challengeEvents.areaId, areas.id))
+    .leftJoin(areas, eq(challengeEvents.areaId, areas.id))
     .orderBy(asc(challengeEvents.areaId), asc(challengeEvents.title))
     .all();
 
@@ -144,7 +144,7 @@ export function getCheckInByClientToken(clientToken: string) {
   return db
     .select({
       checkIn: checkIns,
-      photo: { id: photos.id, image: photos.image },
+      photo: { id: photos.id, image: photos.image, areaId: photos.areaId },
     })
     .from(checkIns)
     .leftJoin(photos, eq(photos.id, checkIns.photoId))
@@ -160,7 +160,7 @@ export function getCheckInsWithPhotos(runIds: string[]) {
   return db
     .select({
       checkIn: checkIns,
-      photo: { id: photos.id, image: photos.image },
+      photo: { id: photos.id, image: photos.image, areaId: photos.areaId },
     })
     .from(checkIns)
     .leftJoin(photos, eq(photos.id, checkIns.photoId))
@@ -200,8 +200,9 @@ export type CheckInResult =
       checkIn: CheckInRow;
       run: ChallengeRunRow;
       completed: boolean;
+      photoAreaId: string;
     }
-  | { ok: false; code: "ALREADY_CHECKED_IN" | "MONTH_COMPLETED" };
+  | { ok: false; code: "ALREADY_CHECKED_IN" | "MONTH_COMPLETED" | "NO_AREA" };
 
 export function performCheckIn(params: {
   event: ChallengeEventRow;
@@ -226,6 +227,13 @@ export function performCheckIn(params: {
   const monthKey = monthKeyOf(localDate);
   const deadlineAt = nextMidnightUtc(localDate, event.timeZone);
   const checkpointTotal = getEventCheckpoints(event.id).length;
+  // Island-wide events leave the event area null; each checkpoint then
+  // carries the county its check-in photo should land in.
+  const photoAreaId = checkpoint.areaId ?? event.areaId;
+
+  if (!photoAreaId) {
+    return { ok: false, code: "NO_AREA" };
+  }
 
   return db.transaction(() => {
     if (getCompletedMonthRun(event.id, monthKey)) {
@@ -284,7 +292,7 @@ export function performCheckIn(params: {
     db.insert(photos)
       .values({
         id: photoId,
-        areaId: event.areaId,
+        areaId: photoAreaId,
         title: checkpoint.name,
         summary: null,
         description: null,
@@ -327,6 +335,6 @@ export function performCheckIn(params: {
       };
     }
 
-    return { ok: true, checkIn, run, completed };
+    return { ok: true, checkIn, run, completed, photoAreaId };
   });
 }

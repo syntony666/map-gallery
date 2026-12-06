@@ -41,7 +41,7 @@ export const challengesRoute = new Hono();
 
 type CheckInWithPhoto = {
   checkIn: CheckInRow;
-  photo: { id: string; image: string } | null;
+  photo: { id: string; image: string; areaId: string } | null;
 };
 
 function toCheckpointResponse(
@@ -474,6 +474,15 @@ challengesRoute.post("/:eventId/check-ins", async (context) => {
   });
 
   if (!result.ok) {
+    if (result.code === "NO_AREA") {
+      return fail(
+        context,
+        500,
+        "INTERNAL_ERROR",
+        "Checkpoint has no county to hold the check-in photo.",
+      );
+    }
+
     if (result.code === "MONTH_COMPLETED") {
       return fail(
         context,
@@ -498,7 +507,7 @@ challengesRoute.post("/:eventId/check-ins", async (context) => {
       checkIn: toCheckInResponse({
         checkIn: result.checkIn,
         photo: result.checkIn.photoId
-          ? { id: result.checkIn.photoId, image }
+          ? { id: result.checkIn.photoId, image, areaId: result.photoAreaId }
           : null,
       }),
       run: toRunResponse(run, getStampCount(run.id), now),

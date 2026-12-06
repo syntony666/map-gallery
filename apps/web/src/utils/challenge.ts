@@ -10,6 +10,21 @@ export const CHALLENGE_AREA_IDS: ReadonlySet<string> = new Set([
   "new-taipei-city",
 ]);
 
+/** Island-wide events (areaId null) route under /challenges directly. */
+export function eventPath(areaId: string | null, eventId: string): string {
+  return areaId
+    ? `/area/${areaId}/challenges/${eventId}`
+    : `/challenges/${eventId}`;
+}
+
+export function eventMonthPath(
+  areaId: string | null,
+  eventId: string,
+  monthKey: string,
+): string {
+  return `${eventPath(areaId, eventId)}/months/${monthKey}`;
+}
+
 /** Month key (YYYY-MM) of `now` in the event's own time zone. */
 export function monthKeyFor(timeZone: string, now = new Date()): string {
   const parts = new Intl.DateTimeFormat("en-US", {

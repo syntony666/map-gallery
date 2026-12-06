@@ -43,7 +43,7 @@ export type CheckInDataResponse = {
   id: string;
   runId: string;
   checkpointId: string;
-  photo: { id: string; image: string } | null;
+  photo: { id: string; image: string; areaId: string } | null;
   acceptedAt: string;
   distanceMeters: number | null;
   accuracyMeters: number | null;
@@ -51,7 +51,8 @@ export type CheckInDataResponse = {
 
 export type ChallengeEventSummaryDataResponse = {
   id: string;
-  areaId: string;
+  /** Null for island-wide events not owned by one county. */
+  areaId: string | null;
   title: string;
   description: string | null;
   coverImage: string | null;
@@ -62,7 +63,8 @@ export type ChallengeEventSummaryDataResponse = {
 
 export type ChallengeEventDataResponse = {
   id: string;
-  areaId: string;
+  /** Null for island-wide events not owned by one county. */
+  areaId: string | null;
   title: string;
   description: string | null;
   coverImage: string | null;
@@ -84,7 +86,7 @@ export type ChallengeAreaOverviewDataResponse = {
 };
 
 export type ChallengeOverviewDataResponse = {
-  events: (ChallengeEventSummaryDataResponse & { areaName: string })[];
+  events: (ChallengeEventSummaryDataResponse & { areaName: string | null })[];
 };
 
 export type ChallengeRunWithCheckInsDataResponse =

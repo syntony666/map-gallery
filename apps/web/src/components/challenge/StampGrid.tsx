@@ -7,7 +7,6 @@ import { Icon } from "../common/Icon";
 import { Stamp } from "./Stamp";
 
 type StampGridProps = {
-  areaId: string;
   checkpoints: CheckpointDataResponse[];
   checkIns: CheckInDataResponse[];
   /** When set, unclaimed cells open the check-in flow for that checkpoint. */
@@ -16,7 +15,6 @@ type StampGridProps = {
 
 /** Stamp slots for one run — filled cells show the check-in photo. */
 export function StampGrid({
-  areaId,
   checkpoints,
   checkIns,
   onPick,
@@ -38,7 +36,7 @@ export function StampGrid({
             {checkIn ? (
               checkIn.photo ? (
                 <Link
-                  to={`/area/${areaId}/photo/${checkIn.photo.id}`}
+                  to={`/area/${checkIn.photo.areaId}/photo/${checkIn.photo.id}`}
                   className="block aspect-square p-1"
                   title={checkpoint.name}
                 >

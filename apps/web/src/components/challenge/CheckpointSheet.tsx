@@ -9,7 +9,11 @@ import { useDialogs } from "../../hooks/useDialogs";
 import { challengeStore } from "../../stores/challenge.store";
 import { galleryStore, GalleryStoreError } from "../../stores/gallery.store";
 import { ensureAdminToken } from "../../utils/auth";
-import { monthKeyFor, newClientToken } from "../../utils/challenge";
+import {
+  eventMonthPath,
+  monthKeyFor,
+  newClientToken,
+} from "../../utils/challenge";
 import { GeolocationError, getCurrentFix } from "../../utils/geo";
 import { compressImage } from "../../utils/image";
 import { Button } from "../common/Button";
@@ -388,7 +392,7 @@ function DoneView({
 }: {
   completed: boolean;
   checkpoint: CheckpointDataResponse;
-  areaId: string;
+  areaId: string | null;
   eventId: string;
   monthKey: string;
   onClose: () => void;
@@ -417,7 +421,7 @@ function DoneView({
           variant="primary"
           label="查看本月紀錄"
           iconEnd="bi-arrow-right"
-          to={`/area/${areaId}/challenges/${eventId}/months/${monthKey}`}
+          to={eventMonthPath(areaId, eventId, monthKey)}
           onClick={onClose}
         />
       </div>

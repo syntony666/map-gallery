@@ -15,7 +15,7 @@ import { useAsyncData } from "../hooks/useAsyncData";
 import { useDelayedUnmount } from "../hooks/useDelayedUnmount";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { challengeStore } from "../stores/challenge.store";
-import { monthKeyFor } from "../utils/challenge";
+import { eventMonthPath, monthKeyFor } from "../utils/challenge";
 
 const CTA_LABEL: Partial<Record<ChallengeMonthStatus, string>> = {
   not_started: "前往本月挑戰",
@@ -25,7 +25,7 @@ const CTA_LABEL: Partial<Record<ChallengeMonthStatus, string>> = {
 };
 
 export function ChallengeEventPage() {
-  const { areaId, eventId } = useParams();
+  const { eventId } = useParams();
   const [sheetCheckpoint, setSheetCheckpoint] =
     useState<CheckpointDataResponse | null>(null);
   const mountedCheckpoint = useDelayedUnmount(sheetCheckpoint);
@@ -55,7 +55,11 @@ export function ChallengeEventPage() {
   }
 
   const event = data;
-  const monthPath = `/area/${areaId}/challenges/${event.id}/months/${monthKeyFor(event.timeZone)}`;
+  const monthPath = eventMonthPath(
+    event.areaId,
+    event.id,
+    monthKeyFor(event.timeZone),
+  );
   const ctaLabel = CTA_LABEL[event.currentMonthStatus];
   const checkedIds = new Set(event.checkedCheckpointIds);
 
