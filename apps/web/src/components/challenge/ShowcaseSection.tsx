@@ -150,7 +150,7 @@ function StoryViewer({
       />
 
       <div
-        className="relative flex max-h-[90dvh] w-full max-w-3xl flex-col
+        className="relative flex h-[92dvh] w-[96dvw] max-w-6xl flex-col
           overflow-hidden rounded-lg bg-ink text-ink-invert shadow-lg"
       >
         <div className="flex gap-1 px-3 pt-3">
@@ -180,42 +180,45 @@ function StoryViewer({
           </button>
         </div>
 
-        <div className="relative aspect-[4/5] w-full shrink-0 bg-ink sm:aspect-video">
-          <img
-            key={photo.image}
-            src={photo.image}
-            alt={checkpoint?.name ?? "挑戰照片"}
-            className="h-full w-full object-contain"
-          />
-          <button
-            type="button"
-            aria-label="上一張"
-            onClick={goPrev}
-            className="absolute inset-y-0 left-0 w-1/4 cursor-default"
-          />
-          <button
-            type="button"
-            aria-label="下一張"
-            onClick={goNext}
-            className="absolute inset-y-0 right-0 w-3/4 cursor-default"
-          />
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/90 to-transparent p-3 pb-4 pt-10">
-            <p className="text-sm font-semibold">
-              {checkpoint && `第 ${checkpoint.seq} 站・${checkpoint.name}`}
-            </p>
-            <p className="text-xs text-ink-invert/80">
-              {[checkpoint?.areaName, photo.date]
-                .filter(Boolean)
-                .join("・")}
-            </p>
+        <div className="flex min-h-0 flex-1 flex-col sm:flex-row">
+          <div className="relative min-h-0 flex-1 bg-ink">
+            <img
+              key={photo.image}
+              src={photo.image}
+              alt={checkpoint?.name ?? "挑戰照片"}
+              className="h-full w-full object-contain"
+            />
+            <button
+              type="button"
+              aria-label="上一張"
+              onClick={goPrev}
+              className="absolute inset-y-0 left-0 w-1/4 cursor-default"
+            />
+            <button
+              type="button"
+              aria-label="下一張"
+              onClick={goNext}
+              className="absolute inset-y-0 right-0 w-3/4 cursor-default"
+            />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/90 to-transparent p-3 pb-4 pt-10">
+              <p className="text-sm font-semibold">
+                {checkpoint && `第 ${checkpoint.seq} 站・${checkpoint.name}`}
+              </p>
+              <p className="text-xs text-ink-invert/80">
+                {[checkpoint?.areaName, photo.date]
+                  .filter(Boolean)
+                  .join("・")}
+              </p>
+            </div>
           </div>
-        </div>
 
-        <StoryComments
-          key={`${person.id}-${photo.seq}`}
-          photo={photo}
-          people={people}
-        />
+          <StoryComments
+            key={`${person.id}-${photo.seq}`}
+            photo={photo}
+            people={people}
+            className="h-[38%] shrink-0 border-t border-ink-invert/10 sm:h-auto sm:w-80 sm:border-l sm:border-t-0 lg:w-96"
+          />
+        </div>
       </div>
     </div>
   );
@@ -224,9 +227,11 @@ function StoryViewer({
 function StoryComments({
   photo,
   people,
+  className = "",
 }: {
   photo: ShowcasePhoto;
   people: ShowcasePerson[];
+  className?: string;
 }) {
   const [comments, setComments] = useState(photo.comments);
   const [draft, setDraft] = useState("");
@@ -253,7 +258,7 @@ function StoryComments({
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col border-t border-ink-invert/10 bg-ink text-ink-invert">
+    <div className={`flex min-h-0 flex-col bg-ink text-ink-invert ${className}`}>
       <ul className="flex flex-1 flex-col gap-3 overflow-y-auto px-4 py-3">
         {comments.map((comment, index) => (
           <CommentRow
