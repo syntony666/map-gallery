@@ -483,7 +483,6 @@ function DoneView({
         </p>
       </div>
       <div className="flex gap-2">
-        <Button label="關閉" ghost onClick={onClose} />
         <Button
           variant="primary"
           label={albumId && albumAreaId ? "查看相簿" : "查看本月紀錄"}
