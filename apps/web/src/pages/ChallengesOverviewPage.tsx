@@ -63,11 +63,9 @@ function EventCard({
     >
       <div className="flex items-center gap-2">
         <Icon name="bi-flag-fill" className="shrink-0 text-accent" />
-        {event.areaName && (
-          <span className="shrink-0 text-xs text-ink-muted">
-            {event.areaName}
-          </span>
-        )}
+        <span className="shrink-0 text-xs text-ink-muted">
+          {event.areaName ?? "臺灣"}
+        </span>
         <h2 className="min-w-0 flex-1 truncate font-semibold text-ink-strong">
           {event.title}
         </h2>
