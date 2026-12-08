@@ -41,10 +41,8 @@ export function HomePage() {
           selectedAreaId={selectedArea?.id ?? null}
           onSelectArea={selectArea}
         />
-        <div className="absolute left-4 top-4 z-10">
+        <div className="absolute left-4 top-4 z-10 flex items-center gap-2">
           <ChallengeFlagButton />
-        </div>
-        <div className="absolute right-4 top-4 z-10 flex items-center gap-2 lg:right-[22.5rem]">
           <ThemeToggle raised size="md" />
         </div>
         <DistrictPanel
