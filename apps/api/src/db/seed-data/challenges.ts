@@ -8,7 +8,7 @@ export const challengeEventSeedData = [
     description:
       "沿著臺北河濱自行車道逆時針串起 8 個特色站點，參考里程約 66 公里。不限順序、不限起點，當天內集滿 8 個章即完成本月挑戰。",
     coverImage: null,
-    routeImage: null,
+    routeImage: "/maps/taipei-riverside-bike-tour.png",
     refDistanceKm: 66,
     rulesVersion: 1,
     timeZone: "Asia/Taipei",
