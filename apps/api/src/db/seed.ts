@@ -36,6 +36,7 @@ async function seedChallenges() {
           areaId: sql`excluded.area_id`,
           albumEnabled: sql`excluded.album_enabled`,
           cadence: sql`excluded.cadence`,
+          sortOrder: sql`excluded.sort_order`,
           title: sql`excluded.title`,
           description: sql`excluded.description`,
           coverImage: sql`excluded.cover_image`,

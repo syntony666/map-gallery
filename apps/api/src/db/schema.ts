@@ -117,6 +117,8 @@ export const challengeEvents = sqliteTable("challenge_events", {
     .default(true),
   // "monthly" challenges reset each month; "open" tours have no period framing.
   cadence: text("cadence").notNull().default("monthly"),
+  // Lower floats to the top of the challenge lists; 100 leaves room to insert.
+  sortOrder: integer("sort_order").notNull().default(100),
   title: text("title").notNull(),
   description: text("description"),
   coverImage: text("cover_image"),

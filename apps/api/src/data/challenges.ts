@@ -40,7 +40,7 @@ export function listChallengeEventsByArea(areaId: string) {
     .select()
     .from(challengeEvents)
     .where(eq(challengeEvents.areaId, areaId))
-    .orderBy(asc(challengeEvents.title))
+    .orderBy(asc(challengeEvents.sortOrder), asc(challengeEvents.title))
     .all();
 
   const countByEvent = checkpointCountByEvent();
@@ -56,7 +56,11 @@ export function listAllChallengeEvents() {
     .select({ event: challengeEvents, areaName: areas.name })
     .from(challengeEvents)
     .leftJoin(areas, eq(challengeEvents.areaId, areas.id))
-    .orderBy(asc(challengeEvents.areaId), asc(challengeEvents.title))
+    .orderBy(
+      asc(challengeEvents.sortOrder),
+      asc(challengeEvents.areaId),
+      asc(challengeEvents.title),
+    )
     .all();
 
   const countByEvent = checkpointCountByEvent();

@@ -1,0 +1,1 @@
+ALTER TABLE `challenge_events` ADD `sort_order` integer DEFAULT 100 NOT NULL;

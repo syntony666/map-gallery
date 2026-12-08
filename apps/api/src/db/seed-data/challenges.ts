@@ -4,6 +4,7 @@ export const challengeEventSeedData = [
     areaId: "taipei-city",
     albumEnabled: true,
     cadence: "monthly",
+    sortOrder: 20,
     title: "臺北環騎挑戰",
     description:
       "沿著臺北河濱自行車道逆時針串起 8 個特色站點，參考里程約 66 公里。不限順序、不限起點，當天內集滿 8 個章即完成本月挑戰。",
@@ -20,6 +21,7 @@ export const challengeEventSeedData = [
     areaId: "taipei-city",
     albumEnabled: true,
     cadence: "monthly",
+    sortOrder: 10,
     title: "國立臺灣師範大學科技系畢業專展打卡",
     description: "今日是我們的畢業專展活動，來到本攤位即可打卡喔～",
     coverImage: null,
@@ -38,6 +40,7 @@ export const challengeEventSeedData = [
     areaId: null,
     albumEnabled: false,
     cadence: "open",
+    sortOrder: 30,
     title: "臺灣環島燈塔挑戰",
     description:
       "順時針走遍臺灣四極點的燈塔：富貴角（北）、三貂角（東）、鵝鑾鼻（南）、國聖港（西）。不限順序、不限起點，集滿 4 個章即完成挑戰。",
