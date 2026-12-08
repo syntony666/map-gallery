@@ -42,7 +42,7 @@ export const challengeEventSeedData = [
       "順時針走遍臺灣四極點的燈塔：富貴角（北）、三貂角（東）、鵝鑾鼻（南）、國聖港（西）。不限順序、不限起點，集滿 4 個章即完成挑戰。",
     coverImage: null,
     routeImage: "/maps/taiwan-lighthouse-tour.png",
-    refDistanceKm: null,
+    refDistanceKm: 1093,
     rulesVersion: 1,
     timeZone: "Asia/Taipei",
     disclaimer:
