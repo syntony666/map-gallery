@@ -41,9 +41,11 @@ export function HomePage() {
           selectedAreaId={selectedArea?.id ?? null}
           onSelectArea={selectArea}
         />
+        <div className="absolute left-4 top-4 z-10">
+          <ChallengeFlagButton />
+        </div>
         <div className="absolute right-4 top-4 z-10 flex items-center gap-2 lg:right-[22.5rem]">
           <ThemeToggle raised size="md" />
-          <ChallengeFlagButton />
         </div>
         <DistrictPanel
           area={selectedArea}
@@ -71,7 +73,7 @@ export function HomePage() {
         {areasError && (
           <div
             role="alert"
-            className="pointer-events-none absolute left-4 top-4 z-10 glass rounded px-3 py-2 text-sm text-danger shadow-lg"
+            className="pointer-events-none absolute left-4 top-16 z-10 glass rounded px-3 py-2 text-sm text-danger shadow-lg"
           >
             {areasError}
           </div>
