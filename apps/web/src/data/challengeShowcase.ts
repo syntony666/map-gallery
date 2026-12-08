@@ -67,7 +67,7 @@ export const CHALLENGE_SHOWCASE: Record<string, ShowcasePerson[]> = {
           image: `${DIR}/yun-04.jpg`,
           date: "2026-10-04",
           comments: [
-            { user: "beach_bum99", text: "國聖燈塔沙丘感超特別", timeAgo: "2 個月前", likes: 9 },
+            { user: "beach_bum99", text: "國聖港燈塔沙丘感超特別", timeAgo: "2 個月前", likes: 9 },
             { user: "tsai_tsai", text: "四極點制霸恭喜！", timeAgo: "2 個月前", likes: 21 },
           ],
         },

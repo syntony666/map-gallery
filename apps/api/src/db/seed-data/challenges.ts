@@ -259,7 +259,7 @@ export const checkpointSeedData = [
     eventId: "taiwan-lighthouse-tour",
     areaId: "tainan-city",
     seq: 4,
-    name: "國聖燈塔",
+    name: "國聖港燈塔",
     intro: "臺灣本島最西端的燈塔，立在七股頂頭額沙洲上，方形鋼架塔身。",
     photoHint: "拍沙洲上的塔身與潟湖景色。",
     displayX: null,
