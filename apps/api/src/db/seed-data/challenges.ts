@@ -222,7 +222,7 @@ export const checkpointSeedData = [
     longitude: 121.5366743,
     coordsSource: "google-maps",
     coordsVerified: false,
-    radiusMeters: 5000,
+    radiusMeters: 200000,
     maxAccuracyMeters: 50000,
   },
   {
@@ -239,7 +239,7 @@ export const checkpointSeedData = [
     longitude: 122.0018916,
     coordsSource: "google-maps",
     coordsVerified: false,
-    radiusMeters: 5000,
+    radiusMeters: 200000,
     maxAccuracyMeters: 50000,
   },
   {
@@ -256,7 +256,7 @@ export const checkpointSeedData = [
     longitude: 120.8526297,
     coordsSource: "google-maps",
     coordsVerified: false,
-    radiusMeters: 5000,
+    radiusMeters: 200000,
     maxAccuracyMeters: 50000,
   },
   {
@@ -273,7 +273,7 @@ export const checkpointSeedData = [
     longitude: 120.0360012,
     coordsSource: "google-maps",
     coordsVerified: false,
-    radiusMeters: 5000,
+    radiusMeters: 200000,
     maxAccuracyMeters: 50000,
   },
 ] as const;
