@@ -362,7 +362,7 @@ function CommentRow({
           liked ? "text-danger" : "text-ink-faint hover:text-ink"
         }`}
       >
-        <Icon name="bi-chat-square-heart" />
+        <Icon name={liked ? "bi-heart-fill" : "bi-heart"} />
       </button>
     </li>
   );

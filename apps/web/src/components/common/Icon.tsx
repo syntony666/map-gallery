@@ -12,6 +12,7 @@ import {
   CircleCheck,
   Clock,
   Flag,
+  Heart,
   Images,
   Library,
   List,
@@ -35,6 +36,10 @@ import {
   X,
 } from "lucide-react";
 
+const HeartFill: LucideIcon = (props) => (
+  <Heart fill="currentColor" {...props} />
+);
+
 const icons = {
   "bi-arrow-left": ArrowLeft,
   "bi-arrow-left-short": ArrowLeft,
@@ -56,6 +61,8 @@ const icons = {
   "bi-flag": Flag,
   "bi-flag-fill": Flag,
   "bi-geo-alt": MapPin,
+  "bi-heart": Heart,
+  "bi-heart-fill": HeartFill,
   "bi-images": Images,
   "bi-journals": Library,
   "bi-list": List,
