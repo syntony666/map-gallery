@@ -44,6 +44,7 @@ async function seedChallenges() {
           rulesVersion: sql`excluded.rules_version`,
           timeZone: sql`excluded.time_zone`,
           disclaimer: sql`excluded.disclaimer`,
+          rulesText: sql`excluded.rules_text`,
           updatedAt: now,
         },
       });

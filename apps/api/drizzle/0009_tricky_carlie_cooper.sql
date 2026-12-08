@@ -1,0 +1,1 @@
+ALTER TABLE `challenge_events` ADD `rules_text` text;

@@ -82,6 +82,7 @@ export type ChallengeEventDataResponse = {
   rulesVersion: number;
   timeZone: string;
   disclaimer: string | null;
+  rulesText: string | null;
   checkpoints: CheckpointDataResponse[];
   currentRun: ChallengeRunDataResponse | null;
   /** Stamped checkpoints on the active run, with their check-in photos. */

@@ -125,6 +125,8 @@ export const challengeEvents = sqliteTable("challenge_events", {
   rulesVersion: integer("rules_version").notNull().default(1),
   timeZone: text("time_zone").notNull().default("Asia/Taipei"),
   disclaimer: text("disclaimer"),
+  // Newline-separated custom rules; falls back to cadence-generated copy.
+  rulesText: text("rules_text"),
   createdAt: text("created_at").notNull(),
   updatedAt: text("updated_at").notNull(),
 });

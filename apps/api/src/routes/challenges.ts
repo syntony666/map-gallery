@@ -288,6 +288,7 @@ challengesRoute.get("/:eventId", (context) => {
     rulesVersion: event.rulesVersion,
     timeZone: event.timeZone,
     disclaimer: event.disclaimer,
+    rulesText: event.rulesText,
     checkpoints: getEventCheckpoints(event.id).map(toCheckpointResponse),
     currentRun: currentRun
       ? toRunResponse(currentRun, getStampCount(currentRun.id), now)
