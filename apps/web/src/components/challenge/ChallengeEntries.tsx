@@ -9,13 +9,9 @@ const ENTRY_CARD_COPY: Record<string, { title: string; subtitle: string }> = {
     title: "當地挑戰・臺北環騎",
     subtitle: "沿著河濱集滿 8 個章，留下這個月的騎行紀錄",
   },
-  "new-taipei-city": {
-    title: "當地挑戰・新店瑠公散步",
-    subtitle: "走到瑠公公園拍張照，留下這個月的散步紀錄",
-  },
 };
 
-/** Home-map capsule entry — the caller positions it top-right. */
+/** Home-map capsule entry — the caller positions it top-left. */
 export function ChallengeFlagButton() {
   return (
     <Link

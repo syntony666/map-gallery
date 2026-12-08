@@ -8,7 +8,6 @@ import type { IconName } from "../components/common/Icon";
 /** Areas with at least one challenge event; entry points show only there. */
 export const CHALLENGE_AREA_IDS: ReadonlySet<string> = new Set([
   "taipei-city",
-  "new-taipei-city",
 ]);
 
 /** Island-wide events (areaId null) route under /challenges directly. */
