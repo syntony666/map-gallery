@@ -146,7 +146,7 @@ export function ChallengeEventPage() {
         {event.refDistanceKm && (
           <p className="text-xs text-ink-muted">
             <Icon name="bi-bicycle" className="mr-1" />
-            參考里程約 {event.refDistanceKm} 公里・打卡證明到訪與拍照，不代表完騎里程
+            參考里程約 {event.refDistanceKm} 公里・打卡證明到訪與拍照，不代表完成里程
           </p>
         )}
       </section>
