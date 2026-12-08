@@ -19,6 +19,8 @@ import {
   getCheckInByClientToken,
   getCheckInsWithPhotos,
   getCheckpoint,
+  getCompletedMonthRun,
+  getCompletedRun,
   getEventCheckpoints,
   getRunById,
   getRunsForMonth,
@@ -268,12 +270,20 @@ challengesRoute.get("/:eventId", (context) => {
   }
 
   const now = new Date();
-  const { status } = monthStatus(event, now);
+  const { status, monthKey } = monthStatus(event, now);
   const activeRun = getActiveRun(event.id);
-  const currentRun =
+  let currentRun =
     activeRun && deriveRunStatus(activeRun, now) === "active"
       ? activeRun
       : null;
+  // A finished run still carries this period's stamps — surface it so the
+  // checkpoint tiles keep showing them lit after completion.
+  if (!currentRun && status === "completed") {
+    currentRun =
+      (event.cadence === "open"
+        ? getCompletedRun(event.id)
+        : getCompletedMonthRun(event.id, monthKey)) ?? null;
+  }
 
   return context.json({
     id: event.id,

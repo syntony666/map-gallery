@@ -91,7 +91,10 @@ export function ChallengeEventPage() {
         {event.currentRun && (
           <p className="text-sm text-ink-secondary">
             已收集 {event.currentRun.stampCount}／{event.checkpoints.length}{" "}
-            章{open ? "" : "・今天結束前完成"}
+            章
+            {!open && event.currentRun.status === "active"
+              ? "・今天結束前完成"
+              : ""}
           </p>
         )}
         {ctaLabel && (
