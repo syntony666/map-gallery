@@ -107,14 +107,22 @@ export function ChallengeEventPage() {
         )}
       </section>
 
-      {event.routeImage && (
+      {(event.routeImage || event.routeTitle) && (
         <section className="glass grid gap-2 rounded-md p-4 shadow-sm">
-          <h2 className="font-semibold text-ink-strong">路線圖</h2>
-          <img
-            src={event.routeImage}
-            alt={`${event.title}路線圖`}
-            className="w-full rounded-md"
-          />
+          <h2 className="font-semibold text-ink-strong">
+            {event.routeTitle ?? "路線圖"}
+          </h2>
+          {event.routeImage ? (
+            <img
+              src={event.routeImage}
+              alt={`${event.title}${event.routeTitle ?? "路線圖"}`}
+              className="w-full rounded-md"
+            />
+          ) : (
+            <div className="flex h-40 items-center justify-center rounded-md border border-dashed border-line text-sm text-ink-muted">
+              {event.routeTitle}待上傳
+            </div>
+          )}
         </section>
       )}
 

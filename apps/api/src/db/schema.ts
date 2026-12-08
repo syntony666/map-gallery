@@ -121,6 +121,8 @@ export const challengeEvents = sqliteTable("challenge_events", {
   description: text("description"),
   coverImage: text("cover_image"),
   routeImage: text("route_image"),
+  // Section label for the image block; defaults to 路線圖 on the page.
+  routeTitle: text("route_title"),
   refDistanceKm: real("ref_distance_km"),
   rulesVersion: integer("rules_version").notNull().default(1),
   timeZone: text("time_zone").notNull().default("Asia/Taipei"),

@@ -40,6 +40,7 @@ async function seedChallenges() {
           description: sql`excluded.description`,
           coverImage: sql`excluded.cover_image`,
           routeImage: sql`excluded.route_image`,
+          routeTitle: sql`excluded.route_title`,
           refDistanceKm: sql`excluded.ref_distance_km`,
           rulesVersion: sql`excluded.rules_version`,
           timeZone: sql`excluded.time_zone`,

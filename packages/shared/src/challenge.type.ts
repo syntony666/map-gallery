@@ -78,6 +78,7 @@ export type ChallengeEventDataResponse = {
   description: string | null;
   coverImage: string | null;
   routeImage: string | null;
+  routeTitle: string | null;
   refDistanceKm: number | null;
   rulesVersion: number;
   timeZone: string;

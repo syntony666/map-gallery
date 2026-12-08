@@ -294,6 +294,7 @@ challengesRoute.get("/:eventId", (context) => {
     description: event.description,
     coverImage: event.coverImage,
     routeImage: event.routeImage,
+    routeTitle: event.routeTitle,
     refDistanceKm: event.refDistanceKm,
     rulesVersion: event.rulesVersion,
     timeZone: event.timeZone,

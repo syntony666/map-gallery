@@ -1,0 +1,1 @@
+ALTER TABLE `challenge_events` ADD `route_title` text;
