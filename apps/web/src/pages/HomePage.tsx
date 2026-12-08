@@ -43,7 +43,11 @@ export function HomePage() {
         />
         <div className="absolute left-4 top-4 z-10 flex items-center gap-2">
           <ChallengeFlagButton />
-          <ThemeToggle raised size="md" />
+          <ThemeToggle
+            raised
+            size="md"
+            className="size-9 justify-center rounded-full!"
+          />
         </div>
         <DistrictPanel
           area={selectedArea}
