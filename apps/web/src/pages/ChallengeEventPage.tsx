@@ -104,35 +104,39 @@ export function ChallengeEventPage() {
         )}
       </section>
 
-      <section className="glass grid gap-2 rounded-md p-4 shadow-sm">
-        <h2 className="font-semibold text-ink-strong">路線圖</h2>
-        {event.routeImage ? (
+      {event.routeImage && (
+        <section className="glass grid gap-2 rounded-md p-4 shadow-sm">
+          <h2 className="font-semibold text-ink-strong">路線圖</h2>
           <img
             src={event.routeImage}
             alt={`${event.title}路線圖`}
             className="w-full rounded-md"
           />
-        ) : (
-          <div className="flex h-40 items-center justify-center rounded-md border border-dashed border-line text-sm text-ink-muted">
-            路線圖待上傳
-          </div>
-        )}
-      </section>
+        </section>
+      )}
 
       <section className="glass grid gap-2 rounded-md p-4 text-sm shadow-sm">
         <h2 className="font-semibold text-ink-strong">玩法</h2>
         <ul className="grid gap-1 text-ink-secondary">
-          <li>・隨時可以開始挑戰，不限起點與順序。</li>
-          <li>
-            ・到每個打卡點拍照打卡，{open ? "" : "當天內"}集滿{" "}
-            {event.checkpoints.length} 站即完成。
-          </li>
-          {open ? (
-            <li>・環島的旅行可以慢慢體驗，享受旅程中的樂趣吧！</li>
+          {event.rulesText ? (
+            event.rulesText
+              .split("\n")
+              .map((rule) => <li key={rule}>・{rule}</li>)
           ) : (
             <>
-              <li>・當天沒集滿沒關係，隨時可以再挑戰一次，但章要從頭集。</li>
-              <li>・每個月完成一次就好，下個月自動有新的機會。</li>
+              <li>・隨時可以開始挑戰，不限起點與順序。</li>
+              <li>
+                ・到每個打卡點拍照打卡，{open ? "" : "當天內"}集滿{" "}
+                {event.checkpoints.length} 站即完成。
+              </li>
+              {open ? (
+                <li>・環島的旅行可以慢慢體驗，享受旅程中的樂趣吧！</li>
+              ) : (
+                <>
+                  <li>・當天沒集滿沒關係，隨時可以再挑戰一次，但章要從頭集。</li>
+                  <li>・每個月完成一次就好，下個月自動有新的機會。</li>
+                </>
+              )}
             </>
           )}
         </ul>
