@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import type { Area } from "../../types/gallery.type";
-import { ChallengeCompactButton } from "../challenge/ChallengeEntries";
 import { BottomBar } from "../common/BottomBar";
 import { BottomBarStack } from "../common/BottomBarStack";
 import { Button } from "../common/Button";
@@ -100,7 +99,6 @@ export function DistrictBottomBar({
               icon="bi-arrow-up-right"
               className="shrink-0"
             />
-            <ChallengeCompactButton areaId={cardArea.id} />
             <span className="flex shrink-0 items-center gap-1.5">
               {actions}
             </span>
@@ -144,7 +142,6 @@ export function DistrictBottomBar({
               <DistrictInfo area={cardArea} heading={false} link={false} />
             </div>
             <div className="mt-3 flex justify-end gap-2">
-              <ChallengeCompactButton areaId={cardArea.id} />
               <Button
                 translucent
                 to={`/area/${cardArea.id}`}

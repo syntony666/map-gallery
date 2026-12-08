@@ -1,6 +1,5 @@
 import { Link } from "react-router";
 import { CHALLENGE_AREA_IDS } from "../../utils/challenge";
-import { Button } from "../common/Button";
 import { Icon } from "../common/Icon";
 
 /** Album-page card copy per area — one event per area today. */
@@ -22,39 +21,6 @@ export function ChallengeFlagButton() {
       <Icon name="bi-flag-fill" />
       當地挑戰
     </Link>
-  );
-}
-
-/** Link-style button used inside district info cards. */
-export function ChallengeLinkButton({ areaId }: { areaId: string }) {
-  if (!CHALLENGE_AREA_IDS.has(areaId)) {
-    return null;
-  }
-
-  return (
-    <Button
-      to={`/area/${areaId}/challenges`}
-      label="當地挑戰"
-      icon="bi-flag"
-      className="w-fit"
-    />
-  );
-}
-
-/** Compact button for the bottom-bar cards where space is tight. */
-export function ChallengeCompactButton({ areaId }: { areaId: string }) {
-  if (!CHALLENGE_AREA_IDS.has(areaId)) {
-    return null;
-  }
-
-  return (
-    <Button
-      translucent
-      to={`/area/${areaId}/challenges`}
-      label="挑戰"
-      icon="bi-flag"
-      className="shrink-0"
-    />
   );
 }
 
