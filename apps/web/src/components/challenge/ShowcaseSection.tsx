@@ -65,7 +65,7 @@ export function ShowcaseSection({
   return (
     <section className="grid gap-3">
       <h2 className="flex items-center gap-2 font-semibold text-ink-strong">
-        <Icon name="bi-chat-square-heart" />
+        <Icon name="bi-camera" />
         挑戰分享區
       </h2>
       <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1">
