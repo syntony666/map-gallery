@@ -22,7 +22,7 @@ export const challengeEventSeedData = [
     albumEnabled: true,
     cadence: "monthly",
     sortOrder: 10,
-    title: "國立臺灣師範大學科技系畢業專展打卡",
+    title: "臺師大科技系畢展打卡",
     description: "今日是我們的畢業專展活動，來到本攤位即可打卡喔～",
     coverImage: null,
     routeImage: null,
