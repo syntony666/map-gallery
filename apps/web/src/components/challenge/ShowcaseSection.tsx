@@ -219,8 +219,8 @@ function StoryViewer({
               onClick={goNext}
               className="absolute inset-y-0 right-0 w-3/4 cursor-default"
             />
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-night/90 to-transparent p-3 pb-4 pt-10">
-              <p className="text-sm font-semibold">
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-night/75 p-3">
+              <p className="text-sm font-semibold text-night-fg">
                 {checkpoint && `第 ${checkpoint.seq} 站・${checkpoint.name}`}
               </p>
               <p className="text-xs text-night-fg/80">
