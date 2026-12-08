@@ -31,17 +31,36 @@ function PersonAvatar({
   );
 }
 
-/** Story-style share board: one card per finisher, tap to browse their tour. */
+/** Story-style share board: your check-ins first, then demo finishers. */
 export function ShowcaseSection({
   event,
 }: {
   event: ChallengeEventDataResponse;
 }) {
-  const people = CHALLENGE_SHOWCASE[event.id];
   const [viewer, setViewer] = useState<{ person: number } | null>(null);
   const mountedViewer = useDelayedUnmount(viewer);
 
-  if (!people?.length) return null;
+  const seqByCheckpointId = new Map(
+    event.checkpoints.map((row) => [row.id, row.seq]),
+  );
+  const ownPhotos: ShowcasePhoto[] = event.checkedCheckpoints
+    .filter((row) => row.photo)
+    .map((row) => ({
+      seq: seqByCheckpointId.get(row.checkpointId) ?? 0,
+      image: row.photo!.image,
+      date: new Date(row.acceptedAt).toLocaleDateString("sv-SE"),
+      comments: [],
+    }))
+    .sort((a, b) => a.seq - b.seq);
+  const ownPerson: ShowcasePerson | null = ownPhotos.length
+    ? { id: "me", name: "你", color: "#5b8def", photos: ownPhotos }
+    : null;
+  const people = [
+    ...(ownPerson ? [ownPerson] : []),
+    ...(CHALLENGE_SHOWCASE[event.id] ?? []),
+  ];
+
+  if (!people.length) return null;
 
   return (
     <section className="grid gap-3">

@@ -307,6 +307,7 @@ challengesRoute.get("/:eventId", (context) => {
     checkedCheckpoints: currentRun
       ? getCheckInsWithPhotos([currentRun.id]).map((row) => ({
           checkpointId: row.checkIn.checkpointId,
+          acceptedAt: row.checkIn.acceptedAt,
           photo: row.photo,
         }))
       : [],
