@@ -210,6 +210,14 @@ export function getStampCount(runId: string): number {
   );
 }
 
+/** Demo reset: wipe an event's runs; check-ins cascade off with them. */
+export function deleteRunsForEvent(eventId: string): number {
+  return db
+    .delete(challengeRuns)
+    .where(eq(challengeRuns.eventId, eventId))
+    .run().changes;
+}
+
 function countMonthRuns(eventId: string, monthKey: string): number {
   return (
     db

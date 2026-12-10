@@ -13,6 +13,7 @@ import {
   monthStatusForRuns,
 } from "../challenge-time";
 import {
+  deleteRunsForEvent,
   getActiveRun,
   getAllRuns,
   getChallengeEvent,
@@ -370,6 +371,22 @@ challengesRoute.get("/:eventId/months/:monthKey", (context) => {
     ),
     runs: runResponses,
   });
+});
+
+/** POST /:eventId/reset — wipe this event's runs for a fresh demo round. */
+challengesRoute.post("/:eventId/reset", (context) => {
+  const event = getChallengeEvent(context.req.param("eventId"));
+
+  if (!event) {
+    return fail(
+      context,
+      404,
+      "CHALLENGE_NOT_FOUND",
+      "Challenge event not found.",
+    );
+  }
+
+  return context.json({ deletedRuns: deleteRunsForEvent(event.id) });
 });
 
 challengesRoute.post("/:eventId/check-ins", async (context) => {
