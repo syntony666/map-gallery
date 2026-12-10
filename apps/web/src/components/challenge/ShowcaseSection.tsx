@@ -5,6 +5,7 @@ import type {
 import { useState } from "react";
 import {
   CHALLENGE_SHOWCASE,
+  OWN_COMMENTS,
   type ShowcaseComment,
   type ShowcasePerson,
   type ShowcasePhoto,
@@ -43,14 +44,18 @@ export function ShowcaseSection({
   const seqByCheckpointId = new Map(
     event.checkpoints.map((row) => [row.id, row.seq]),
   );
+  const ownComments = OWN_COMMENTS[event.id] ?? {};
   const ownPhotos: ShowcasePhoto[] = event.checkedCheckpoints
     .filter((row) => row.photo)
-    .map((row) => ({
-      seq: seqByCheckpointId.get(row.checkpointId) ?? 0,
-      image: row.photo!.image,
-      date: new Date(row.acceptedAt).toLocaleDateString("sv-SE"),
-      comments: [],
-    }))
+    .map((row) => {
+      const seq = seqByCheckpointId.get(row.checkpointId) ?? 0;
+      return {
+        seq,
+        image: row.photo!.image,
+        date: new Date(row.acceptedAt).toLocaleDateString("sv-SE"),
+        comments: ownComments[seq] ?? [],
+      };
+    })
     .sort((a, b) => a.seq - b.seq);
   const ownPerson: ShowcasePerson | null = ownPhotos.length
     ? { id: "me", name: "你", color: "#5b8def", photos: ownPhotos }

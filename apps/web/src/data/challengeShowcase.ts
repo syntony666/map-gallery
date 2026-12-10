@@ -28,6 +28,28 @@ export type ShowcasePerson = {
 
 const DIR = "/showcase/taiwan-lighthouse-tour";
 
+/** Comments for your own check-in photos, keyed by event then checkpoint seq. */
+export const OWN_COMMENTS: Record<string, Record<number, ShowcaseComment[]>> = {
+  "taiwan-lighthouse-tour": {
+    1: [
+      { user: "mor_chang", text: "極北點到手！黑白相間最好認", timeAgo: "1 週前", likes: 8 },
+      { user: "wind_rider", text: "北海岸風大，拍完記得抓穩帽子", timeAgo: "1 週前", likes: 5 },
+    ],
+    2: [
+      { user: "fish_around", text: "三貂角展望台視野超遼闊", timeAgo: "6 天前", likes: 6 },
+      { user: "tsai_tsai", text: "東北角的海真的很藍", timeAgo: "6 天前", likes: 4 },
+    ],
+    3: [
+      { user: "beach_bum99", text: "最南點的白燈塔永遠經典", timeAgo: "3 天前", likes: 12 },
+      { user: "mor_chang", text: "墾丁的藍天配白塔太犯規", timeAgo: "3 天前", likes: 7 },
+    ],
+    4: [
+      { user: "阿睿", text: "沙丘裡的鐵塔也太特別", timeAgo: "1 天前", likes: 9 },
+      { user: "小勻", text: "四極點集滿，恭喜完成！", timeAgo: "1 天前", likes: 15 },
+    ],
+  },
+};
+
 export const CHALLENGE_SHOWCASE: Record<string, ShowcasePerson[]> = {
   "taiwan-lighthouse-tour": [
     {
