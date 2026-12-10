@@ -25,7 +25,7 @@ export const challengeEventSeedData = [
     title: "臺師大科技系畢展打卡",
     description: "今日是我們的畢業專展活動，來到本攤位即可打卡喔～",
     coverImage: null,
-    routeImage: null,
+    routeImage: "/maps/ntnu-tech-expo.png",
     routeTitle: "攤位介紹",
     rulesText:
       "隨時可以開始挑戰，在本攤位上打卡成功即可集點。\n今天是我們的畢業專展，請多支持我們喔～也請把珍貴的一票投給我們！\n完成攤位互動即可獲得小禮物。",
