@@ -1,3 +1,4 @@
+import { forwardRef } from "react";
 import type { LucideIcon } from "lucide-react";
 import {
   ArrowLeft,
@@ -36,9 +37,9 @@ import {
   X,
 } from "lucide-react";
 
-const HeartFill: LucideIcon = (props) => (
-  <Heart fill="currentColor" {...props} />
-);
+const HeartFill: LucideIcon = forwardRef((props, ref) => (
+  <Heart fill="currentColor" {...props} ref={ref} />
+));
 
 const icons = {
   "bi-arrow-left": ArrowLeft,
