@@ -211,6 +211,16 @@ export function ChallengeEventPage() {
         </p>
       )}
 
+      <Button
+        ghost
+        label="重置挑戰"
+        icon="bi-arrow-repeat"
+        className="w-fit justify-self-end"
+        onClick={() => {
+          challengeStore.resetChallenge(event.id).then(refresh);
+        }}
+      />
+
       {mountedCheckpoint && (
         <CheckpointSheet
           event={event}

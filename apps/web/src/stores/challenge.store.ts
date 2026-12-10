@@ -41,10 +41,18 @@ async function createCheckIn(
   );
 }
 
+async function resetChallenge(eventId: string) {
+  return requestData<{ deletedRuns: number }>(
+    `/api/v1/challenges/${eventId}/reset`,
+    { method: "POST" },
+  );
+}
+
 export const challengeStore = {
   getAreaChallenges,
   getAllChallenges,
   getChallengeEvent,
   getChallengeMonth,
   createCheckIn,
+  resetChallenge,
 };
