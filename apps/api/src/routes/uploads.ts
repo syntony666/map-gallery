@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, unlink, writeFile } from "node:fs/promises";
+import type { UploadImageDataResponse } from "@map-gallery/shared";
 import { UPLOADS_PREFIX } from "@map-gallery/shared";
 import { Hono } from "hono";
 import { UPLOADS_DIR } from "../paths";
@@ -67,7 +68,10 @@ uploadsRoute.post("/", async (context) => {
   await mkdir(UPLOADS_DIR, { recursive: true });
   await writeFile(uploadFilePath(name), Buffer.from(await file.arrayBuffer()));
 
-  return context.json({ image: `${UPLOADS_PREFIX}${name}` }, 201);
+  return context.json(
+    { image: `${UPLOADS_PREFIX}${name}` } satisfies UploadImageDataResponse,
+    201,
+  );
 });
 
 uploadsRoute.delete("/:name", async (context) => {

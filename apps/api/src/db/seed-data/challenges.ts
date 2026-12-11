@@ -3,7 +3,7 @@ export const challengeEventSeedData = [
     id: "taipei-riverside-bike-tour",
     areaId: "taipei-city",
     albumEnabled: true,
-    cadence: "monthly",
+    cadence: "monthly" as const,
     sortOrder: 20,
     title: "臺北環騎挑戰",
     description:
@@ -20,7 +20,7 @@ export const challengeEventSeedData = [
     id: "ntnu-tech-expo",
     areaId: "taipei-city",
     albumEnabled: true,
-    cadence: "monthly",
+    cadence: "monthly" as const,
     sortOrder: 10,
     title: "臺師大科技系畢展打卡",
     description: "今日是我們的畢業專展活動，來到本攤位即可打卡喔～",
@@ -39,7 +39,7 @@ export const challengeEventSeedData = [
     id: "taiwan-lighthouse-tour",
     areaId: null,
     albumEnabled: false,
-    cadence: "open",
+    cadence: "open" as const,
     sortOrder: 30,
     title: "臺灣環島燈塔挑戰",
     description:

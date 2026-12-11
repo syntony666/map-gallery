@@ -1,8 +1,13 @@
 import type {
+  ChallengeAreaOverviewDataResponse,
+  ChallengeEventDataResponse,
+  ChallengeMonthDataResponse,
   ChallengeMonthStatus,
+  ChallengeOverviewDataResponse,
   CheckInDataResponse,
   ChallengeRunDataResponse,
   CheckpointDataResponse,
+  CreateCheckInDataResponse,
 } from "@map-gallery/shared";
 import { Hono, type Context, type MiddlewareHandler } from "hono";
 import {
@@ -263,7 +268,10 @@ export function listAreaChallenges(context: Context) {
     toEventSummary(event, now),
   );
 
-  return context.json({ areaId, events });
+  return context.json({
+    areaId,
+    events,
+  } satisfies ChallengeAreaOverviewDataResponse);
 }
 
 /** GET /challenges — every event across areas, for the global overview. */
@@ -274,7 +282,7 @@ challengesRoute.get("/", (context) => {
     areaName: event.areaName,
   }));
 
-  return context.json({ events });
+  return context.json({ events } satisfies ChallengeOverviewDataResponse);
 });
 
 challengesRoute.get("/:eventId", (context) => {
@@ -322,7 +330,7 @@ challengesRoute.get("/:eventId", (context) => {
         }))
       : [],
     currentMonthStatus: status,
-  });
+  } satisfies ChallengeEventDataResponse);
 });
 
 challengesRoute.get("/:eventId/months/:monthKey", (context) => {
@@ -369,7 +377,7 @@ challengesRoute.get("/:eventId/months/:monthKey", (context) => {
       currentMonthKey,
     ),
     runs: runResponses,
-  });
+  } satisfies ChallengeMonthDataResponse);
 });
 
 /** POST /:eventId/reset — wipe this event's runs for a fresh demo round. */
@@ -444,7 +452,7 @@ challengesRoute.post("/:eventId/check-ins", async (context) => {
           now,
         ),
         completed: run.status === "completed",
-      },
+      } satisfies CreateCheckInDataResponse,
       200,
     );
   }
@@ -537,7 +545,7 @@ challengesRoute.post("/:eventId/check-ins", async (context) => {
       }),
       run: toRunResponse(run, getStampCount(run.id), now),
       completed: result.completed,
-    },
+    } satisfies CreateCheckInDataResponse,
     201,
   );
 });

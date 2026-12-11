@@ -1,3 +1,4 @@
+import type { CollectionDataResponse } from "@map-gallery/shared";
 import { Hono } from "hono";
 import {
   addPhotosToCollection,
@@ -96,7 +97,9 @@ collectionPhotosRoute.post("/", async (context) => {
 
   addPhotosToCollection(collectionId, photoIds);
 
-  return context.json(getCollectionById(collectionId));
+  return context.json(
+    getCollectionById(collectionId)! satisfies CollectionDataResponse,
+  );
 });
 
 collectionPhotosRoute.delete("/:collectionId/:photoId", (context) => {
@@ -153,5 +156,7 @@ collectionPhotosRoute.post("/batch-delete", async (context) => {
 
   removePhotosFromCollection(collectionId, photoIds);
 
-  return context.json(getCollectionById(collectionId));
+  return context.json(
+    getCollectionById(collectionId)! satisfies CollectionDataResponse,
+  );
 });

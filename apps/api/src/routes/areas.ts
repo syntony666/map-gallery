@@ -1,3 +1,7 @@
+import type {
+  AreaDataResponse,
+  AreaListDataResponse,
+} from "@map-gallery/shared";
 import { Hono } from "hono";
 import {
   areaExists,
@@ -13,7 +17,9 @@ import { isNullableString } from "./validators";
 export const areasRoute = new Hono();
 
 areasRoute.get("/", (context) => {
-  return context.json({ items: listAreas() });
+  return context.json({
+    items: listAreas(),
+  } satisfies AreaListDataResponse);
 });
 
 areasRoute.get("/:areaId", (context) => {
@@ -23,7 +29,7 @@ areasRoute.get("/:areaId", (context) => {
     return fail(context, 404, "AREA_NOT_FOUND", "Area not found.");
   }
 
-  return context.json(item);
+  return context.json(item satisfies AreaDataResponse);
 });
 
 areasRoute.get("/:areaId/challenges", listAreaChallenges);
@@ -97,5 +103,5 @@ areasRoute.patch("/:areaId/content", async (context) => {
     ...(hasDescription ? { description: description as string | null } : {}),
   });
 
-  return context.json(getAreaById(areaId));
+  return context.json(getAreaById(areaId)! satisfies AreaDataResponse);
 });

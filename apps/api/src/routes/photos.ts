@@ -1,4 +1,8 @@
 import { randomUUID } from "node:crypto";
+import type {
+  PhotoDataResponse,
+  PhotoListDataResponse,
+} from "@map-gallery/shared";
 import { Hono, type Context } from "hono";
 import { areaExists } from "../data/areas";
 import { getCollectionArea } from "../data/collections";
@@ -146,7 +150,7 @@ photosRoute.get("/", (context) => {
       total,
       totalPages: Math.ceil(total / limit),
     },
-  });
+  } satisfies PhotoListDataResponse);
 });
 
 photosRoute.get("/:photoId", (context) => {
@@ -156,7 +160,7 @@ photosRoute.get("/:photoId", (context) => {
     return fail(context, 404, "PHOTO_NOT_FOUND", "Photo not found.");
   }
 
-  return context.json(photo);
+  return context.json(photo satisfies PhotoDataResponse);
 });
 
 photosRoute.delete("/:photoId", async (context) => {
@@ -265,7 +269,10 @@ photosRoute.post("/", async (context) => {
     collectionIds,
   );
 
-  return context.json(getPhotoDetail(id), 201);
+  return context.json(
+    getPhotoDetail(id)! satisfies PhotoDataResponse,
+    201,
+  );
 });
 
 photosRoute.patch("/:photoId", async (context) => {
@@ -312,5 +319,7 @@ photosRoute.patch("/:photoId", async (context) => {
 
   updatePhotoWithCollections(photoId, updates, collectionIds);
 
-  return context.json(getPhotoDetail(photoId));
+  return context.json(
+    getPhotoDetail(photoId)! satisfies PhotoDataResponse,
+  );
 });

@@ -1,5 +1,5 @@
 import type { Context } from "hono";
-import type { ErrorCode } from "@map-gallery/shared";
+import type { ErrorCode, ErrorDataResponse } from "@map-gallery/shared";
 
 type ErrorStatus = 400 | 401 | 404 | 409 | 422 | 500;
 
@@ -9,7 +9,10 @@ export function fail(
   code: ErrorCode,
   message: string,
 ) {
-  return context.json({ error: { code, message } }, status);
+  return context.json(
+    { error: { code, message } } satisfies ErrorDataResponse,
+    status,
+  );
 }
 
 type JsonObjectResult =

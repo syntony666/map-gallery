@@ -1,4 +1,8 @@
 import { randomUUID } from "node:crypto";
+import type {
+  CollectionDataResponse,
+  CollectionListDataResponse,
+} from "@map-gallery/shared";
 import { Hono } from "hono";
 import { areaExists } from "../data/areas";
 import {
@@ -33,7 +37,9 @@ collectionsRoute.get("/", (context) => {
     return areaQuery.response;
   }
 
-  return context.json({ items: listCollectionsByArea(areaQuery.areaId) });
+  return context.json({
+    items: listCollectionsByArea(areaQuery.areaId),
+  } satisfies CollectionListDataResponse);
 });
 
 collectionsRoute.post("/", async (context) => {
@@ -93,7 +99,10 @@ collectionsRoute.post("/", async (context) => {
     throw error;
   }
 
-  return context.json(getCollectionById(id), 201);
+  return context.json(
+    getCollectionById(id)! satisfies CollectionDataResponse,
+    201,
+  );
 });
 
 collectionsRoute.patch("/:collectionId", async (context) => {
@@ -184,7 +193,9 @@ collectionsRoute.patch("/:collectionId", async (context) => {
     throw error;
   }
 
-  return context.json(getCollectionById(collectionId));
+  return context.json(
+    getCollectionById(collectionId)! satisfies CollectionDataResponse,
+  );
 });
 
 collectionsRoute.delete("/:collectionId", (context) => {

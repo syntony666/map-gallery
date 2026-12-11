@@ -1,3 +1,4 @@
+import type { ChallengeCadence } from "@map-gallery/shared";
 import { db } from "../src/db";
 import {
   getChallengeEvent,
@@ -42,7 +43,7 @@ export function insertEvent(values: {
   id: string;
   areaId?: string | null;
   albumEnabled?: boolean;
-  cadence?: string;
+  cadence?: ChallengeCadence;
   title?: string;
   timeZone?: string;
 }) {
