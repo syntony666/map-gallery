@@ -1,11 +1,11 @@
-import type { SortOption } from "../../types/gallery.type";
+import type { PhotoSort } from "@map-gallery/shared";
 import { toolbarInputClassName } from "../../utils/ui-classes";
 
 type PhotoToolbarProps = {
   keyword: string;
-  sort: SortOption;
+  sort: PhotoSort;
   onKeywordChange: (value: string) => void;
-  onSortChange: (value: SortOption) => void;
+  onSortChange: (value: PhotoSort) => void;
 };
 
 export function AreaToolbar({
@@ -28,7 +28,7 @@ export function AreaToolbar({
       <select
         aria-label="排序方式"
         value={sort}
-        onChange={(event) => onSortChange(event.target.value as SortOption)}
+        onChange={(event) => onSortChange(event.target.value as PhotoSort)}
         className={`${toolbarInputClassName} text-sm`}
       >
         <option value="newest">最新</option>

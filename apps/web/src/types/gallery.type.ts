@@ -2,6 +2,7 @@
 // DTOs in @map-gallery/shared (e.g. optional instead of `string | null`
 // fields, `date` instead of `takenAt`); conversion happens in the mapper
 // functions in stores/mappers.ts.
+import type { PhotoSort } from "@map-gallery/shared";
 
 export type Photo = {
   id: string;
@@ -39,11 +40,9 @@ export type GetPhotosQuery = {
   areaId?: string;
   collectionId?: string;
   keyword?: string;
-  sort?: SortOption;
+  sort?: PhotoSort;
   page?: number;
   limit?: number;
 };
 
 export type CollectionPhotoMode = "add" | "remove" | "cover" | null;
-
-export type SortOption = "newest" | "oldest" | "title";

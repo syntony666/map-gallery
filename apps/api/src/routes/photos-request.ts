@@ -1,11 +1,9 @@
-import type { SortDirection } from "../data/photos";
+import { PHOTO_SORT_OPTIONS, type PhotoSort } from "@map-gallery/shared";
 import {
   isNonEmptyString,
   isNullableString,
   isValidDateString,
 } from "./validators";
-
-export type { SortDirection };
 
 export function parsePositiveInteger(
   value: string | undefined,
@@ -22,16 +20,12 @@ export function parsePositiveInteger(
   return Number(value);
 }
 
-export function parseSort(value: string | undefined): SortDirection | null {
+export function parseSort(value: string | undefined): PhotoSort | null {
   if (value === undefined) {
     return "newest";
   }
 
-  if (value === "newest" || value === "oldest" || value === "title") {
-    return value;
-  }
-
-  return null;
+  return PHOTO_SORT_OPTIONS.find((option) => option === value) ?? null;
 }
 
 export function escapeLikeKeyword(keyword: string): string {

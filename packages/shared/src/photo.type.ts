@@ -1,3 +1,6 @@
+export const PHOTO_SORT_OPTIONS = ["newest", "oldest", "title"] as const;
+export type PhotoSort = (typeof PHOTO_SORT_OPTIONS)[number];
+
 export type PhotoListItemDataResponse = {
   id: string;
   areaId: string;

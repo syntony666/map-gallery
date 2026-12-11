@@ -1,8 +1,7 @@
+import type { PhotoSort } from "@map-gallery/shared";
 import { and, asc, desc, eq, inArray, notInArray, sql } from "drizzle-orm";
 import { db } from "../db";
 import { collections, photoCollections, photos } from "../db/schema";
-
-export type SortDirection = "newest" | "oldest" | "title";
 
 export const photoListSelection = {
   id: photos.id,
@@ -24,7 +23,7 @@ export const orderByBySort = {
   newest: [desc(photos.takenAt), asc(photos.id)],
   oldest: [asc(photos.takenAt), asc(photos.id)],
   title: [asc(photos.title), asc(photos.id)],
-} satisfies Record<SortDirection, unknown>;
+} satisfies Record<PhotoSort, unknown>;
 
 export function getPhoto(photoId: string) {
   return db
@@ -119,7 +118,7 @@ export function listPhotos(params: {
   areaId: string;
   collectionId?: string;
   keywordPattern: string | null;
-  sort: SortDirection;
+  sort: PhotoSort;
   page: number;
   limit: number;
 }) {

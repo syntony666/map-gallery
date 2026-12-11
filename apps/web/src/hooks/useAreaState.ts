@@ -1,5 +1,6 @@
+import type { PhotoSort } from "@map-gallery/shared";
 import { useMemo, useState } from "react";
-import type { CollectionPhotoMode, SortOption } from "../types/gallery.type";
+import type { CollectionPhotoMode } from "../types/gallery.type";
 import { useAsyncData } from "./useAsyncData";
 import { useResetState } from "./useResetState";
 import { galleryStore } from "../stores/gallery.store";
@@ -12,7 +13,7 @@ export function useAreaState(
   const [keyword, setKeyword] = useState("");
   const [selectedCollectionId, setSelectedCollectionId] =
     useState(initialCollectionId);
-  const [sort, setSort] = useState<SortOption>("newest");
+  const [sort, setSort] = useState<PhotoSort>("newest");
 
   const filterKey = [
     areaId,
