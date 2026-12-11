@@ -1,17 +1,17 @@
+import { AREA_REGISTRY } from "@map-gallery/shared";
 import { and, inArray, notInArray, sql } from "drizzle-orm";
 import { db, sqlite } from "./index";
 import { areas, challengeEvents, checkpoints } from "./schema";
-import { areaSeedData } from "./seed-data/areas";
 import {
   challengeEventSeedData,
   checkpointSeedData,
 } from "./seed-data/challenges";
 
 async function seedAreas() {
-  for (const area of areaSeedData) {
+  for (const area of AREA_REGISTRY) {
     await db
       .insert(areas)
-      .values(area)
+      .values({ id: area.id, name: area.name })
       .onConflictDoUpdate({
         target: areas.id,
         set: {
@@ -20,7 +20,7 @@ async function seedAreas() {
       });
   }
 
-  console.log(`Seeded ${areaSeedData.length} areas.`);
+  console.log(`Seeded ${AREA_REGISTRY.length} areas.`);
 }
 
 async function seedChallenges() {

@@ -1,6 +1,6 @@
+import { areaSortKey } from "@map-gallery/shared";
 import type { Area } from "../../types/gallery.type";
 import type { MenuRow } from "../../types/menu.type";
-import { regionSortKey } from "./regions";
 
 /** Region rows for `MenuList`, sorted by region order. */
 export function regionRows(
@@ -9,7 +9,7 @@ export function regionRows(
   onSelect?: (areaId: string) => void,
 ): MenuRow[] {
   return [...(areas ?? [])]
-    .sort((a, b) => regionSortKey(a.id) - regionSortKey(b.id))
+    .sort((a, b) => areaSortKey(a.id) - areaSortKey(b.id))
     .map((item) => ({
       id: item.id,
       label: item.name,

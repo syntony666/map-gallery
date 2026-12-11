@@ -1,3 +1,4 @@
+export * from "./area-registry";
 export * from "./area.type";
 export * from "./challenge-album";
 export * from "./challenge.type";
