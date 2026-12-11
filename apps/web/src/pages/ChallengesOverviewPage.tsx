@@ -28,9 +28,7 @@ export function ChallengesOverviewPage() {
         description="實際到訪、拍照集章，留下地方探索紀錄"
       />
 
-      {status === "loading" && (
-        <EmptyState title="" description="載入中..." />
-      )}
+      {status === "loading" && <EmptyState title="載入中…" />}
 
       {status === "error" && (
         <EmptyState title="無法載入挑戰" description={error ?? ""} />
@@ -38,7 +36,6 @@ export function ChallengesOverviewPage() {
 
       {data && data.length === 0 && (
         <EmptyState
-          title=""
           description="此縣市尚未推出當地挑戰"
         />
       )}

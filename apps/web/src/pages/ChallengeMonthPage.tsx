@@ -9,6 +9,7 @@ import { MonthStatusBadge } from "../components/challenge/MonthStatusBadge";
 import { StampGrid } from "../components/challenge/StampGrid";
 import { Button } from "../components/common/Button";
 import { EmptyState } from "../components/common/EmptyState";
+import { PageStatus } from "../components/common/PageStatus";
 import { TitleBar } from "../components/common/TitleBar";
 import { useAsyncData } from "../hooks/useAsyncData";
 import { useDelayedUnmount } from "../hooks/useDelayedUnmount";
@@ -46,21 +47,13 @@ export function ChallengeMonthPage() {
     CADENCE_COPY[data?.event.cadence ?? "monthly"].albumTitle(monthKey),
   );
 
-  if (status === "error") {
+  if (status === "error" || !data) {
     return (
-      <main className="grid content-start gap-4">
-        <TitleBar areaName="挑戰相簿" />
-        <EmptyState title="無法載入挑戰相簿" description={error ?? ""} />
-      </main>
-    );
-  }
-
-  if (!data) {
-    return (
-      <main className="grid content-start gap-4">
-        <TitleBar areaName="挑戰相簿" />
-        <EmptyState title="" description="載入中..." />
-      </main>
+      <PageStatus
+        heading="挑戰相簿"
+        error={error}
+        errorTitle="無法載入挑戰相簿"
+      />
     );
   }
 
@@ -98,7 +91,6 @@ export function ChallengeMonthPage() {
           />
         ) : (
           <EmptyState
-            title=""
             description={copy.emptyMonthHint(month.monthStatus)}
           />
         ))}

@@ -37,7 +37,6 @@ export function AreaPage() {
       <div>
         <TitleBarContent areaName="" />
         <EmptyState
-          title=""
           description="目前未建立此行政區 請確認網址或聯絡管理員"
         />
       </div>
@@ -130,7 +129,7 @@ function AreaContent({ areaId, initialCollectionId }: AreaContentProps) {
     const photos = filters.visiblePhotos;
 
     if (photos === null) {
-      return <EmptyState title="" description="載入中..." />;
+      return <EmptyState title="載入中…" />;
     }
 
     if (photos.length === 0) {
@@ -146,7 +145,6 @@ function AreaContent({ areaId, initialCollectionId }: AreaContentProps) {
             }}
           />
           <EmptyState
-            title=""
             description={
               filters.keyword || filters.selectedCollectionId
                 ? "找不到符合條件的內容"

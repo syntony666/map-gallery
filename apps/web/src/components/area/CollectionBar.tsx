@@ -20,7 +20,7 @@ export function CollectionBar({
   onSelect,
 }: CollectionBarProps) {
   if (!collections || (collections.length === 0 && !isEditMode)) {
-    return <EmptyState title="" description="目前沒有相簿" />;
+    return <EmptyState description="目前沒有相簿" />;
   }
 
   function handleCollectionClick(collection: Collection) {

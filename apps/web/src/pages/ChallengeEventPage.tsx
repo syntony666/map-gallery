@@ -7,8 +7,8 @@ import { MonthStatusBadge } from "../components/challenge/MonthStatusBadge";
 import { ShowcaseSection } from "../components/challenge/ShowcaseSection";
 import { Stamp } from "../components/challenge/Stamp";
 import { Button } from "../components/common/Button";
-import { EmptyState } from "../components/common/EmptyState";
 import { Icon } from "../components/common/Icon";
+import { PageStatus } from "../components/common/PageStatus";
 import { TitleBar } from "../components/common/TitleBar";
 import { useAsyncData } from "../hooks/useAsyncData";
 import { useDelayedUnmount } from "../hooks/useDelayedUnmount";
@@ -29,21 +29,13 @@ export function ChallengeEventPage() {
 
   useDocumentTitle(data?.title ?? "當地挑戰");
 
-  if (status === "error") {
-    return (
-      <main className="grid content-start gap-4">
-        <TitleBar areaName="當地挑戰" />
-        <EmptyState title="無法載入挑戰" description={error ?? ""} />
-      </main>
-    );
-  }
-
   if (!data) {
     return (
-      <main className="grid content-start gap-4">
-        <TitleBar areaName="當地挑戰" />
-        <EmptyState title="" description="載入中..." />
-      </main>
+      <PageStatus
+        heading="當地挑戰"
+        error={status === "error" ? error : null}
+        errorTitle="無法載入挑戰"
+      />
     );
   }
 
