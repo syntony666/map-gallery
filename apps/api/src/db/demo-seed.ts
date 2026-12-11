@@ -1,7 +1,8 @@
 import { existsSync } from "node:fs";
 import { copyFile, mkdir } from "node:fs/promises";
 import path from "node:path";
-import { and, eq, inArray, like } from "drizzle-orm";
+import { and, eq, inArray, like, notInArray } from "drizzle-orm";
+import { isChallengeAlbumName } from "@map-gallery/shared";
 import { db, sqlite } from "./index";
 import {
   challengeRuns,
@@ -129,13 +130,24 @@ export async function wipeDemo(eventId: string): Promise<number> {
     )
     .run(eventId);
 
-  await sqlite
-    .prepare(
-      `DELETE FROM collections
-       WHERE name LIKE '%打卡' AND id NOT IN
-         (SELECT DISTINCT collection_id FROM photo_collections)`,
-    )
-    .run();
+  // Only this event's own check-in albums go away, and only once empty —
+  // another event's empty album is left alone.
+  const event = getChallengeEvent(eventId);
+  const holding = db
+    .select({ id: photoCollections.collectionId })
+    .from(photoCollections);
+  const emptyCollections = db
+    .select({ id: collections.id, name: collections.name })
+    .from(collections)
+    .where(notInArray(collections.id, holding))
+    .all();
+  const albumIds = emptyCollections
+    .filter((row) => event && isChallengeAlbumName(row.name, event.title))
+    .map((row) => row.id);
+
+  if (albumIds.length > 0) {
+    await db.delete(collections).where(inArray(collections.id, albumIds));
+  }
 
   return staleCheckIns.length;
 }

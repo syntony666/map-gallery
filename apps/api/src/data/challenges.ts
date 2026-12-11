@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { challengeAlbumName } from "@map-gallery/shared";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import {
   localDateString,
@@ -369,7 +370,7 @@ export function performCheckIn(params: {
     // Same-day check-ins share one per-event album in the photo's county,
     // named e.g. "12.07臺北環騎挑戰打卡" from the check-in's local date.
     if (event.albumEnabled) {
-      const albumName = `${localDate.slice(5).replace("-", ".")}${event.title}打卡`;
+      const albumName = challengeAlbumName(event.title, localDate);
       const existing = db
         .select({ id: collections.id })
         .from(collections)

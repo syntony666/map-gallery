@@ -4,12 +4,14 @@ import os from "node:os";
 import path from "node:path";
 import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
+import { challengeAlbumName } from "@map-gallery/shared";
 import { performCheckIn } from "../src/data/challenges";
 import { db } from "../src/db";
 import { findDemoPhoto, seedDemo, wipeDemo } from "../src/db/demo-seed";
 import {
   challengeRuns,
   checkIns,
+  collections,
   photoCollections,
   photos,
 } from "../src/db/schema";
@@ -108,6 +110,43 @@ describe("wipeDemo", () => {
       db.select().from(photos).where(eq(photos.id, liveA.checkIn.photoId ?? "")).all(),
     ).toHaveLength(1);
     expect(existsSync(path.join(UPLOADS_DIR, "live-a.jpg"))).toBe(true);
+  });
+
+  it("drops only this event's empty check-in albums", async () => {
+    insertArea("test-area-a");
+    insertArea("test-area-b");
+    const eventA = insertEvent({
+      id: "test-event-a",
+      areaId: "test-area-a",
+      title: "活動甲",
+    });
+    const eventB = insertEvent({
+      id: "test-event-b",
+      areaId: "test-area-b",
+      title: "活動乙",
+    });
+
+    const iso = "2026-03-15T10:00:00.000Z";
+    const insertCollection = (id: string, areaId: string, name: string) =>
+      db
+        .insert(collections)
+        .values({ id, areaId, name, createdAt: iso, updatedAt: iso })
+        .run();
+
+    // A's own empty打卡 album, B's打卡 album, and a plain collection.
+    insertCollection("album-a", "test-area-a", challengeAlbumName(eventA.title, "2026-03-15"));
+    insertCollection("album-b", "test-area-b", challengeAlbumName(eventB.title, "2026-03-15"));
+    insertCollection("plain-b", "test-area-b", "隨手冊");
+
+    await wipeDemo(eventA.id);
+
+    const remaining = db
+      .select({ id: collections.id })
+      .from(collections)
+      .all()
+      .map((row) => row.id)
+      .sort();
+    expect(remaining).toEqual(["album-b", "plain-b"]);
   });
 });
 

@@ -2,6 +2,7 @@ import type {
   ChallengeMonthStatus,
   CheckpointDataResponse,
 } from "@map-gallery/shared";
+import { challengeAlbumName } from "@map-gallery/shared";
 import { useState } from "react";
 import { useParams } from "react-router";
 import { CheckpointSheet } from "../components/challenge/CheckpointSheet";
@@ -16,7 +17,6 @@ import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { challengeStore } from "../stores/challenge.store";
 import { galleryStore } from "../stores/gallery.store";
 import {
-  challengeAlbumName,
   monthKeyFor,
   monthKeyLabel,
   RUN_STATUS_LABEL,

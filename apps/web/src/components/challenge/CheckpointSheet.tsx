@@ -3,14 +3,13 @@ import type {
   CheckpointDataResponse,
   CheckInGpsFix,
 } from "@map-gallery/shared";
-import { haversineMeters } from "@map-gallery/shared";
+import { challengeAlbumName, haversineMeters } from "@map-gallery/shared";
 import { useEffect, useRef, useState } from "react";
 import { useDialogs } from "../../hooks/useDialogs";
 import { challengeStore } from "../../stores/challenge.store";
 import { galleryStore, GalleryStoreError } from "../../stores/gallery.store";
 import { ensureAdminToken } from "../../utils/auth";
 import {
-  challengeAlbumName,
   eventMonthPath,
   monthKeyFor,
   newClientToken,
