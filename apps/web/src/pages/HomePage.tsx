@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { ChallengeFlagButton } from "../components/challenge/ChallengeEntries";
+import { Icon } from "../components/common/Icon";
 import { ReadonlyToggle } from "../components/common/ReadonlyToggle";
 import { ThemeToggle } from "../components/common/ThemeToggle";
 import {
@@ -48,6 +49,15 @@ export function HomePage() {
             size="md"
             className="size-9 justify-center rounded-full!"
           />
+          <a
+            href="/intro"
+            title="寶島地標回憶錄"
+            aria-label="開啟展場說明頁"
+            className="inline-flex size-9 items-center justify-center rounded-full
+              bg-surface text-ink shadow transition-colors hover:bg-page"
+          >
+            <Icon name="bi-book" />
+          </a>
         </div>
         <DistrictPanel
           area={selectedArea}
