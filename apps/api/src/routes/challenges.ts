@@ -12,6 +12,7 @@ import type {
 } from "@map-gallery/shared";
 import { Hono, type Context, type MiddlewareHandler } from "hono";
 import {
+  challengeAlbumName,
   FRESH_FIX_WINDOW_MS,
   haversineMeters,
   isUploadedImage,
@@ -42,6 +43,7 @@ import {
   type ChallengeRunRow,
 } from "../data/challenge-runs";
 import { cadencePolicy } from "../data/challenge-cadence";
+import { getPhotoCollectionLinks } from "../data/collections";
 import { areaExists } from "../data/areas";
 import { fail, readJsonObject } from "./errors";
 import { isNonEmptyString, isValidDateString } from "./validators";
@@ -137,16 +139,60 @@ function toEventSummary(event: EventSummaryRow, now: Date) {
   };
 }
 
-function toCheckInResponse(row: CheckInWithPhoto): CheckInDataResponse {
+function toCheckInResponse(
+  row: CheckInWithPhoto,
+  albumId: string | null,
+): CheckInDataResponse {
   return {
     id: row.checkIn.id,
     runId: row.checkIn.runId,
     checkpointId: row.checkIn.checkpointId,
-    photo: row.photo,
+    photo: row.photo ? { ...row.photo, albumId } : null,
     acceptedAt: row.checkIn.acceptedAt,
     distanceMeters: row.checkIn.distanceMeters,
     accuracyMeters: row.checkIn.accuracyMeters,
   };
+}
+
+/** photoId → challenge album id, matched by the run's album name rule. */
+function albumIdsByPhoto(
+  event: ChallengeEventRow,
+  rows: CheckInWithPhoto[],
+  runs: ChallengeRunRow[],
+): Map<string, string> {
+  const albumByPhotoId = new Map<string, string>();
+
+  if (!event.albumEnabled) {
+    return albumByPhotoId;
+  }
+
+  const dateByRunId = new Map(
+    runs.map((run) => [run.id, run.challengeDate]),
+  );
+  const dateByPhotoId = new Map<string, string>();
+
+  for (const row of rows) {
+    if (row.photo) {
+      const challengeDate = dateByRunId.get(row.checkIn.runId);
+
+      if (challengeDate !== undefined) {
+        dateByPhotoId.set(row.photo.id, challengeDate);
+      }
+    }
+  }
+
+  for (const link of getPhotoCollectionLinks([...dateByPhotoId.keys()])) {
+    const challengeDate = dateByPhotoId.get(link.photoId);
+
+    if (
+      challengeDate !== undefined &&
+      link.collectionName === challengeAlbumName(event.title, challengeDate)
+    ) {
+      albumByPhotoId.set(link.photoId, link.collectionId);
+    }
+  }
+
+  return albumByPhotoId;
 }
 
 function monthStatus(
@@ -296,6 +342,15 @@ challengesRoute.get("/:eventId", (context) => {
       cadencePolicy(event.cadence).completedRun(event.id, monthKey) ?? null;
   }
 
+  const checkedRows = currentRun
+    ? getCheckInsWithPhotos([currentRun.id])
+    : [];
+  const albumByPhoto = albumIdsByPhoto(
+    event,
+    checkedRows,
+    currentRun ? [currentRun] : [],
+  );
+
   return context.json({
     id: event.id,
     areaId: event.areaId,
@@ -315,13 +370,13 @@ challengesRoute.get("/:eventId", (context) => {
     currentRun: currentRun
       ? toRunResponse(currentRun, getStampCount(currentRun.id), now)
       : null,
-    checkedCheckpoints: currentRun
-      ? getCheckInsWithPhotos([currentRun.id]).map((row) => ({
-          checkpointId: row.checkIn.checkpointId,
-          acceptedAt: row.checkIn.acceptedAt,
-          photo: row.photo,
-        }))
-      : [],
+    checkedCheckpoints: checkedRows.map((row) => ({
+      checkpointId: row.checkIn.checkpointId,
+      acceptedAt: row.checkIn.acceptedAt,
+      photo: row.photo
+        ? { ...row.photo, albumId: albumByPhoto.get(row.photo.id) ?? null }
+        : null,
+    })),
     currentMonthStatus: status,
   } satisfies ChallengeEventDataResponse);
 });
@@ -346,16 +401,23 @@ challengesRoute.get("/:eventId/months/:monthKey", (context) => {
   const policy = cadencePolicy(event.cadence);
   const runs = policy.runsInScope(event.id, monthKey);
   const checkInsByRun = new Map<string, CheckInWithPhoto[]>();
+  const allRows = getCheckInsWithPhotos(runs.map((run) => run.id));
 
-  for (const row of getCheckInsWithPhotos(runs.map((run) => run.id))) {
+  for (const row of allRows) {
     const list = checkInsByRun.get(row.checkIn.runId) ?? [];
     list.push(row);
     checkInsByRun.set(row.checkIn.runId, list);
   }
 
+  const albumByPhoto = albumIdsByPhoto(event, allRows, runs);
   const runResponses = runs.map((run) => ({
     ...toRunResponse(run, checkInsByRun.get(run.id)?.length ?? 0, now),
-    checkIns: (checkInsByRun.get(run.id) ?? []).map(toCheckInResponse),
+    checkIns: (checkInsByRun.get(run.id) ?? []).map((row) =>
+      toCheckInResponse(
+        row,
+        (row.photo && albumByPhoto.get(row.photo.id)) ?? null,
+      ),
+    ),
   }));
 
   const reportedMonthKey = policy.reportedMonthKey(monthKey, currentMonthKey);
@@ -435,9 +497,14 @@ challengesRoute.post("/:eventId/check-ins", async (context) => {
       );
     }
 
+    const albumByPhoto = albumIdsByPhoto(event, [existing], [run]);
+
     return context.json(
       {
-        checkIn: toCheckInResponse(existing),
+        checkIn: toCheckInResponse(
+          existing,
+          (existing.photo && albumByPhoto.get(existing.photo.id)) ?? null,
+        ),
         run: toRunResponse(
           run,
           getStampCount(run.id),
@@ -529,12 +596,15 @@ challengesRoute.post("/:eventId/check-ins", async (context) => {
 
   return context.json(
     {
-      checkIn: toCheckInResponse({
-        checkIn: result.checkIn,
-        photo: result.checkIn.photoId
-          ? { id: result.checkIn.photoId, image, areaId: result.photoAreaId }
-          : null,
-      }),
+      checkIn: toCheckInResponse(
+        {
+          checkIn: result.checkIn,
+          photo: result.checkIn.photoId
+            ? { id: result.checkIn.photoId, image, areaId: result.photoAreaId }
+            : null,
+        },
+        result.albumId,
+      ),
       run: toRunResponse(run, getStampCount(run.id), now),
       completed: result.completed,
     } satisfies CreateCheckInDataResponse,

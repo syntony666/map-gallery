@@ -127,6 +127,24 @@ export function ensureDailyAlbum(params: {
   return collectionId;
 }
 
+/** Photo → collection memberships with the collection name, for given photos. */
+export function getPhotoCollectionLinks(photoIds: string[]) {
+  if (photoIds.length === 0) {
+    return [];
+  }
+
+  return db
+    .select({
+      photoId: photoCollections.photoId,
+      collectionId: collections.id,
+      collectionName: collections.name,
+    })
+    .from(photoCollections)
+    .innerJoin(collections, eq(collections.id, photoCollections.collectionId))
+    .where(inArray(photoCollections.photoId, photoIds))
+    .all();
+}
+
 export function collectionHasPhoto(
   collectionId: string,
   photoId: string,

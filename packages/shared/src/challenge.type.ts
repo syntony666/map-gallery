@@ -1,3 +1,5 @@
+import type { CheckInPhoto } from "./check-in";
+
 export type ChallengeRunStatus = "active" | "completed" | "expired";
 
 /** "monthly" challenges reset each month; "open" tours have no period framing. */
@@ -48,7 +50,7 @@ export type CheckInDataResponse = {
   id: string;
   runId: string;
   checkpointId: string;
-  photo: { id: string; image: string; areaId: string } | null;
+  photo: CheckInPhoto | null;
   acceptedAt: string;
   distanceMeters: number | null;
   accuracyMeters: number | null;
@@ -90,7 +92,7 @@ export type ChallengeEventDataResponse = {
   checkedCheckpoints: {
     checkpointId: string;
     acceptedAt: string;
-    photo: { id: string; image: string; areaId: string } | null;
+    photo: CheckInPhoto | null;
   }[];
   currentMonthStatus: ChallengeMonthStatus;
 };

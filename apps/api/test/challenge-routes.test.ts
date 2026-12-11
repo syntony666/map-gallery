@@ -1,5 +1,18 @@
+import { eq } from "drizzle-orm";
+import type {
+  ChallengeEventDataResponse,
+  ChallengeMonthDataResponse,
+  CreateCheckInDataResponse,
+} from "@map-gallery/shared";
+import {
+  challengeAlbumName,
+  localDateString,
+  monthKeyOf,
+} from "@map-gallery/shared";
 import { beforeEach, describe, expect, it } from "vitest";
 import { app } from "../src/app";
+import { db } from "../src/db";
+import { collections } from "../src/db/schema";
 import { insertArea, insertCheckpoint, insertEvent, wipeAll } from "./fixtures";
 
 const CHECKPOINT_LAT = 25.0;
@@ -168,6 +181,87 @@ describe("challenge routes", () => {
       checkIn: { id: string };
     };
     expect(replayed.checkIn.id).toBe(body.checkIn.id);
+  });
+
+  it("check-in responses carry the run's challenge album id", async () => {
+    seedChallenge();
+
+    const created = await postCheckIn(validBody());
+    expect(created.status).toBe(201);
+    const body = (await created.json()) as CreateCheckInDataResponse;
+    const albumId = body.checkIn.photo?.albumId;
+    expect(albumId).toBeTruthy();
+
+    const today = localDateString(new Date(), "Asia/Taipei");
+    const album = db
+      .select({ id: collections.id, name: collections.name })
+      .from(collections)
+      .where(eq(collections.name, challengeAlbumName("測試月挑戰", today)))
+      .get();
+    expect(albumId).toBe(album?.id);
+
+    const detail = await app.request("/api/v1/challenges/test-monthly");
+    const detailBody = (await detail.json()) as ChallengeEventDataResponse;
+    expect(detailBody.checkedCheckpoints[0]?.photo?.albumId).toBe(albumId);
+
+    const month = await app.request(
+      `/api/v1/challenges/test-monthly/months/${monthKeyOf(today)}`,
+    );
+    const monthBody = (await month.json()) as ChallengeMonthDataResponse;
+    expect(monthBody.runs[0]?.checkIns[0]?.photo?.albumId).toBe(albumId);
+
+    const replay = await postCheckIn(validBody());
+    const replayBody = (await replay.json()) as CreateCheckInDataResponse;
+    expect(replayBody.checkIn.photo?.albumId).toBe(albumId);
+  });
+
+  it("check-in photo albumId is null when albums are off or renamed", async () => {
+    seedChallenge();
+
+    const noAlbum = insertEvent({
+      id: "test-noalbum",
+      areaId: "test-area-a",
+      albumEnabled: false,
+    });
+    insertCheckpoint({
+      id: "test-cp-x",
+      eventId: noAlbum.id,
+      seq: 1,
+      latitude: CHECKPOINT_LAT,
+      longitude: CHECKPOINT_LNG,
+      radiusMeters: 150,
+      maxAccuracyMeters: 80,
+    });
+
+    const response = await app.request(
+      "/api/v1/challenges/test-noalbum/check-ins",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(
+          validBody({ checkpointId: "test-cp-x", clientToken: "tok-x" }),
+        ),
+      },
+    );
+    expect(response.status).toBe(201);
+    const body = (await response.json()) as CreateCheckInDataResponse;
+    expect(body.checkIn.photo?.albumId).toBeNull();
+
+    await postCheckIn(validBody());
+
+    const before = await app.request("/api/v1/challenges/test-monthly");
+    const beforeBody = (await before.json()) as ChallengeEventDataResponse;
+    const albumId = beforeBody.checkedCheckpoints[0]?.photo?.albumId;
+    expect(albumId).toBeTruthy();
+
+    db.update(collections)
+      .set({ name: "相簿換了名字" })
+      .where(eq(collections.id, albumId ?? ""))
+      .run();
+
+    const after = await app.request("/api/v1/challenges/test-monthly");
+    const afterBody = (await after.json()) as ChallengeEventDataResponse;
+    expect(afterBody.checkedCheckpoints[0]?.photo?.albumId).toBeNull();
   });
 
   it("GET /areas/:areaId/challenges returns monthStatus per event", async () => {

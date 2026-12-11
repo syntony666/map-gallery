@@ -149,6 +149,8 @@ export type CheckInResult =
       run: ChallengeRunRow;
       completed: boolean;
       photoAreaId: string;
+      /** Album the check-in photo landed in; null when albums are off. */
+      albumId: string | null;
     }
   | { ok: false; code: "ALREADY_CHECKED_IN" | "MONTH_COMPLETED" | "NO_AREA" };
 
@@ -245,8 +247,10 @@ export function performCheckIn(params: {
 
     // Same-day check-ins share one per-event album in the photo's county,
     // named e.g. "12.07臺北環騎挑戰打卡" from the check-in's local date.
+    let albumId: string | null = null;
+
     if (event.albumEnabled) {
-      ensureDailyAlbum({
+      albumId = ensureDailyAlbum({
         areaId: photoAreaId,
         name: challengeAlbumName(event.title, localDate),
         coverPhotoId: photoId,
@@ -286,6 +290,6 @@ export function performCheckIn(params: {
       };
     }
 
-    return { ok: true, checkIn, run, completed, photoAreaId };
+    return { ok: true, checkIn, run, completed, photoAreaId, albumId };
   });
 }
