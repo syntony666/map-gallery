@@ -1,7 +1,4 @@
-import type {
-  ChallengeMonthStatus,
-  CheckpointDataResponse,
-} from "@map-gallery/shared";
+import type { CheckpointDataResponse } from "@map-gallery/shared";
 import { formatCheckpointSeq } from "@map-gallery/shared";
 import { useState } from "react";
 import { useParams } from "react-router";
@@ -18,18 +15,7 @@ import { useDelayedUnmount } from "../hooks/useDelayedUnmount";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { challengeStore } from "../stores/challenge.store";
 import { eventMonthPath, monthKeyFor } from "../utils/challenge";
-
-const CTA_LABEL: Partial<Record<ChallengeMonthStatus, string>> = {
-  not_started: "前往本月挑戰",
-  in_progress: "繼續挑戰",
-  retry_ready: "再次挑戰",
-  completed: "查看本月紀錄",
-};
-
-const OPEN_CTA_LABEL: Partial<Record<ChallengeMonthStatus, string>> = {
-  not_started: "前往本次挑戰",
-  completed: "查看挑戰紀錄",
-};
+import { CADENCE_COPY } from "../utils/challenge-cadence";
 
 export function ChallengeEventPage() {
   const { eventId } = useParams();
@@ -63,15 +49,13 @@ export function ChallengeEventPage() {
 
   const event = data;
   const open = event.cadence === "open";
+  const copy = CADENCE_COPY[event.cadence];
   const monthPath = eventMonthPath(
     event.areaId,
     event.id,
     monthKeyFor(event.timeZone),
   );
-  const ctaLabel = open
-    ? (OPEN_CTA_LABEL[event.currentMonthStatus] ??
-      CTA_LABEL[event.currentMonthStatus])
-    : CTA_LABEL[event.currentMonthStatus];
+  const ctaLabel = copy.ctaLabel[event.currentMonthStatus];
   const checkedById = new Map(
     event.checkedCheckpoints.map((row) => [row.checkpointId, row.photo]),
   );
@@ -83,7 +67,7 @@ export function ChallengeEventPage() {
       <section className="glass grid gap-3 rounded-md p-4 shadow-sm">
         <h2 className="flex items-center gap-2 font-semibold text-ink-strong">
           <Icon name="bi-flag" />
-          我的{open ? "" : "每月"}挑戰
+          {copy.myChallengeHeading}
         </h2>
         <MonthStatusBadge
           status={event.currentMonthStatus}
@@ -93,8 +77,8 @@ export function ChallengeEventPage() {
           <p className="text-sm text-ink-secondary">
             已收集 {event.currentRun.stampCount}／{event.checkpoints.length}{" "}
             章
-            {!open && event.currentRun.status === "active"
-              ? "・今天結束前完成"
+            {event.currentRun.status === "active"
+              ? copy.activeRunSuffix
               : ""}
           </p>
         )}
@@ -203,7 +187,7 @@ export function ChallengeEventPage() {
         </ol>
       </section>
 
-      {open && <ShowcaseSection event={event} />}
+      {copy.showShowcase && <ShowcaseSection event={event} />}
 
       {event.disclaimer && (
         <p className="px-1 text-xs leading-relaxed text-ink-muted">
@@ -230,9 +214,7 @@ export function ChallengeEventPage() {
           stampedDate={event.currentRun?.challengeDate}
           blockedReason={
             event.currentMonthStatus === "completed"
-              ? open
-                ? "這趟挑戰已經完成了"
-                : "本月挑戰已完成，下個月再來"
+              ? copy.monthCompletedText
               : null
           }
           exiting={!sheetCheckpoint}

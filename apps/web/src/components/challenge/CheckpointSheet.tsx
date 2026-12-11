@@ -19,6 +19,10 @@ import {
   monthKeyFor,
   newClientToken,
 } from "../../utils/challenge";
+import {
+  CADENCE_COPY,
+  type CadenceCopy,
+} from "../../utils/challenge-cadence";
 import { GeolocationError, getCurrentFix } from "../../utils/geo";
 import { compressImage } from "../../utils/image";
 import { Button } from "../common/Button";
@@ -30,7 +34,7 @@ import { Stamp } from "./Stamp";
 // round trip before the fix is refreshed.
 const FIX_REFRESH_MARGIN_MS = 15_000;
 
-function checkInErrorMessage(reason: unknown, open: boolean): string {
+function checkInErrorMessage(reason: unknown, copy: CadenceCopy): string {
   if (reason instanceof GalleryStoreError) {
     switch (reason.code) {
       case "STALE_FIX":
@@ -42,9 +46,7 @@ function checkInErrorMessage(reason: unknown, open: boolean): string {
       case "ALREADY_CHECKED_IN":
         return "這一站已經蓋過章了";
       case "MONTH_COMPLETED":
-        return open
-          ? "這趟挑戰已經完成了"
-          : "本月挑戰已完成，下個月再來";
+        return copy.monthCompletedText;
       case "CHECKPOINT_UNVERIFIED":
         return "此站點位置資料待確認，暫時無法打卡";
       case "UNAUTHORIZED":
@@ -116,7 +118,7 @@ export function CheckpointSheet({
     challengeDate: string;
   } | null>(null);
   const [albumId, setAlbumId] = useState<string | null>(null);
-  const open = event.cadence === "open";
+  const copy = CADENCE_COPY[event.cadence];
 
   // The stamped view jumps straight to the run's photo album when it exists.
   const viewingDone = done !== null || stampedPhoto !== undefined;
@@ -233,7 +235,7 @@ export function CheckpointSheet({
         throw reason;
       }
     } catch (reason) {
-      setSubmitError(checkInErrorMessage(reason, open));
+      setSubmitError(checkInErrorMessage(reason, copy));
     } finally {
       setSubmitting(false);
     }
@@ -305,7 +307,7 @@ export function CheckpointSheet({
               areaId={event.areaId}
               eventId={event.id}
               monthKey={monthKeyFor(event.timeZone)}
-              open={open}
+              copy={copy}
               onClose={onClose}
             />
           ) : blocked ? (
@@ -451,7 +453,7 @@ function DoneView({
   areaId,
   eventId,
   monthKey,
-  open,
+  copy,
   onClose,
 }: {
   fresh: boolean;
@@ -463,7 +465,7 @@ function DoneView({
   areaId: string | null;
   eventId: string;
   monthKey: string;
-  open: boolean;
+  copy: CadenceCopy;
   onClose: () => void;
 }) {
   const headline = !fresh
@@ -496,23 +498,15 @@ function DoneView({
         <p className="text-lg font-semibold text-ink-strong">{headline}</p>
         <p className="mt-1 text-sm text-ink-secondary">
           {fresh && completed
-            ? open
-              ? "所有的章都集滿了，這趟旅程已記錄下來"
-              : "本月的章全部集滿，這趟環騎已記錄下來"
-            : open
-              ? "這一站的章已收進挑戰相簿"
-              : "這一站的章已收進本月挑戰相簿"}
+            ? copy.doneCompletedText
+            : copy.doneStampedText}
         </p>
       </div>
       <div className="flex gap-2">
         <Button
           variant="primary"
           label={
-            albumId && albumAreaId
-              ? "查看相簿"
-              : open
-                ? "查看挑戰紀錄"
-                : "查看本月紀錄"
+            albumId && albumAreaId ? "查看相簿" : copy.viewRecordLabel
           }
           iconEnd="bi-arrow-right"
           to={

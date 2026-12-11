@@ -18,16 +18,9 @@ import { challengeStore } from "../stores/challenge.store";
 import { galleryStore } from "../stores/gallery.store";
 import {
   monthKeyFor,
-  monthKeyLabel,
   RUN_STATUS_LABEL,
 } from "../utils/challenge";
-
-const EMPTY_HINT: Record<string, string> = {
-  not_joined: "這個月沒有挑戰紀錄",
-  unavailable: "這個月份尚未開放",
-};
-
-const EMPTY_HINT_OPEN = "尚無挑戰紀錄";
+import { CADENCE_COPY } from "../utils/challenge-cadence";
 
 const ACTIONABLE: ChallengeMonthStatus[] = [
   "not_started",
@@ -56,11 +49,7 @@ export function ChallengeMonthPage() {
   }, [eventId, monthKey]);
 
   useDocumentTitle(
-    data?.event.cadence === "open"
-      ? "挑戰相簿"
-      : monthKey
-        ? `${monthKeyLabel(monthKey)}挑戰相簿`
-        : "挑戰相簿",
+    CADENCE_COPY[data?.event.cadence ?? "monthly"].albumTitle(monthKey),
   );
 
   if (status === "error") {
@@ -82,7 +71,7 @@ export function ChallengeMonthPage() {
   }
 
   const { event, month, collections } = data;
-  const open = event.cadence === "open";
+  const copy = CADENCE_COPY[event.cadence];
   const selectedRun =
     month.runs.find((run) => run.id === selectedRunId) ??
     month.runs[month.runs.length - 1];
@@ -104,9 +93,7 @@ export function ChallengeMonthPage() {
   return (
     <main className="grid content-start gap-4 pb-8">
       <TitleBar
-        areaName={
-          open ? "挑戰相簿" : `${monthKeyLabel(month.monthKey)}挑戰相簿`
-        }
+        areaName={copy.albumTitle(month.monthKey)}
         description={event.title}
       />
 
@@ -122,11 +109,7 @@ export function ChallengeMonthPage() {
         ) : (
           <EmptyState
             title=""
-            description={
-              open
-                ? EMPTY_HINT_OPEN
-                : (EMPTY_HINT[month.monthStatus] ?? "這個月沒有挑戰紀錄")
-            }
+            description={copy.emptyMonthHint(month.monthStatus)}
           />
         ))}
 
@@ -156,7 +139,7 @@ export function ChallengeMonthPage() {
               第 {selectedRun.attemptNo} 次挑戰・
               {RUN_STATUS_LABEL[selectedRun.status]}・ 已收集{" "}
               {selectedRun.stampCount}／{event.checkpoints.length} 章・{" "}
-              {open ? "開始日" : "挑戰日"} {selectedRun.challengeDate}
+              {copy.challengeDateLabel} {selectedRun.challengeDate}
               {selectedRun.completedAt &&
                 `・完成於 ${selectedRun.completedAt.slice(0, 10)}`}
             </p>

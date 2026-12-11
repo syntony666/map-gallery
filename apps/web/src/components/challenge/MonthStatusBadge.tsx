@@ -1,5 +1,5 @@
 import type { ChallengeCadence, ChallengeMonthStatus } from "@map-gallery/shared";
-import { monthStatusUi } from "../../utils/challenge";
+import { monthStatusUi } from "../../utils/challenge-cadence";
 import { Icon } from "../common/Icon";
 
 const TONE: Record<ChallengeMonthStatus, string> = {
