@@ -10,3 +10,10 @@ export const toolbarInputClassName =
 /** Bottom padding pages reserve for the floating BottomBar on small
     screens; lg and up the bar is inline so no extra space is needed. */
 export const pageBottomPad = "pb-12 lg:pb-0";
+
+/** Standard glass card surface; callers add their own layout/gap/text
+    classes on top. */
+export const cardSurfaceClassName = "glass rounded-md p-4 shadow-sm";
+
+/** Card surface with the common stacked-content layout baked in. */
+export const cardClassName = "glass grid gap-3 rounded-md p-4 shadow-sm";

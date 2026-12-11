@@ -16,6 +16,10 @@ import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { challengeStore } from "../stores/challenge.store";
 import { eventMonthPath, monthKeyFor } from "../utils/challenge";
 import { CADENCE_COPY } from "../utils/challenge-cadence";
+import {
+  cardClassName,
+  cardSurfaceClassName,
+} from "../utils/ui-classes";
 
 export function ChallengeEventPage() {
   const { eventId } = useParams();
@@ -55,7 +59,7 @@ export function ChallengeEventPage() {
     <main className="grid content-start gap-4 pb-8">
       <TitleBar areaName={event.title} description={event.description ?? ""} />
 
-      <section className="glass grid gap-3 rounded-md p-4 shadow-sm">
+      <section className={cardClassName}>
         <h2 className="flex items-center gap-2 font-semibold text-ink-strong">
           <Icon name="bi-flag" />
           {copy.myChallengeHeading}
@@ -84,7 +88,7 @@ export function ChallengeEventPage() {
       </section>
 
       {(event.routeImage || event.routeTitle) && (
-        <section className="glass grid gap-2 rounded-md p-4 shadow-sm">
+        <section className={`${cardSurfaceClassName} grid gap-2`}>
           <h2 className="font-semibold text-ink-strong">
             {event.routeTitle ?? "路線圖"}
           </h2>
@@ -102,7 +106,7 @@ export function ChallengeEventPage() {
         </section>
       )}
 
-      <section className="glass grid gap-2 rounded-md p-4 text-sm shadow-sm">
+      <section className={`${cardSurfaceClassName} grid gap-2 text-sm`}>
         <h2 className="font-semibold text-ink-strong">玩法</h2>
         <ul className="grid gap-1 text-ink-secondary">
           {(event.rulesText
