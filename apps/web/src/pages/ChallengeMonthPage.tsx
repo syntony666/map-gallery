@@ -2,7 +2,6 @@ import type {
   ChallengeMonthStatus,
   CheckpointDataResponse,
 } from "@map-gallery/shared";
-import { challengeAlbumName } from "@map-gallery/shared";
 import { useState } from "react";
 import { useParams } from "react-router";
 import { CheckpointSheet } from "../components/challenge/CheckpointSheet";
@@ -15,7 +14,6 @@ import { useAsyncData } from "../hooks/useAsyncData";
 import { useDelayedUnmount } from "../hooks/useDelayedUnmount";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { challengeStore } from "../stores/challenge.store";
-import { galleryStore } from "../stores/gallery.store";
 import {
   monthKeyFor,
   RUN_STATUS_LABEL,
@@ -40,12 +38,8 @@ export function ChallengeMonthPage() {
       challengeStore.getChallengeEvent(eventId ?? ""),
       challengeStore.getChallengeMonth(eventId ?? "", monthKey ?? ""),
     ]);
-    const collections =
-      event.albumEnabled && event.areaId
-        ? await galleryStore.getCollectionsByAreaId(event.areaId).catch(() => [])
-        : [];
 
-    return { event, month, collections };
+    return { event, month };
   }, [eventId, monthKey]);
 
   useDocumentTitle(
@@ -70,19 +64,15 @@ export function ChallengeMonthPage() {
     );
   }
 
-  const { event, month, collections } = data;
+  const { event, month } = data;
   const copy = CADENCE_COPY[event.cadence];
   const selectedRun =
     month.runs.find((run) => run.id === selectedRunId) ??
     month.runs[month.runs.length - 1];
   const lastRun = month.runs[month.runs.length - 1];
-  const album = selectedRun
-    ? collections.find(
-        (collection) =>
-          collection.name ===
-          challengeAlbumName(event.title, selectedRun.challengeDate),
-      )
-    : undefined;
+  const albumPhoto = selectedRun?.checkIns.find(
+    (row) => row.photo?.albumId,
+  )?.photo;
 
   const actionable =
     month.monthKey === monthKeyFor(event.timeZone) &&
@@ -143,10 +133,10 @@ export function ChallengeMonthPage() {
               {selectedRun.completedAt &&
                 `・完成於 ${selectedRun.completedAt.slice(0, 10)}`}
             </p>
-            {album && event.areaId && (
+            {albumPhoto?.albumId && (
               <Button
-                to={`/area/${event.areaId}`}
-                linkState={{ collectionId: album.id }}
+                to={`/area/${albumPhoto.areaId}`}
+                linkState={{ collectionId: albumPhoto.albumId }}
                 icon="bi-images"
                 label="查看相簿"
               />
@@ -171,7 +161,6 @@ export function ChallengeMonthPage() {
               (row) => row.checkpointId === mountedCheckpoint.id,
             )?.photo
           }
-          stampedDate={selectedRun?.challengeDate}
           exiting={!sheetCheckpoint}
           onClose={() => setSheetCheckpoint(null)}
           onDone={() => {

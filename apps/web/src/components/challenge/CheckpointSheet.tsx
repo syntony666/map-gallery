@@ -2,9 +2,9 @@ import type {
   ChallengeEventDataResponse,
   CheckpointDataResponse,
   CheckInGpsFix,
+  CheckInPhoto,
 } from "@map-gallery/shared";
 import {
-  challengeAlbumName,
   formatCheckpointSeq,
   FRESH_FIX_WINDOW_MS,
   haversineMeters,
@@ -77,9 +77,7 @@ type CheckpointSheetProps = {
   event: ChallengeEventDataResponse;
   checkpoint: CheckpointDataResponse;
   /** Set when already stamped in the viewed run — the photo, or null when removed. */
-  stampedPhoto?: { id: string; image: string; areaId: string } | null;
-  /** Challenge date (YYYY-MM-DD) of the viewed run — names its photo album. */
-  stampedDate?: string;
+  stampedPhoto?: CheckInPhoto | null;
   /** When set, the form is replaced by this notice (e.g. month completed). */
   blockedReason?: string | null;
   /** True while the delayed-unmount exit animation is playing. */
@@ -93,7 +91,6 @@ export function CheckpointSheet({
   event,
   checkpoint,
   stampedPhoto,
-  stampedDate,
   blockedReason,
   exiting = false,
   onClose,
@@ -115,31 +112,13 @@ export function CheckpointSheet({
     completed: boolean;
     image: string | null;
     areaId: string | null;
-    challengeDate: string;
+    albumId: string | null;
   } | null>(null);
-  const [albumId, setAlbumId] = useState<string | null>(null);
   const copy = CADENCE_COPY[event.cadence];
 
   // The stamped view jumps straight to the run's photo album when it exists.
-  const viewingDone = done !== null || stampedPhoto !== undefined;
+  const albumId = done?.albumId ?? stampedPhoto?.albumId ?? null;
   const albumAreaId = done?.areaId ?? stampedPhoto?.areaId ?? event.areaId;
-  const albumDate = done?.challengeDate ?? stampedDate;
-  useEffect(() => {
-    if (!viewingDone || !event.albumEnabled || !albumAreaId || !albumDate)
-      return;
-    let cancelled = false;
-    galleryStore
-      .getCollectionsByAreaId(albumAreaId)
-      .then((collections) => {
-        if (cancelled) return;
-        const name = challengeAlbumName(event.title, albumDate);
-        setAlbumId(collections.find((item) => item.name === name)?.id ?? null);
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, [viewingDone, event.albumEnabled, event.title, albumAreaId, albumDate]);
 
   // Object URLs are released eagerly on the next pick and on unmount.
   useEffect(
@@ -227,7 +206,7 @@ export function CheckpointSheet({
           completed: result.completed,
           image: result.checkIn.photo?.image ?? null,
           areaId: result.checkIn.photo?.areaId ?? null,
-          challengeDate: result.run.challengeDate,
+          albumId: result.checkIn.photo?.albumId ?? null,
         });
         onDone();
       } catch (reason) {

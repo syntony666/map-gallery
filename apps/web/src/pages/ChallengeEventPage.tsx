@@ -195,7 +195,6 @@ export function ChallengeEventPage() {
           event={event}
           checkpoint={mountedCheckpoint}
           stampedPhoto={checkedById.get(mountedCheckpoint.id)}
-          stampedDate={event.currentRun?.challengeDate}
           blockedReason={
             event.currentMonthStatus === "completed"
               ? copy.monthCompletedText
