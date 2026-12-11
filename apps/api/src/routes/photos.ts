@@ -15,7 +15,7 @@ import {
   updatePhotoWithCollections,
 } from "../data/photos";
 import { fail, readJsonObject } from "./errors";
-import { removeUploadedImage } from "./uploads";
+import { removeUploadedImage } from "../uploads-store";
 import {
   escapeLikeKeyword,
   parsePhotoFields,

@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, unlink, writeFile } from "node:fs/promises";
-import path from "node:path";
 import { Hono } from "hono";
 import { UPLOADS_DIR } from "../paths";
+import { removeUploadedImage, uploadFilePath } from "../uploads-store";
 import { fail } from "./errors";
 
 const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
@@ -64,10 +64,7 @@ uploadsRoute.post("/", async (context) => {
   const name = `${randomUUID()}${extension}`;
 
   await mkdir(UPLOADS_DIR, { recursive: true });
-  await writeFile(
-    path.join(UPLOADS_DIR, name),
-    Buffer.from(await file.arrayBuffer()),
-  );
+  await writeFile(uploadFilePath(name), Buffer.from(await file.arrayBuffer()));
 
   return context.json({ image: `/uploads/${name}` }, 201);
 });
@@ -80,23 +77,10 @@ uploadsRoute.delete("/:name", async (context) => {
   }
 
   try {
-    await unlink(path.join(UPLOADS_DIR, name));
+    await unlink(uploadFilePath(name));
   } catch {
     // Missing files delete fine.
   }
 
   return context.body(null, 204);
 });
-
-/** Removes the file behind an /uploads/ path; other URLs are left alone. */
-export async function removeUploadedImage(image: string): Promise<void> {
-  if (!image.startsWith("/uploads/")) {
-    return;
-  }
-
-  try {
-    await unlink(path.join(UPLOADS_DIR, path.basename(image)));
-  } catch {
-    // Already gone — file cleanup stays best-effort.
-  }
-}
