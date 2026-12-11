@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { SITE_NAME } from "@map-gallery/shared";
+import { SITE_DESCRIPTION, SITE_NAME } from "@map-gallery/shared";
 import { getAreaById } from "./data/areas";
 import { getPhotoRow } from "./data/photos";
 
@@ -50,7 +50,7 @@ export function injectMeta(html: string, meta: PageMeta, url: string): string {
   const image = absoluteImage(meta.image, new URL(url).origin);
 
   const tags = [
-    `<meta name="description" content="${escapeAttr(description ?? "以台灣地圖探索旅行照片。")}" />`,
+    `<meta name="description" content="${escapeAttr(description ?? SITE_DESCRIPTION)}" />`,
     `<meta property="og:site_name" content="${SITE_NAME}" />`,
     `<meta property="og:type" content="website" />`,
     `<meta property="og:title" content="${escapeAttr(title)}" />`,
@@ -69,7 +69,7 @@ export function injectMeta(html: string, meta: PageMeta, url: string): string {
 export function getHomeMeta(): PageMeta {
   return {
     title: SITE_NAME,
-    description: "以台灣地圖探索旅行照片。",
+    description: SITE_DESCRIPTION,
     image: "/maps/taiwan-land.png",
   };
 }

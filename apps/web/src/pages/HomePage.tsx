@@ -1,3 +1,4 @@
+import { SITE_NAME } from "@map-gallery/shared";
 import { useEffect, useState } from "react";
 import { ChallengeFlagButton } from "../components/challenge/ChallengeEntries";
 import { Icon } from "../components/common/Icon";
@@ -35,7 +36,7 @@ export function HomePage() {
 
   return (
     <main className="map-page">
-      <h1 className="sr-only">地圖相簿</h1>
+      <h1 className="sr-only">{SITE_NAME}</h1>
       <div className="relative h-full">
         <TaiwanMap
           areas={areas}
