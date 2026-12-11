@@ -1,14 +1,7 @@
 import { Link } from "react-router";
-import { CHALLENGE_AREA_IDS } from "../../utils/challenge";
+import { useAsyncData } from "../../hooks/useAsyncData";
+import { challengeStore } from "../../stores/challenge.store";
 import { Icon } from "../common/Icon";
-
-/** Album-page card copy per area — one event per area today. */
-const ENTRY_CARD_COPY: Record<string, { title: string; subtitle: string }> = {
-  "taipei-city": {
-    title: "當地挑戰・臺北環騎",
-    subtitle: "沿著河濱集滿 8 個章，留下這個月的騎行紀錄",
-  },
-};
 
 /** Home-map capsule entry — the caller positions it top-left. */
 export function ChallengeFlagButton() {
@@ -26,11 +19,22 @@ export function ChallengeFlagButton() {
 
 /** Area-page entry card between the intro and the collection bar. */
 export function ChallengeEntryCard({ areaId }: { areaId: string }) {
-  const copy = ENTRY_CARD_COPY[areaId];
+  const { status, data } = useAsyncData(
+    () => challengeStore.getAreaChallenges(areaId),
+    [areaId],
+  );
 
-  if (!CHALLENGE_AREA_IDS.has(areaId) || !copy) {
+  const events = data?.events ?? [];
+  const single = events.length === 1 ? events[0] : null;
+
+  if (status !== "success" || events.length === 0) {
     return null;
   }
+
+  const title = single ? `當地挑戰・${single.title}` : "當地挑戰";
+  const subtitle = single
+    ? (single.description ?? `集滿 ${single.checkpointCount} 個章`)
+    : events.map((event) => event.title).join("、");
 
   return (
     <Link
@@ -43,10 +47,12 @@ export function ChallengeEntryCard({ areaId }: { areaId: string }) {
         <Icon name="bi-flag-fill" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block font-semibold text-ink-strong">
-          {copy.title}
+        <span className="block font-semibold text-ink-strong">{title}</span>
+        <span
+          className={`block text-sm text-ink-muted ${single ? "line-clamp-2" : "truncate"}`}
+        >
+          {subtitle}
         </span>
-        <span className="block text-sm text-ink-muted">{copy.subtitle}</span>
       </span>
       <Icon name="bi-arrow-right" className="shrink-0 text-ink-muted" />
     </Link>
