@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "../db";
 import { collections, photoCollections } from "../db/schema";
@@ -81,6 +82,49 @@ export function updateCollection(
 
 export function deleteCollection(collectionId: string) {
   db.delete(collections).where(eq(collections.id, collectionId)).run();
+}
+
+/** Finds the named album in the area or creates it, then attaches the photo. */
+export function ensureDailyAlbum(params: {
+  areaId: string;
+  name: string;
+  coverPhotoId: string;
+  nowIso: string;
+}): string {
+  const existing = db
+    .select({ id: collections.id })
+    .from(collections)
+    .where(
+      and(
+        eq(collections.areaId, params.areaId),
+        eq(collections.name, params.name),
+      ),
+    )
+    .get();
+  const collectionId = existing?.id ?? randomUUID();
+
+  if (!existing) {
+    db.insert(collections)
+      .values({
+        id: collectionId,
+        areaId: params.areaId,
+        name: params.name,
+        coverPhotoId: params.coverPhotoId,
+        createdAt: params.nowIso,
+        updatedAt: params.nowIso,
+      })
+      .run();
+  }
+
+  db.insert(photoCollections)
+    .values({
+      photoId: params.coverPhotoId,
+      collectionId,
+      createdAt: params.nowIso,
+    })
+    .run();
+
+  return collectionId;
 }
 
 export function collectionHasPhoto(

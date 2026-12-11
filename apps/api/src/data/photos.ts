@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import type { PhotoSort } from "@map-gallery/shared";
 import { and, asc, desc, eq, inArray, notInArray, sql } from "drizzle-orm";
 import { db } from "../db";
@@ -232,6 +233,31 @@ export function updatePhotoWithCollections(
       replacePhotoCollections(photoId, collectionIds);
     }
   });
+}
+
+export function insertCheckInPhoto(photo: {
+  areaId: string;
+  title: string;
+  image: string;
+  nowIso: string;
+}): string {
+  const photoId = randomUUID();
+
+  db.insert(photos)
+    .values({
+      id: photoId,
+      areaId: photo.areaId,
+      title: photo.title,
+      summary: null,
+      description: null,
+      image: photo.image,
+      takenAt: photo.nowIso,
+      createdAt: photo.nowIso,
+      updatedAt: photo.nowIso,
+    })
+    .run();
+
+  return photoId;
 }
 
 export function deletePhoto(photoId: string) {
