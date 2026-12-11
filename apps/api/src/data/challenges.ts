@@ -17,6 +17,7 @@ import {
   photoCollections,
   photos,
 } from "../db/schema";
+import { countRows } from "./query";
 
 export type ChallengeEventRow = typeof challengeEvents.$inferSelect;
 export type ChallengeRunRow = typeof challengeRuns.$inferSelect;
@@ -172,12 +173,14 @@ export function getRunById(runId: string) {
     .get();
 }
 
+export const checkInWithPhotoSelection = {
+  checkIn: checkIns,
+  photo: { id: photos.id, image: photos.image, areaId: photos.areaId },
+};
+
 export function getCheckInByClientToken(clientToken: string) {
   return db
-    .select({
-      checkIn: checkIns,
-      photo: { id: photos.id, image: photos.image, areaId: photos.areaId },
-    })
+    .select(checkInWithPhotoSelection)
     .from(checkIns)
     .leftJoin(photos, eq(photos.id, checkIns.photoId))
     .where(eq(checkIns.clientToken, clientToken))
@@ -190,10 +193,7 @@ export function getCheckInsWithPhotos(runIds: string[]) {
   }
 
   return db
-    .select({
-      checkIn: checkIns,
-      photo: { id: photos.id, image: photos.image, areaId: photos.areaId },
-    })
+    .select(checkInWithPhotoSelection)
     .from(checkIns)
     .leftJoin(photos, eq(photos.id, checkIns.photoId))
     .where(inArray(checkIns.runId, runIds))
@@ -202,13 +202,7 @@ export function getCheckInsWithPhotos(runIds: string[]) {
 }
 
 export function getStampCount(runId: string): number {
-  return (
-    db
-      .select({ count: sql<number>`count(*)` })
-      .from(checkIns)
-      .where(eq(checkIns.runId, runId))
-      .get()?.count ?? 0
-  );
+  return countRows(checkIns, eq(checkIns.runId, runId));
 }
 
 /** Demo reset: wipe an event's runs; check-ins cascade off with them. */
@@ -220,28 +214,17 @@ export function deleteRunsForEvent(eventId: string): number {
 }
 
 function countMonthRuns(eventId: string, monthKey: string): number {
-  return (
-    db
-      .select({ count: sql<number>`count(*)` })
-      .from(challengeRuns)
-      .where(
-        and(
-          eq(challengeRuns.eventId, eventId),
-          eq(challengeRuns.monthKey, monthKey),
-        ),
-      )
-      .get()?.count ?? 0
+  return countRows(
+    challengeRuns,
+    and(
+      eq(challengeRuns.eventId, eventId),
+      eq(challengeRuns.monthKey, monthKey),
+    ),
   );
 }
 
 function countEventRuns(eventId: string): number {
-  return (
-    db
-      .select({ count: sql<number>`count(*)` })
-      .from(challengeRuns)
-      .where(eq(challengeRuns.eventId, eventId))
-      .get()?.count ?? 0
-  );
+  return countRows(challengeRuns, eq(challengeRuns.eventId, eventId));
 }
 
 export type CheckInResult =

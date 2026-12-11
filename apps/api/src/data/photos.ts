@@ -2,6 +2,7 @@ import type { PhotoSort } from "@map-gallery/shared";
 import { and, asc, desc, eq, inArray, notInArray, sql } from "drizzle-orm";
 import { db } from "../db";
 import { collections, photoCollections, photos } from "../db/schema";
+import { countRows } from "./query";
 
 export const photoListSelection = {
   id: photos.id,
@@ -140,20 +141,14 @@ export function listPhotos(params: {
       )
     : and(eq(photos.areaId, areaId), keywordCondition);
 
-  const totalResult = collectionId
-    ? db
+  const total = collectionId
+    ? (db
         .select({ count: sql<number>`count(*)` })
         .from(photos)
         .innerJoin(photoCollections, eq(photoCollections.photoId, photos.id))
         .where(whereClause)
-        .get()
-    : db
-        .select({ count: sql<number>`count(*)` })
-        .from(photos)
-        .where(whereClause)
-        .get();
-
-  const total = totalResult?.count ?? 0;
+        .get()?.count ?? 0)
+    : countRows(photos, whereClause);
   const offset = (page - 1) * limit;
   const orderBy = orderByBySort[sort];
 
