@@ -1,75 +1,25 @@
 import type {
   ChallengeEventDataResponse,
   CheckpointDataResponse,
-  CheckInGpsFix,
   CheckInPhoto,
-  ErrorCode,
 } from "@map-gallery/shared";
-import {
-  formatCheckpointSeq,
-  FRESH_FIX_WINDOW_MS,
-  haversineMeters,
-} from "@map-gallery/shared";
-import { useEffect, useRef, useState } from "react";
-import { useDialogs } from "../../hooks/useDialogs";
-import { challengeStore } from "../../stores/challenge.store";
-import { ApiError } from "../../stores/api-client";
-import { galleryStore } from "../../stores/gallery.store";
-import { alertMessage } from "../../utils/alert";
-import { ensureAdminToken } from "../../utils/auth";
+import { formatCheckpointSeq, haversineMeters } from "@map-gallery/shared";
+import { useGeolocationFix } from "../../hooks/useGeolocationFix";
+import { useCheckInSubmit } from "../../hooks/useCheckInSubmit";
+import { usePhotoPick } from "../../hooks/usePhotoPick";
 import {
   eventMonthPath,
   monthKeyFor,
-  newClientToken,
 } from "../../utils/challenge";
 import {
   CADENCE_COPY,
   type CadenceCopy,
 } from "../../utils/challenge-cadence";
-import { GeolocationError, getCurrentFix } from "../../utils/geo";
-import { compressImage } from "../../utils/image";
 import { Button } from "../common/Button";
 import { FloatingCard } from "../common/FloatingCard";
 import { Icon } from "../common/Icon";
 import { Modal } from "../common/Modal";
 import { Stamp } from "./Stamp";
-
-// Headroom inside the server's fresh-fix window for the pick-photo/admin
-// round trip before the fix is refreshed.
-const FIX_REFRESH_MARGIN_MS = 15_000;
-
-const CHECK_IN_ERROR_MESSAGES: Partial<Record<ErrorCode, string>> = {
-  STALE_FIX:
-    "定位已過期，請重新取得定位後再打卡（若重複出現，請檢查裝置的日期時間設定）",
-  ACCURACY_TOO_LOW: "定位誤差太大，請到空曠處重新定位後再試",
-  OUT_OF_RANGE: "距離打卡點太遠，請靠近一點再試",
-  ALREADY_CHECKED_IN: "這一站已經蓋過章了",
-  CHECKPOINT_UNVERIFIED: "此站點位置資料待確認，暫時無法打卡",
-  UNAUTHORIZED: "管理碼已失效，請重新輸入",
-  UPLOAD_TOO_LARGE: "照片超過大小上限",
-};
-
-function checkInErrorMessage(reason: unknown, copy: CadenceCopy): string {
-  if (!(reason instanceof ApiError)) {
-    return "打卡失敗，請再試一次";
-  }
-  return alertMessage(reason, "打卡失敗，請再試一次", {
-    ...CHECK_IN_ERROR_MESSAGES,
-    MONTH_COMPLETED: copy.monthCompletedText,
-  });
-}
-
-function locateErrorMessage(reason: unknown): string {
-  if (reason instanceof GeolocationError) {
-    if (reason.code === GeolocationPositionError.PERMISSION_DENIED) {
-      return "無法取得定位：請允許瀏覽器的定位權限";
-    }
-
-    return "無法取得定位，請再試一次";
-  }
-
-  return reason instanceof Error ? reason.message : "無法取得定位，請再試一次";
-}
 
 type CheckpointSheetProps = {
   event: ChallengeEventDataResponse;
@@ -94,45 +44,22 @@ export function CheckpointSheet({
   onClose,
   onDone,
 }: CheckpointSheetProps) {
-  const dialogs = useDialogs();
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const [clientToken] = useState(newClientToken);
-  const [fix, setFix] = useState<CheckInGpsFix | null>(null);
-  const fixReceivedAtRef = useRef(0);
-  const [locating, setLocating] = useState(false);
-  const [locateError, setLocateError] = useState<string | null>(null);
-  const [photo, setPhoto] = useState<{ file: File; url: string } | null>(null);
-  const photoRef = useRef<{ url: string } | null>(null);
-  const [submitting, setSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
-  const [done, setDone] = useState<{
-    completed: boolean;
-    image: string | null;
-    areaId: string | null;
-    albumId: string | null;
-  } | null>(null);
   const copy = CADENCE_COPY[event.cadence];
+  const { fileInputRef, photo, pickFile } = usePhotoPick();
+  const { fix, locating, locateError, locate, freshFix } = useGeolocationFix();
+  const { submitting, submitError, done, submit } = useCheckInSubmit({
+    eventId: event.id,
+    checkpointId: checkpoint.id,
+    copy,
+    photo,
+    hasFix: fix !== null,
+    freshFix,
+    onDone,
+  });
 
   // The stamped view jumps straight to the run's photo album when it exists.
   const albumId = done?.albumId ?? stampedPhoto?.albumId ?? null;
   const albumAreaId = done?.areaId ?? stampedPhoto?.areaId ?? event.areaId;
-
-  // Object URLs are released eagerly on the next pick and on unmount.
-  useEffect(
-    () => () => {
-      if (photoRef.current) URL.revokeObjectURL(photoRef.current.url);
-    },
-    [],
-  );
-
-  function pickFile(next: File | null) {
-    const stale = photoRef.current;
-    if (stale) URL.revokeObjectURL(stale.url);
-    const value = next ? { file: next, url: URL.createObjectURL(next) } : null;
-    photoRef.current = value;
-    setPhoto(value);
-  }
 
   const { latitude, longitude } = checkpoint;
   const hasCoords = latitude !== null && longitude !== null;
@@ -146,77 +73,6 @@ export function CheckpointSheet({
     distanceMeters !== null && distanceMeters <= checkpoint.radiusMeters;
   const accurateEnough =
     fix !== null && fix.accuracyMeters <= checkpoint.maxAccuracyMeters;
-
-  async function handleLocate() {
-    setLocating(true);
-    setLocateError(null);
-
-    try {
-      const next = await getCurrentFix();
-      fixReceivedAtRef.current = Date.now();
-      setFix(next);
-    } catch (reason) {
-      setFix(null);
-      setLocateError(locateErrorMessage(reason));
-    } finally {
-      setLocating(false);
-    }
-  }
-
-  async function handleSubmit() {
-    if (!photo || !fix || submitting) return;
-    setSubmitting(true);
-    setSubmitError(null);
-
-    try {
-      // The server rejects stale fixes; picking the photo and the admin
-      // prompt can burn through the fresh-fix window, so refresh quietly
-      // once the fix ages past the window minus a safety margin.
-      let submitFix = fix;
-      if (
-        Date.now() - fixReceivedAtRef.current >
-        FRESH_FIX_WINDOW_MS - FIX_REFRESH_MARGIN_MS
-      ) {
-        try {
-          submitFix = await getCurrentFix();
-          fixReceivedAtRef.current = Date.now();
-          setFix(submitFix);
-        } catch {
-          setSubmitError("定位已過期，請重新取得定位後再打卡");
-          return;
-        }
-      }
-
-      if (!(await ensureAdminToken(dialogs))) return;
-
-      const blob = await compressImage(photo.file);
-      const { image } = await galleryStore.uploadImage(blob);
-
-      try {
-        const result = await challengeStore.createCheckIn(event.id, {
-          checkpointId: checkpoint.id,
-          image,
-          gps: submitFix,
-          clientToken,
-        });
-
-        setDone({
-          completed: result.completed,
-          image: result.checkIn.photo?.image ?? null,
-          areaId: result.checkIn.photo?.areaId ?? null,
-          albumId: result.checkIn.photo?.albumId ?? null,
-        });
-        onDone();
-      } catch (reason) {
-        await galleryStore.deleteUpload(image).catch(() => {});
-        throw reason;
-      }
-    } catch (reason) {
-      setSubmitError(checkInErrorMessage(reason, copy));
-    } finally {
-      setSubmitting(false);
-    }
-  }
 
   return (
     <Modal
@@ -340,7 +196,7 @@ export function CheckpointSheet({
                     size="sm"
                     icon="bi-geo-alt"
                     label={fix ? "重新定位" : "取得定位"}
-                    onClick={() => void handleLocate()}
+                    onClick={() => void locate()}
                     disabled={locating || submitting}
                   />
                 </div>
@@ -393,7 +249,7 @@ export function CheckpointSheet({
                 icon="bi-stamp"
                 label={submitting ? "打卡中…" : "確認打卡"}
                 disabled={!photo || !fix || submitting}
-                onClick={() => void handleSubmit()}
+                onClick={() => void submit()}
                 className="w-full justify-center"
               />
 
