@@ -31,6 +31,7 @@ import { compressImage } from "../../utils/image";
 import { Button } from "../common/Button";
 import { FloatingCard } from "../common/FloatingCard";
 import { Icon } from "../common/Icon";
+import { Modal } from "../common/Modal";
 import { Stamp } from "./Stamp";
 
 // Headroom inside the server's fresh-fix window for the pick-photo/admin
@@ -218,24 +219,12 @@ export function CheckpointSheet({
   }
 
   return (
-    <div
-      className={`fixed inset-0 z-50 flex items-center justify-center p-4 ${
-        exiting ? "overlay-exit" : "overlay-enter"
-      }`}
-      onKeyDown={(event) => {
-        if (event.key === "Escape") {
-          event.stopPropagation();
-          onClose();
-        }
-      }}
+    <Modal
+      exiting={exiting}
+      onClose={onClose}
+      closeLabel="關閉打卡"
+      className="p-4"
     >
-      <button
-        type="button"
-        aria-label="關閉打卡"
-        className="absolute inset-0 cursor-default bg-ink/20"
-        onClick={onClose}
-      />
-
       <FloatingCard
         className="relative flex max-h-[85dvh] w-full max-w-md flex-col overflow-hidden"
         aria-label={checkpoint.name}
@@ -415,7 +404,7 @@ export function CheckpointSheet({
           )}
         </div>
       </FloatingCard>
-    </div>
+    </Modal>
   );
 }
 

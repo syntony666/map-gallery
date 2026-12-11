@@ -12,6 +12,7 @@ import {
 } from "../../data/challengeShowcase";
 import { useDelayedUnmount } from "../../hooks/useDelayedUnmount";
 import { Icon } from "../common/Icon";
+import { Modal } from "../common/Modal";
 
 function PersonAvatar({
   name,
@@ -155,24 +156,13 @@ function StoryViewer({
   }
 
   return (
-    <div
-      className={`fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 ${
-        exiting ? "overlay-exit" : "overlay-enter"
-      }`}
-      onKeyDown={(event) => {
-        if (event.key === "Escape") {
-          event.stopPropagation();
-          onClose();
-        }
-      }}
+    <Modal
+      exiting={exiting}
+      onClose={onClose}
+      closeLabel="關閉照片瀏覽"
+      className="p-2 sm:p-4"
+      backdropClassName="bg-night/80"
     >
-      <button
-        type="button"
-        aria-label="關閉照片瀏覽"
-        onClick={onClose}
-        className="absolute inset-0 cursor-default bg-night/80"
-      />
-
       <div
         className="relative flex h-[92dvh] w-[96dvw] max-w-6xl flex-col
           overflow-hidden rounded-lg bg-surface text-ink shadow-lg"
@@ -244,7 +234,7 @@ function StoryViewer({
           />
         </div>
       </div>
-    </div>
+    </Modal>
   );
 }
 

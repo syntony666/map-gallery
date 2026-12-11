@@ -5,6 +5,7 @@ import { useDelayedUnmount } from "../../hooks/useDelayedUnmount";
 import { inputClassName } from "../../utils/ui-classes";
 import { Button } from "./Button";
 import { FloatingCard } from "./FloatingCard";
+import { Modal } from "./Modal";
 
 type PendingDialog =
   | { id: number; kind: "alert"; message: string; resolve: () => void }
@@ -54,12 +55,7 @@ export function DialogProvider({ children }: { children: ReactNode }) {
     dismiss(mounted?.kind === "confirm" ? false : null);
   }
 
-  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.key === "Escape") {
-      event.stopPropagation();
-      cancel();
-      return;
-    }
+  function trapFocus(event: KeyboardEvent<HTMLDivElement>) {
     if (event.key !== "Tab" || !overlayRef.current) return;
     const focusables = overlayRef.current.querySelectorAll<HTMLElement>(
       "button, input, [tabindex]",
@@ -125,19 +121,14 @@ export function DialogProvider({ children }: { children: ReactNode }) {
     <DialogsContext.Provider value={dialogs}>
       {children}
       {mounted && (
-        <div
+        <Modal
           ref={overlayRef}
-          onKeyDown={handleKeyDown}
-          className={`fixed inset-0 z-50 flex items-center justify-center p-4 ${
-            current ? "overlay-enter" : "overlay-exit"
-          }`}
+          exiting={!current}
+          onClose={cancel}
+          closeLabel="關閉對話框"
+          className="p-4"
+          onKeyDown={trapFocus}
         >
-          <button
-            type="button"
-            aria-label="關閉對話框"
-            className="absolute inset-0 cursor-default bg-ink/20"
-            onClick={cancel}
-          />
           <FloatingCard className="relative w-full max-w-sm p-4">
             <div
               role={mounted.kind === "prompt" ? "dialog" : "alertdialog"}
@@ -151,7 +142,7 @@ export function DialogProvider({ children }: { children: ReactNode }) {
               />
             </div>
           </FloatingCard>
-        </div>
+        </Modal>
       )}
     </DialogsContext.Provider>
   );
