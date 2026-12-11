@@ -1,0 +1,166 @@
+import { copyFile, mkdir } from "node:fs/promises";
+import path from "node:path";
+import { and, eq, like } from "drizzle-orm";
+import { db, sqlite } from "./index";
+import {
+  challengeRuns,
+  checkIns,
+  collections,
+  photoCollections,
+  photos,
+} from "./schema";
+import {
+  getChallengeEvent,
+  getEventCheckpoints,
+  performCheckIn,
+} from "../data/challenges";
+import { DEMO_PHOTOS_DIR, UPLOADS_DIR } from "../paths";
+import { removeUploadedImage, uploadFilePath } from "../uploads-store";
+
+const DEMO_TOKEN_PREFIX = "demo-";
+
+export type DemoSeedReport = {
+  eventId: string;
+  stamped: number;
+  total: number;
+  removed: number;
+  skipped: { checkpointId: string; reason: string }[];
+  /** Name of the checkpoint deliberately left unstamped. */
+  leftOpen?: string;
+};
+
+/** Wipes this event's `demo-` check-ins, their photos/files, and leftovers. */
+export async function wipeDemo(eventId: string): Promise<number> {
+  const staleCheckIns = db
+    .select({ id: checkIns.id, photoId: checkIns.photoId })
+    .from(checkIns)
+    .innerJoin(challengeRuns, eq(challengeRuns.id, checkIns.runId))
+    .where(
+      and(
+        eq(challengeRuns.eventId, eventId),
+        like(checkIns.clientToken, `${DEMO_TOKEN_PREFIX}%`),
+      ),
+    )
+    .all();
+
+  const photoIds = staleCheckIns
+    .map((row) => row.photoId)
+    .filter((id): id is string => id !== null);
+
+  for (const photoId of photoIds) {
+    await db
+      .delete(photoCollections)
+      .where(eq(photoCollections.photoId, photoId));
+  }
+
+  await db
+    .delete(checkIns)
+    .where(like(checkIns.clientToken, `${DEMO_TOKEN_PREFIX}%`));
+
+  for (const photoId of photoIds) {
+    const row = db
+      .select({ image: photos.image })
+      .from(photos)
+      .where(eq(photos.id, photoId))
+      .get();
+
+    await db.delete(photos).where(eq(photos.id, photoId));
+
+    if (row) {
+      await removeUploadedImage(row.image);
+    }
+  }
+
+  // Runs that only ever held demo check-ins go away with them; albums the
+  // demo opened are dropped only once they hold no photo at all.
+  await sqlite
+    .prepare(
+      `DELETE FROM challenge_runs
+       WHERE event_id = ? AND id NOT IN (SELECT DISTINCT run_id FROM check_ins)`,
+    )
+    .run(eventId);
+
+  await sqlite
+    .prepare(
+      `DELETE FROM collections
+       WHERE name LIKE '%打卡' AND id NOT IN
+         (SELECT DISTINCT collection_id FROM photo_collections)`,
+    )
+    .run();
+
+  return staleCheckIns.length;
+}
+
+export async function seedDemo(options: {
+  eventIds: string[];
+  complete: boolean;
+  now?: Date;
+  photosDir?: string;
+}): Promise<DemoSeedReport[]> {
+  const photosDir = options.photosDir ?? DEMO_PHOTOS_DIR;
+  const now = options.now ?? new Date();
+  const reports: DemoSeedReport[] = [];
+
+  await mkdir(UPLOADS_DIR, { recursive: true });
+
+  for (const eventId of options.eventIds) {
+    const event = getChallengeEvent(eventId);
+
+    if (!event) {
+      console.warn(`Skipped ${eventId}: not seeded.`);
+      continue;
+    }
+
+    const removed = await wipeDemo(event.id);
+    const eventCheckpoints = getEventCheckpoints(event.id);
+    // Unless --complete is passed, the highest-sequence checkpoint stays
+    // open for a live check-in.
+    const targets = options.complete
+      ? eventCheckpoints
+      : eventCheckpoints.slice(0, -1);
+    const report: DemoSeedReport = {
+      eventId: event.id,
+      stamped: 0,
+      total: eventCheckpoints.length,
+      removed,
+      skipped: [],
+      ...(options.complete
+        ? {}
+        : { leftOpen: eventCheckpoints.at(-1)?.name }),
+    };
+
+    for (const [index, checkpoint] of targets.entries()) {
+      const source = path.join(
+        photosDir,
+        `${String(checkpoint.seq).padStart(2, "0")}.webp`,
+      );
+      const image = `/uploads/demo-${checkpoint.id}${path.extname(source)}`;
+
+      await copyFile(source, uploadFilePath(image));
+
+      const result = performCheckIn({
+        event,
+        checkpoint,
+        image,
+        distanceMeters: 12 + index * 5,
+        accuracyMeters: 6 + index,
+        clientToken: `${DEMO_TOKEN_PREFIX}${checkpoint.id}`,
+        now,
+      });
+
+      if (result.ok) {
+        report.stamped += 1;
+      } else {
+        await removeUploadedImage(image);
+        report.skipped.push({
+          checkpointId: checkpoint.id,
+          reason: result.code,
+        });
+      }
+    }
+
+    reports.push(report);
+  }
+
+  return reports;
+}
