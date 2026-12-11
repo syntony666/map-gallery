@@ -3,6 +3,7 @@ import type {
   ChallengeMonthStatus,
   ChallengeRunStatus,
 } from "@map-gallery/shared";
+import { localDateString, monthKeyOf } from "@map-gallery/shared";
 import type { IconName } from "../components/common/Icon";
 
 /** Areas with at least one challenge event; entry points show only there. */
@@ -27,16 +28,7 @@ export function eventMonthPath(
 
 /** Month key (YYYY-MM) of `now` in the event's own time zone. */
 export function monthKeyFor(timeZone: string, now = new Date()): string {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(now);
-  const get = (type: string) =>
-    parts.find((part) => part.type === type)?.value ?? "";
-
-  return `${get("year")}-${get("month")}`;
+  return monthKeyOf(localDateString(now, timeZone));
 }
 
 export function monthKeyLabel(monthKey: string): string {

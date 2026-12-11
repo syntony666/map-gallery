@@ -1,11 +1,11 @@
 import { randomUUID } from "node:crypto";
-import { challengeAlbumName } from "@map-gallery/shared";
-import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import {
+  challengeAlbumName,
   localDateString,
   monthKeyOf,
-  nextMidnightUtc,
-} from "../challenge-time";
+} from "@map-gallery/shared";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
+import { nextMidnightUtc } from "../challenge-time";
 import { db } from "../db";
 import {
   areas,

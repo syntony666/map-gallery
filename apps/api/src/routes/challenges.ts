@@ -5,11 +5,13 @@ import type {
   CheckpointDataResponse,
 } from "@map-gallery/shared";
 import { Hono, type Context } from "hono";
-import { haversineMeters } from "@map-gallery/shared";
 import {
-  deriveRunStatus,
+  haversineMeters,
   localDateString,
   monthKeyOf,
+} from "@map-gallery/shared";
+import {
+  deriveRunStatus,
   monthStatusForRuns,
 } from "../challenge-time";
 import {

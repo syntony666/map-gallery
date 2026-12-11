@@ -1,9 +1,8 @@
 import type { ChallengeMonthStatus } from "@map-gallery/shared";
+import { localDateString, monthKeyOf } from "@map-gallery/shared";
 import { describe, expect, it } from "vitest";
 import {
   deriveRunStatus,
-  localDateString,
-  monthKeyOf,
   monthStatusForRuns,
   nextMidnightUtc,
 } from "../src/challenge-time";
