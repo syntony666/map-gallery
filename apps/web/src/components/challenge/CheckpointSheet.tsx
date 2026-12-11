@@ -5,6 +5,7 @@ import type {
 } from "@map-gallery/shared";
 import {
   challengeAlbumName,
+  formatCheckpointSeq,
   FRESH_FIX_WINDOW_MS,
   haversineMeters,
 } from "@map-gallery/shared";
@@ -266,7 +267,7 @@ export function CheckpointSheet({
             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full
               bg-fill text-sm font-semibold text-ink-muted"
           >
-            {String(checkpoint.seq).padStart(2, "0")}
+            {formatCheckpointSeq(checkpoint.seq)}
           </span>
           <div className="min-w-0 flex-1">
             <h2 className="font-semibold text-ink-strong">{checkpoint.name}</h2>

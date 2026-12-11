@@ -2,6 +2,7 @@ import type {
   ChallengeMonthStatus,
   CheckpointDataResponse,
 } from "@map-gallery/shared";
+import { formatCheckpointSeq } from "@map-gallery/shared";
 import { useState } from "react";
 import { useParams } from "react-router";
 import { CheckpointSheet } from "../components/challenge/CheckpointSheet";
@@ -177,7 +178,7 @@ export function ChallengeEventPage() {
                 >
                   <span className="flex w-full items-center justify-between">
                     <span className="text-xs font-semibold text-ink-muted">
-                      {String(checkpoint.seq).padStart(2, "0")}
+                      {formatCheckpointSeq(checkpoint.seq)}
                     </span>
                     {!checked && checkpoint.latitude === null && (
                       <Icon

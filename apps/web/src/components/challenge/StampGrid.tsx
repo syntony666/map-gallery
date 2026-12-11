@@ -2,6 +2,7 @@ import type {
   CheckInDataResponse,
   CheckpointDataResponse,
 } from "@map-gallery/shared";
+import { formatCheckpointSeq } from "@map-gallery/shared";
 import { Stamp } from "./Stamp";
 
 type StampGridProps = {
@@ -104,7 +105,7 @@ export function StampGrid({
 
             <div className="flex items-center gap-1.5 px-2 py-1.5 text-xs">
               <span className="font-semibold text-ink-muted">
-                {String(checkpoint.seq).padStart(2, "0")}
+                {formatCheckpointSeq(checkpoint.seq)}
               </span>
               <span className="truncate text-ink-strong">
                 {checkpoint.name}

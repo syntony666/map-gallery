@@ -2,7 +2,11 @@ import { existsSync } from "node:fs";
 import { copyFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 import { and, eq, inArray, like, notInArray } from "drizzle-orm";
-import { isChallengeAlbumName, UPLOADS_PREFIX } from "@map-gallery/shared";
+import {
+  formatCheckpointSeq,
+  isChallengeAlbumName,
+  UPLOADS_PREFIX,
+} from "@map-gallery/shared";
 import { db, sqlite } from "./index";
 import {
   challengeRuns,
@@ -37,7 +41,7 @@ export function findDemoPhoto(
   checkpoint: { id: string; seq: number },
 ): string | null {
   const stems = DEMO_PHOTO_STEMS[eventId] ?? DEFAULT_STEMS;
-  const seq = String(checkpoint.seq).padStart(2, "0");
+  const seq = formatCheckpointSeq(checkpoint.seq);
 
   for (const stem of stems) {
     const base = stem
