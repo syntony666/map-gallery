@@ -218,4 +218,14 @@ lbv.addEventListener("pointerdown",e=>{if(e.pointerType=="touch")return;px=e.cli
 lbv.addEventListener("pointermove",e=>{if(drag){const dx=e.clientX-px,dy=e.clientY-py;moved+=Math.abs(dx)+Math.abs(dy);lbv.scrollLeft=sl-dx;lbv.scrollTop=st-dy}});
 lbv.addEventListener("pointerup",()=>{drag=false});lbv.addEventListener("pointercancel",()=>{drag=false});
 lbv.addEventListener("click",e=>{if(e.target===lbv&&moved<6)closeLB()});
+document.querySelectorAll(".sr").forEach(r=>{
+const items=[...r.children],dt=document.createElement("div");dt.className="dt";
+const dots=items.map((it,i)=>{const d=document.createElement("i");if(i==0)d.className="on";d.onclick=()=>{const b=it.getBoundingClientRect(),rc=r.getBoundingClientRect();r.scrollTo({left:r.scrollLeft+b.left-rc.left-(rc.width-b.width)/2,behavior:"smooth"})};dt.appendChild(d);return d});
+r.after(dt);
+const upd=()=>{dt.style.display=r.scrollWidth>r.clientWidth+4?"flex":"none";
+const rc=r.getBoundingClientRect(),cc=rc.left+rc.width/2;let bi=0,bd=1e9;
+items.forEach((it,i)=>{const b=it.getBoundingClientRect(),d=Math.abs(b.left+b.width/2-cc);if(d<bd){bd=d;bi=i}});
+dots.forEach((d,k)=>d.classList.toggle("on",k==bi))};
+r.addEventListener("scroll",upd);addEventListener("resize",upd);upd();
+});
 </script></body></html>
