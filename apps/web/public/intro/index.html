@@ -71,9 +71,9 @@ h2.sg{text-align:center}h2.sg span{display:block}h2.sg span:nth-child(1){transfo
 .bb h3{margin:0 0 12px;text-align:left;color:#1f3d3d}.bb p{max-width:none;font-size:clamp(18px,4.7vw,20px);line-height:2;margin:0 0 14px;text-align:left}.bb p:last-child{margin:0}
 .bb::before{content:"";position:absolute;left:40px;bottom:-32px;border:15px solid transparent;border-top:30px solid #3a3734;border-bottom:0}.bb::after{content:"";position:absolute;left:43px;bottom:-24px;border:12px solid transparent;border-top:24px solid #faf9f8;border-bottom:0}
 .bb.r::before{left:auto;right:40px}.bb.r::after{left:auto;right:43px}
-.vpw{position:relative;width:100%}.vp{height:62vh;height:62svh;overflow:auto;display:flex;gap:14px;padding:0 16px;touch-action:pan-x pan-y;scroll-snap-type:x proximity;background:rgba(0,0,0,.2);-webkit-overflow-scrolling:touch}
-.vp img{height:calc(62vh*var(--z,1));height:calc(62svh*var(--z,1));width:auto;max-width:none;flex:none;scroll-snap-align:center;display:block}
-.zc{position:absolute;right:12px;bottom:12px;display:flex;gap:8px;align-items:center;background:rgba(31,61,61,.92);border:1px solid #a8c4c2;border-radius:8px;padding:4px 8px;color:#edebe7;font-size:15px}.zc button{font:inherit;font-size:22px;width:38px;height:36px;border:1px solid #a8c4c2;background:none;color:#edebe7;border-radius:6px;cursor:pointer}
+.vpw{position:relative;width:100%}.vp{height:75vh;height:75svh;overflow:auto;display:flex;gap:14px;padding:0 16px;touch-action:pan-x pan-y;scroll-snap-type:x proximity;background:rgba(0,0,0,.2);-webkit-overflow-scrolling:touch}
+.vp img{height:calc(75vh*var(--z,1));height:calc(75svh*var(--z,1));width:auto;max-width:none;flex:none;scroll-snap-align:center;display:block}
+.zc{position:absolute;right:12px;bottom:12px;display:flex;gap:8px;align-items:center;background:rgba(31,61,61,.5);border:1px solid rgba(168,196,194,.6);border-radius:8px;padding:4px 8px;color:#edebe7;font-size:15px;backdrop-filter:blur(6px)}.zc button{font:inherit;font-size:22px;width:38px;height:36px;border:1px solid rgba(168,196,194,.6);background:rgba(255,255,255,.14);color:#edebe7;border-radius:6px;cursor:pointer}
 
 .ar{width:0;height:0;border:16px solid transparent;border-top:22px solid var(--acc);border-bottom:0;margin:10px auto;animation:bn 1.6s infinite}@keyframes bn{50%{transform:translateY(7px)}}
 .sc2{width:100%;max-width:440px;background:var(--cream);border:3px solid #3a3734;border-radius:10px;overflow:hidden;box-shadow:4px 6px 0 rgba(0,0,0,.15);text-align:left}
@@ -188,4 +188,6 @@ vp.addEventListener("touchstart",e=>{if(e.touches.length==2){d0=dist(e);z0=z}},{
 vp.addEventListener("touchmove",e=>{if(e.touches.length==2&&d0){e.preventDefault();setZ(z0*dist(e)/d0)}},{passive:false});
 vp.addEventListener("touchend",e=>{if(e.touches.length<2)d0=0});
 vp.addEventListener("scroll",()=>{const a=document.getElementById("pa");document.getElementById("cp").textContent=vp.scrollLeft>a.offsetWidth*.5?"海報 2／2":"海報 1／2"});
+const pa0=document.getElementById("pa"),initZ=()=>{setZ(1.5);vp.scrollTop=0;vp.scrollLeft=pa0.offsetLeft+pa0.offsetWidth/2-vp.clientWidth/2};
+pa0.complete&&pa0.naturalWidth?initZ():pa0.addEventListener("load",initZ,{once:true});
 </script></body></html>
