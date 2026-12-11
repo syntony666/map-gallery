@@ -1,0 +1,234 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { app } from "../src/app";
+import { insertArea, insertCheckpoint, insertEvent, wipeAll } from "./fixtures";
+
+const CHECKPOINT_LAT = 25.0;
+const CHECKPOINT_LNG = 121.0;
+
+beforeEach(wipeAll);
+
+function seedChallenge() {
+  insertArea("test-area-a");
+  const event = insertEvent({
+    id: "test-monthly",
+    areaId: "test-area-a",
+    title: "測試月挑戰",
+  });
+  insertCheckpoint({
+    id: "test-cp1",
+    eventId: event.id,
+    seq: 1,
+    latitude: CHECKPOINT_LAT,
+    longitude: CHECKPOINT_LNG,
+    radiusMeters: 150,
+    maxAccuracyMeters: 80,
+  });
+  insertCheckpoint({
+    id: "test-cp2",
+    eventId: event.id,
+    seq: 2,
+    latitude: CHECKPOINT_LAT + 0.001,
+    longitude: CHECKPOINT_LNG,
+  });
+}
+
+function postCheckIn(body: unknown) {
+  return app.request("/api/v1/challenges/test-monthly/check-ins", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: typeof body === "string" ? body : JSON.stringify(body),
+  });
+}
+
+function validBody(overrides: Record<string, unknown> = {}) {
+  return {
+    checkpointId: "test-cp1",
+    image: "/uploads/route-test.jpg",
+    clientToken: "route-tok-1",
+    gps: {
+      lat: CHECKPOINT_LAT,
+      lng: CHECKPOINT_LNG,
+      accuracyMeters: 10,
+      observedAt: new Date(Date.now() - 5_000).toISOString(),
+    },
+    ...overrides,
+  };
+}
+
+async function errorCode(response: Response) {
+  const body = (await response.json()) as { error: { code: string } };
+  return body.error.code;
+}
+
+describe("challenge routes", () => {
+  it("GET /challenges/:eventId 404s for an unknown event", async () => {
+    const response = await app.request("/api/v1/challenges/unknown");
+    expect(response.status).toBe(404);
+    expect(await errorCode(response)).toBe("CHALLENGE_NOT_FOUND");
+  });
+
+  it("GET /challenges/:eventId/months/:monthKey 400s on a bad month key", async () => {
+    seedChallenge();
+    const response = await app.request(
+      "/api/v1/challenges/test-monthly/months/2026-13",
+    );
+    expect(response.status).toBe(400);
+    expect(await errorCode(response)).toBe("INVALID_QUERY");
+  });
+
+  it("POST check-ins 400s on invalid JSON", async () => {
+    seedChallenge();
+    const response = await postCheckIn("{not json");
+    expect(response.status).toBe(400);
+    expect(await errorCode(response)).toBe("INVALID_JSON");
+  });
+
+  it("POST check-ins 400s when checkpointId is missing", async () => {
+    seedChallenge();
+    const response = await postCheckIn({});
+    expect(response.status).toBe(400);
+    expect(await errorCode(response)).toBe("INVALID_BODY");
+  });
+
+  it("POST check-ins 400s when image is not an /uploads/ path", async () => {
+    seedChallenge();
+    const response = await postCheckIn(
+      validBody({ image: "https://example.com/x.jpg" }),
+    );
+    expect(response.status).toBe(400);
+    expect(await errorCode(response)).toBe("INVALID_BODY");
+  });
+
+  it("POST check-ins 422s on a GPS fix older than the fresh window", async () => {
+    seedChallenge();
+    const response = await postCheckIn(
+      validBody({
+        gps: {
+          lat: CHECKPOINT_LAT,
+          lng: CHECKPOINT_LNG,
+          accuracyMeters: 10,
+          observedAt: new Date(Date.now() - 120_000).toISOString(),
+        },
+      }),
+    );
+    expect(response.status).toBe(422);
+    expect(await errorCode(response)).toBe("STALE_FIX");
+  });
+
+  it("POST check-ins 422s when accuracy exceeds the checkpoint limit", async () => {
+    seedChallenge();
+    const response = await postCheckIn(
+      validBody({
+        gps: {
+          lat: CHECKPOINT_LAT,
+          lng: CHECKPOINT_LNG,
+          accuracyMeters: 200,
+          observedAt: new Date().toISOString(),
+        },
+      }),
+    );
+    expect(response.status).toBe(422);
+    expect(await errorCode(response)).toBe("ACCURACY_TOO_LOW");
+  });
+
+  it("POST check-ins 422s when the fix is outside the checkpoint radius", async () => {
+    seedChallenge();
+    const response = await postCheckIn(
+      validBody({
+        gps: {
+          lat: CHECKPOINT_LAT + 0.1,
+          lng: CHECKPOINT_LNG,
+          accuracyMeters: 10,
+          observedAt: new Date().toISOString(),
+        },
+      }),
+    );
+    expect(response.status).toBe(422);
+    expect(await errorCode(response)).toBe("OUT_OF_RANGE");
+  });
+
+  it("POST check-ins 201s on a valid fix and replays the same clientToken", async () => {
+    seedChallenge();
+
+    const created = await postCheckIn(validBody());
+    expect(created.status).toBe(201);
+    const body = (await created.json()) as {
+      checkIn: { id: string; checkpointId: string };
+      run: { status: string; attemptNo: number };
+      completed: boolean;
+    };
+    expect(body.checkIn.checkpointId).toBe("test-cp1");
+    expect(body.run.status).toBe("active");
+    expect(body.run.attemptNo).toBe(1);
+    expect(body.completed).toBe(false);
+
+    const replay = await postCheckIn(validBody());
+    expect(replay.status).toBe(200);
+    const replayed = (await replay.json()) as {
+      checkIn: { id: string };
+    };
+    expect(replayed.checkIn.id).toBe(body.checkIn.id);
+  });
+
+  it("GET /areas/:areaId/challenges returns monthStatus per event", async () => {
+    seedChallenge();
+    const response = await app.request("/api/v1/areas/test-area-a/challenges");
+    expect(response.status).toBe(200);
+    const body = (await response.json()) as {
+      areaId: string;
+      events: { id: string; monthStatus: string }[];
+    };
+    expect(body.areaId).toBe("test-area-a");
+    const event = body.events.find((entry) => entry.id === "test-monthly");
+    expect(event?.monthStatus).toBe("not_started");
+  });
+
+  it("GET /challenges returns monthStatus per event", async () => {
+    seedChallenge();
+    const response = await app.request("/api/v1/challenges");
+    expect(response.status).toBe(200);
+    const body = (await response.json()) as {
+      events: { id: string; monthStatus: string }[];
+    };
+    const event = body.events.find((entry) => entry.id === "test-monthly");
+    expect(event?.monthStatus).toBe("not_started");
+  });
+});
+
+describe("photo and collection routes", () => {
+  it("GET /photos 400s without areaId, 404s on unknown area, 400s on bad sort", async () => {
+    insertArea("test-area-a");
+
+    const missing = await app.request("/api/v1/photos");
+    expect(missing.status).toBe(400);
+    expect(await errorCode(missing)).toBe("AREA_ID_REQUIRED");
+
+    const unknown = await app.request("/api/v1/photos?areaId=nope");
+    expect(unknown.status).toBe(404);
+    expect(await errorCode(unknown)).toBe("AREA_NOT_FOUND");
+
+    const badSort = await app.request(
+      "/api/v1/photos?areaId=test-area-a&sort=bogus",
+    );
+    expect(badSort.status).toBe(400);
+    expect(await errorCode(badSort)).toBe("INVALID_QUERY");
+  });
+
+  it("POST /collections 409s on a duplicate name in the same area", async () => {
+    insertArea("test-area-a");
+
+    const create = () =>
+      app.request("/api/v1/collections", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ areaId: "test-area-a", name: "專輯" }),
+      });
+
+    const first = await create();
+    expect(first.status).toBe(201);
+
+    const second = await create();
+    expect(second.status).toBe(409);
+    expect(await errorCode(second)).toBe("COLLECTION_NAME_CONFLICT");
+  });
+});
