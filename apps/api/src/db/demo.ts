@@ -26,9 +26,6 @@ import { DEMO_PHOTOS_DIR, UPLOADS_DIR } from "../paths";
 const DEMO_EVENT_ID = "taipei-riverside-bike-tour";
 const DEMO_TOKEN_PREFIX = "demo-";
 
-const demoPhotosDir = DEMO_PHOTOS_DIR;
-const uploadsDir = UPLOADS_DIR;
-
 async function wipePreviousDemo(eventId: string) {
   const staleCheckIns = db
     .select({ id: checkIns.id, photoId: checkIns.photoId })
@@ -66,7 +63,7 @@ async function wipePreviousDemo(eventId: string) {
     await db.delete(photos).where(eq(photos.id, photoId));
 
     if (row?.image.startsWith("/uploads/")) {
-      await unlink(path.join(uploadsDir, path.basename(row.image))).catch(
+      await unlink(path.join(UPLOADS_DIR, path.basename(row.image))).catch(
         () => {},
       );
     }
@@ -106,16 +103,16 @@ try {
   const now = new Date();
   let stamped = 0;
 
-  await mkdir(uploadsDir, { recursive: true });
+  await mkdir(UPLOADS_DIR, { recursive: true });
 
   for (const [index, checkpoint] of demoCheckpoints.entries()) {
     const source = path.join(
-      demoPhotosDir,
+      DEMO_PHOTOS_DIR,
       `${String(checkpoint.seq).padStart(2, "0")}.webp`,
     );
     const image = `/uploads/demo-${checkpoint.id}${path.extname(source)}`;
 
-    await copyFile(source, path.join(uploadsDir, path.basename(image)));
+    await copyFile(source, path.join(UPLOADS_DIR, path.basename(image)));
 
     const result = performCheckIn({
       event,
@@ -130,7 +127,7 @@ try {
     if (result.ok) {
       stamped += 1;
     } else {
-      await unlink(path.join(uploadsDir, path.basename(image))).catch(() => {});
+      await unlink(path.join(UPLOADS_DIR, path.basename(image))).catch(() => {});
       console.warn(
         `Skipped ${checkpoint.id}: ${result.code} (a live check-in may already cover it).`,
       );

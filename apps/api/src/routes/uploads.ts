@@ -15,8 +15,6 @@ const EXTENSION_BY_MIME: Record<string, string> = {
   "image/avif": ".avif",
 };
 
-const uploadsDir = UPLOADS_DIR;
-
 export const uploadsRoute = new Hono();
 
 uploadsRoute.post("/", async (context) => {
@@ -65,9 +63,9 @@ uploadsRoute.post("/", async (context) => {
 
   const name = `${randomUUID()}${extension}`;
 
-  await mkdir(uploadsDir, { recursive: true });
+  await mkdir(UPLOADS_DIR, { recursive: true });
   await writeFile(
-    path.join(uploadsDir, name),
+    path.join(UPLOADS_DIR, name),
     Buffer.from(await file.arrayBuffer()),
   );
 
@@ -82,7 +80,7 @@ uploadsRoute.delete("/:name", async (context) => {
   }
 
   try {
-    await unlink(path.join(uploadsDir, name));
+    await unlink(path.join(UPLOADS_DIR, name));
   } catch {
     // Missing files delete fine.
   }
@@ -97,7 +95,7 @@ export async function removeUploadedImage(image: string): Promise<void> {
   }
 
   try {
-    await unlink(path.join(uploadsDir, path.basename(image)));
+    await unlink(path.join(UPLOADS_DIR, path.basename(image)));
   } catch {
     // Already gone — file cleanup stays best-effort.
   }

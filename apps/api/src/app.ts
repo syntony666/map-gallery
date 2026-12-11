@@ -59,22 +59,19 @@ app.onError((error, context) => {
   return fail(context, 500, "INTERNAL_ERROR", "Internal server error.");
 });
 
-// SPA static files; /api requests are handled by the routes above
-const distPath = WEB_DIST_DIR;
+// SPA static files; /api requests are handled by the routes above.
 // serveStatic joins the full request path onto root, so root is the data
 // dir and /uploads/* lands inside data/uploads/.
-const dataPath = DATA_DIR;
-
-app.use("/uploads/*", serveStatic({ root: dataPath }));
+app.use("/uploads/*", serveStatic({ root: DATA_DIR }));
 
 app.get("/", (context, next) => {
-  const page = serveMetaPage(distPath, getHomeMeta(), context.req.url);
+  const page = serveMetaPage(WEB_DIST_DIR, getHomeMeta(), context.req.url);
   return page ?? next();
 });
 
 app.get("/area/:areaId", (context, next) => {
   const page = serveMetaPage(
-    distPath,
+    WEB_DIST_DIR,
     getAreaMeta(context.req.param("areaId")),
     context.req.url,
   );
@@ -83,12 +80,12 @@ app.get("/area/:areaId", (context, next) => {
 
 app.get("/area/:areaId/photo/:photoId", (context, next) => {
   const page = serveMetaPage(
-    distPath,
+    WEB_DIST_DIR,
     getPhotoMeta(context.req.param("photoId")),
     context.req.url,
   );
   return page ?? next();
 });
 
-app.use("/*", serveStatic({ root: distPath }));
-app.get("*", serveStatic({ path: path.join(distPath, "index.html") }));
+app.use("/*", serveStatic({ root: WEB_DIST_DIR }));
+app.get("*", serveStatic({ path: path.join(WEB_DIST_DIR, "index.html") }));
