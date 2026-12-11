@@ -1,8 +1,6 @@
 import type { ErrorCode, ErrorDataResponse } from "@map-gallery/shared";
 import { getAdminToken } from "../utils/auth";
 
-export const API_BASE = "/api/v1";
-
 export class ApiError extends Error {
   readonly status: number;
   readonly code: ErrorCode | undefined;

@@ -23,7 +23,8 @@ import type {
   Photo,
   PhotoDetail,
 } from "../types/gallery.type";
-import { API_BASE, requestData } from "./api-client";
+import { API_BASE } from "./api-base";
+import { requestData } from "./api-client";
 import { toArea, toCollection, toPhoto, toPhotoDetail } from "./mappers";
 
 export type PhotoListResult = {

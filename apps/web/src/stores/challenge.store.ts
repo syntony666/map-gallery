@@ -7,7 +7,8 @@ import type {
   CreateCheckInRequest,
 } from "@map-gallery/shared";
 
-import { API_BASE, requestData } from "./api-client";
+import { API_BASE } from "./api-base";
+import { requestData } from "./api-client";
 
 async function getAreaChallenges(areaId: string) {
   return requestData<ChallengeAreaOverviewDataResponse>(

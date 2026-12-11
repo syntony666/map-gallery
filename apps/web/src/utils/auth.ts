@@ -1,5 +1,5 @@
 import type { Dialogs } from "../hooks/useDialogs";
-import { API_BASE } from "../stores/api-client";
+import { API_BASE } from "../stores/api-base";
 import { readStorage, STORAGE_KEYS, writeStorage } from "./storage";
 
 let cachedToken: string | null | undefined;
