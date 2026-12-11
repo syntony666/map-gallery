@@ -48,7 +48,6 @@ export function ChallengeEventPage() {
   }
 
   const event = data;
-  const open = event.cadence === "open";
   const copy = CADENCE_COPY[event.cadence];
   const monthPath = eventMonthPath(
     event.areaId,
@@ -114,27 +113,12 @@ export function ChallengeEventPage() {
       <section className="glass grid gap-2 rounded-md p-4 text-sm shadow-sm">
         <h2 className="font-semibold text-ink-strong">玩法</h2>
         <ul className="grid gap-1 text-ink-secondary">
-          {event.rulesText ? (
-            event.rulesText
-              .split("\n")
-              .map((rule) => <li key={rule}>・{rule}</li>)
-          ) : (
-            <>
-              <li>・隨時可以開始挑戰，不限起點與順序。</li>
-              <li>
-                ・到每個打卡點拍照打卡，{open ? "" : "當天內"}集滿{" "}
-                {event.checkpoints.length} 站即完成。
-              </li>
-              {open ? (
-                <li>・環島的旅行可以慢慢體驗，享受旅程中的樂趣吧！</li>
-              ) : (
-                <>
-                  <li>・當日未集滿可改日重新挑戰，但章需從頭收集。</li>
-                  <li>・每個月完成一次就好，下個月自動有新的機會。</li>
-                </>
-              )}
-            </>
-          )}
+          {(event.rulesText
+            ? event.rulesText.split("\n")
+            : copy.defaultRules(event.checkpoints.length)
+          ).map((rule) => (
+            <li key={rule}>・{rule}</li>
+          ))}
         </ul>
         {event.refDistanceKm && (
           <p className="text-xs text-ink-muted">

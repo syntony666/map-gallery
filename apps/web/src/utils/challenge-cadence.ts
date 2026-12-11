@@ -32,6 +32,8 @@ export type CadenceCopy = {
   viewRecordLabel: string;
   /** Whether the event page shows the showcase section. */
   showShowcase: boolean;
+  /** Fallback rules when the event has no custom rulesText. */
+  defaultRules(checkpointCount: number): string[];
 };
 
 const EMPTY_HINT_MONTHLY: Partial<Record<ChallengeMonthStatus, string>> = {
@@ -60,6 +62,12 @@ export const CADENCE_COPY: Record<ChallengeCadence, CadenceCopy> = {
     doneStampedText: "這一站的章已收進本月挑戰相簿",
     viewRecordLabel: "查看本月紀錄",
     showShowcase: false,
+    defaultRules: (checkpointCount) => [
+      "隨時可以開始挑戰，不限起點與順序。",
+      `到每個打卡點拍照打卡，當天內集滿 ${checkpointCount} 站即完成。`,
+      "當日未集滿可改日重新挑戰，但章需從頭收集。",
+      "每個月完成一次就好，下個月自動有新的機會。",
+    ],
   },
   open: {
     // Monthly entries stay the base; only the month-framed chips differ.
@@ -84,6 +92,11 @@ export const CADENCE_COPY: Record<ChallengeCadence, CadenceCopy> = {
     doneStampedText: "這一站的章已收進挑戰相簿",
     viewRecordLabel: "查看挑戰紀錄",
     showShowcase: true,
+    defaultRules: (checkpointCount) => [
+      "隨時可以開始挑戰，不限起點與順序。",
+      `到每個打卡點拍照打卡，集滿 ${checkpointCount} 站即完成。`,
+      "環島的旅行可以慢慢體驗，享受旅程中的樂趣吧！",
+    ],
   },
 };
 
