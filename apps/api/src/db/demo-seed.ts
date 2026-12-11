@@ -1,6 +1,6 @@
 import { copyFile, mkdir } from "node:fs/promises";
 import path from "node:path";
-import { and, eq, like } from "drizzle-orm";
+import { and, eq, inArray, like } from "drizzle-orm";
 import { db, sqlite } from "./index";
 import {
   challengeRuns,
@@ -53,9 +53,22 @@ export async function wipeDemo(eventId: string): Promise<number> {
       .where(eq(photoCollections.photoId, photoId));
   }
 
+  // Scoped to this event's runs — a bare token-prefix delete would wipe
+  // demo check-ins belonging to other events processed in the same run.
   await db
     .delete(checkIns)
-    .where(like(checkIns.clientToken, `${DEMO_TOKEN_PREFIX}%`));
+    .where(
+      and(
+        like(checkIns.clientToken, `${DEMO_TOKEN_PREFIX}%`),
+        inArray(
+          checkIns.runId,
+          db
+            .select({ id: challengeRuns.id })
+            .from(challengeRuns)
+            .where(eq(challengeRuns.eventId, eventId)),
+        ),
+      ),
+    );
 
   for (const photoId of photoIds) {
     const row = db
