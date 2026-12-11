@@ -3,6 +3,7 @@ import {
   isNonEmptyString,
   isNullableString,
   isValidDateString,
+  parseIdArray,
 } from "./validators";
 
 export function parsePositiveInteger(
@@ -133,23 +134,14 @@ export function parsePhotoFields(
 export type ParsedPhotoIds =
   { ok: true; photoIds: string[] } | { ok: false; message: string };
 
-export function parsePhotoIdsBody(body: unknown): ParsedPhotoIds {
-  if (!body || typeof body !== "object" || Array.isArray(body)) {
-    return { ok: false, message: "Request body must be a JSON object." };
+export function parsePhotoIdsBody(
+  payload: Record<string, unknown>,
+): ParsedPhotoIds {
+  const parsed = parseIdArray(payload.photoIds, "photoIds");
+
+  if (!parsed.ok) {
+    return { ok: false, message: parsed.message };
   }
 
-  const photoIds = (body as Record<string, unknown>).photoIds;
-
-  if (
-    !Array.isArray(photoIds) ||
-    photoIds.length === 0 ||
-    photoIds.some((id) => !isNonEmptyString(id))
-  ) {
-    return {
-      ok: false,
-      message: "photoIds must be a non-empty array of strings.",
-    };
-  }
-
-  return { ok: true, photoIds: [...new Set(photoIds)] };
+  return { ok: true, photoIds: parsed.ids };
 }

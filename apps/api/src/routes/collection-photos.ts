@@ -11,7 +11,7 @@ import {
 } from "../data/collections";
 import { getPhotosByIds } from "../data/photos";
 import { fail, readJsonObject } from "./errors";
-import { isNonEmptyString } from "./validators";
+import { isNonEmptyString, parseIdArray } from "./validators";
 
 export const collectionPhotosRoute = new Hono();
 
@@ -24,33 +24,24 @@ type ParsedBody =
   | { ok: true; payload: CollectionPhotosPayload }
   | { ok: false; message: string };
 
-function parseCollectionPhotosPayload(body: unknown): ParsedBody {
-  if (!body || typeof body !== "object" || Array.isArray(body)) {
-    return { ok: false, message: "Request body must be a JSON object." };
-  }
-
-  const payload = body as Record<string, unknown>;
+function parseCollectionPhotosPayload(
+  payload: Record<string, unknown>,
+): ParsedBody {
   const collectionId = payload.collectionId;
-  const photoIds = payload.photoIds;
 
   if (!isNonEmptyString(collectionId)) {
     return { ok: false, message: "collectionId must be a non-empty string." };
   }
 
-  if (
-    !Array.isArray(photoIds) ||
-    photoIds.length === 0 ||
-    photoIds.some((id) => !isNonEmptyString(id))
-  ) {
-    return {
-      ok: false,
-      message: "photoIds must be a non-empty array of strings.",
-    };
+  const photoIds = parseIdArray(payload.photoIds, "photoIds");
+
+  if (!photoIds.ok) {
+    return { ok: false, message: photoIds.message };
   }
 
   return {
     ok: true,
-    payload: { collectionId, photoIds: [...new Set(photoIds)] },
+    payload: { collectionId, photoIds: photoIds.ids },
   };
 }
 

@@ -224,6 +224,46 @@ describe("photo and collection routes", () => {
     expect(await errorCode(unknown)).toBe("AREA_NOT_FOUND");
   });
 
+  it("POST /photos/batch-delete 400s on invalid photoIds", async () => {
+    const post = (body: unknown) =>
+      app.request("/api/v1/photos/batch-delete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+
+    for (const body of [
+      {},
+      { photoIds: [] },
+      { photoIds: [""] },
+      { photoIds: ["ok", 3] },
+    ]) {
+      const response = await post(body);
+      expect(response.status).toBe(400);
+      expect(await errorCode(response)).toBe("INVALID_BODY");
+    }
+  });
+
+  it("POST /collection-photos 400s on invalid payload", async () => {
+    const post = (body: unknown) =>
+      app.request("/api/v1/collection-photos", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+
+    for (const body of [
+      {},
+      { collectionId: "", photoIds: ["p1"] },
+      { collectionId: "c1", photoIds: [] },
+      { collectionId: "c1", photoIds: [""] },
+    ]) {
+      const response = await post(body);
+      expect(response.status).toBe(400);
+      expect(await errorCode(response)).toBe("INVALID_BODY");
+    }
+  });
+
   it("POST /collections 409s on a duplicate name in the same area", async () => {
     insertArea("test-area-a");
 
