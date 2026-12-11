@@ -11,6 +11,7 @@ import {
   updateCollection,
 } from "../data/collections";
 import { getPhoto } from "../data/photos";
+import { requireAreaQuery } from "./area-query";
 import { fail, readJsonObject } from "./errors";
 import { isNonEmptyString, isNullableString } from "./validators";
 
@@ -26,22 +27,13 @@ function isUniqueConstraintError(error: unknown): boolean {
 }
 
 collectionsRoute.get("/", (context) => {
-  const areaId = context.req.query("areaId");
+  const areaQuery = requireAreaQuery(context);
 
-  if (!areaId) {
-    return fail(
-      context,
-      400,
-      "AREA_ID_REQUIRED",
-      "The areaId query parameter is required.",
-    );
+  if (!areaQuery.ok) {
+    return areaQuery.response;
   }
 
-  if (!areaExists(areaId)) {
-    return fail(context, 404, "AREA_NOT_FOUND", "Area not found.");
-  }
-
-  return context.json({ items: listCollectionsByArea(areaId) });
+  return context.json({ items: listCollectionsByArea(areaQuery.areaId) });
 });
 
 collectionsRoute.post("/", async (context) => {

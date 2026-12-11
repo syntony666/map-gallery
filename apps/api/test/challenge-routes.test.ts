@@ -214,6 +214,16 @@ describe("photo and collection routes", () => {
     expect(await errorCode(badSort)).toBe("INVALID_QUERY");
   });
 
+  it("GET /collections 400s without areaId and 404s on unknown area", async () => {
+    const missing = await app.request("/api/v1/collections");
+    expect(missing.status).toBe(400);
+    expect(await errorCode(missing)).toBe("AREA_ID_REQUIRED");
+
+    const unknown = await app.request("/api/v1/collections?areaId=nope");
+    expect(unknown.status).toBe(404);
+    expect(await errorCode(unknown)).toBe("AREA_NOT_FOUND");
+  });
+
   it("POST /collections 409s on a duplicate name in the same area", async () => {
     insertArea("test-area-a");
 

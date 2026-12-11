@@ -14,6 +14,7 @@ import {
   listPhotos,
   updatePhotoWithCollections,
 } from "../data/photos";
+import { requireAreaQuery } from "./area-query";
 import { fail, readJsonObject } from "./errors";
 import { removeUploadedImage } from "../uploads-store";
 import {
@@ -65,21 +66,13 @@ function collectionAreaError(
 }
 
 photosRoute.get("/", (context) => {
-  const areaId = context.req.query("areaId");
+  const areaQuery = requireAreaQuery(context);
 
-  if (!areaId) {
-    return fail(
-      context,
-      400,
-      "AREA_ID_REQUIRED",
-      "The areaId query parameter is required.",
-    );
+  if (!areaQuery.ok) {
+    return areaQuery.response;
   }
 
-  if (!areaExists(areaId)) {
-    return fail(context, 404, "AREA_NOT_FOUND", "Area not found.");
-  }
-
+  const areaId = areaQuery.areaId;
   const sort = parseSort(context.req.query("sort"));
 
   if (!sort) {
