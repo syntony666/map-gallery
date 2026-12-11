@@ -3,6 +3,7 @@ import type {
   CheckpointDataResponse,
   CheckInGpsFix,
   CheckInPhoto,
+  ErrorCode,
 } from "@map-gallery/shared";
 import {
   formatCheckpointSeq,
@@ -14,6 +15,7 @@ import { useDialogs } from "../../hooks/useDialogs";
 import { challengeStore } from "../../stores/challenge.store";
 import { ApiError } from "../../stores/api-client";
 import { galleryStore } from "../../stores/gallery.store";
+import { alertMessage } from "../../utils/alert";
 import { ensureAdminToken } from "../../utils/auth";
 import {
   eventMonthPath,
@@ -35,31 +37,25 @@ import { Stamp } from "./Stamp";
 // round trip before the fix is refreshed.
 const FIX_REFRESH_MARGIN_MS = 15_000;
 
-function checkInErrorMessage(reason: unknown, copy: CadenceCopy): string {
-  if (reason instanceof ApiError) {
-    switch (reason.code) {
-      case "STALE_FIX":
-        return "定位已過期，請重新取得定位後再打卡（若重複出現，請檢查裝置的日期時間設定）";
-      case "ACCURACY_TOO_LOW":
-        return "定位誤差太大，請到空曠處重新定位後再試";
-      case "OUT_OF_RANGE":
-        return "距離打卡點太遠，請靠近一點再試";
-      case "ALREADY_CHECKED_IN":
-        return "這一站已經蓋過章了";
-      case "MONTH_COMPLETED":
-        return copy.monthCompletedText;
-      case "CHECKPOINT_UNVERIFIED":
-        return "此站點位置資料待確認，暫時無法打卡";
-      case "UNAUTHORIZED":
-        return "管理碼已失效，請重新輸入";
-      case "UPLOAD_TOO_LARGE":
-        return "照片超過大小上限";
-      default:
-        return reason.message;
-    }
-  }
+const CHECK_IN_ERROR_MESSAGES: Partial<Record<ErrorCode, string>> = {
+  STALE_FIX:
+    "定位已過期，請重新取得定位後再打卡（若重複出現，請檢查裝置的日期時間設定）",
+  ACCURACY_TOO_LOW: "定位誤差太大，請到空曠處重新定位後再試",
+  OUT_OF_RANGE: "距離打卡點太遠，請靠近一點再試",
+  ALREADY_CHECKED_IN: "這一站已經蓋過章了",
+  CHECKPOINT_UNVERIFIED: "此站點位置資料待確認，暫時無法打卡",
+  UNAUTHORIZED: "管理碼已失效，請重新輸入",
+  UPLOAD_TOO_LARGE: "照片超過大小上限",
+};
 
-  return "打卡失敗，請再試一次";
+function checkInErrorMessage(reason: unknown, copy: CadenceCopy): string {
+  if (!(reason instanceof ApiError)) {
+    return "打卡失敗，請再試一次";
+  }
+  return alertMessage(reason, "打卡失敗，請再試一次", {
+    ...CHECK_IN_ERROR_MESSAGES,
+    MONTH_COMPLETED: copy.monthCompletedText,
+  });
 }
 
 function locateErrorMessage(reason: unknown): string {
