@@ -114,6 +114,24 @@ function toRunResponse(
   };
 }
 
+type EventSummaryRow = ReturnType<typeof listChallengeEventsByArea>[number];
+
+function toEventSummary(event: EventSummaryRow, now: Date) {
+  const { status } = monthStatus(event, now);
+
+  return {
+    id: event.id,
+    areaId: event.areaId,
+    cadence: event.cadence,
+    title: event.title,
+    description: event.description,
+    coverImage: event.coverImage,
+    refDistanceKm: event.refDistanceKm,
+    checkpointCount: event.checkpointCount,
+    monthStatus: status,
+  };
+}
+
 function toCheckInResponse(row: CheckInWithPhoto): CheckInDataResponse {
   return {
     id: row.checkIn.id,
@@ -241,21 +259,9 @@ export function listAreaChallenges(context: Context) {
   }
 
   const now = new Date();
-  const events = listChallengeEventsByArea(areaId).map((event) => {
-    const { status } = monthStatus(event, now);
-
-    return {
-      id: event.id,
-      areaId: event.areaId,
-      cadence: event.cadence,
-      title: event.title,
-      description: event.description,
-      coverImage: event.coverImage,
-      refDistanceKm: event.refDistanceKm,
-      checkpointCount: event.checkpointCount,
-      monthStatus: status,
-    };
-  });
+  const events = listChallengeEventsByArea(areaId).map((event) =>
+    toEventSummary(event, now),
+  );
 
   return context.json({ areaId, events });
 }
@@ -263,22 +269,10 @@ export function listAreaChallenges(context: Context) {
 /** GET /challenges — every event across areas, for the global overview. */
 challengesRoute.get("/", (context) => {
   const now = new Date();
-  const events = listAllChallengeEvents().map((event) => {
-    const { status } = monthStatus(event, now);
-
-    return {
-      id: event.id,
-      areaId: event.areaId,
-      areaName: event.areaName,
-      cadence: event.cadence,
-      title: event.title,
-      description: event.description,
-      coverImage: event.coverImage,
-      refDistanceKm: event.refDistanceKm,
-      checkpointCount: event.checkpointCount,
-      monthStatus: status,
-    };
-  });
+  const events = listAllChallengeEvents().map((event) => ({
+    ...toEventSummary(event, now),
+    areaName: event.areaName,
+  }));
 
   return context.json({ events });
 });
