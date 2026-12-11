@@ -11,6 +11,7 @@
     "dev:api": "npm run dev --workspace=@map-gallery/api",
     "build": "npm run build --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
     "db:generate": "npm run db:generate --workspace=@map-gallery/api",
     "db:migrate": "npm run db:migrate --workspace=@map-gallery/api",
     "db:seed": "npm run db:seed --workspace=@map-gallery/api",
