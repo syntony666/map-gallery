@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { copyFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 import { and, eq, inArray, like } from "drizzle-orm";
@@ -18,6 +19,41 @@ import { DEMO_PHOTOS_DIR, UPLOADS_DIR } from "../paths";
 import { removeUploadedImage, uploadFilePath } from "../uploads-store";
 
 const DEMO_TOKEN_PREFIX = "demo-";
+
+// Filename stems tried in order per checkpoint; {checkpointId} and {seq}
+// (2-digit) are substituted.
+const DEMO_PHOTO_STEMS: Record<string, string[]> = {
+  "taipei-riverside-bike-tour": ["{checkpointId}", "{seq}"],
+  "taiwan-lighthouse-tour": ["{checkpointId}", "lh-cp{seq}"],
+};
+const DEFAULT_STEMS = ["{checkpointId}", "{seq}"];
+const DEMO_PHOTO_EXTENSIONS = [".webp", ".jpg", ".jpeg", ".png"];
+
+/** First existing demo photo for a checkpoint, or null when none is staged. */
+export function findDemoPhoto(
+  photosDir: string,
+  eventId: string,
+  checkpoint: { id: string; seq: number },
+): string | null {
+  const stems = DEMO_PHOTO_STEMS[eventId] ?? DEFAULT_STEMS;
+  const seq = String(checkpoint.seq).padStart(2, "0");
+
+  for (const stem of stems) {
+    const base = stem
+      .replaceAll("{checkpointId}", checkpoint.id)
+      .replaceAll("{seq}", seq);
+
+    for (const extension of DEMO_PHOTO_EXTENSIONS) {
+      const candidate = path.join(photosDir, `${base}${extension}`);
+
+      if (existsSync(candidate)) {
+        return candidate;
+      }
+    }
+  }
+
+  return null;
+}
 
 export type DemoSeedReport = {
   eventId: string;
@@ -143,10 +179,16 @@ export async function seedDemo(options: {
     };
 
     for (const [index, checkpoint] of targets.entries()) {
-      const source = path.join(
-        photosDir,
-        `${String(checkpoint.seq).padStart(2, "0")}.webp`,
-      );
+      const source = findDemoPhoto(photosDir, event.id, checkpoint);
+
+      if (!source) {
+        report.skipped.push({
+          checkpointId: checkpoint.id,
+          reason: "NO_DEMO_PHOTO",
+        });
+        continue;
+      }
+
       const image = `/uploads/demo-${checkpoint.id}${path.extname(source)}`;
 
       await copyFile(source, uploadFilePath(image));

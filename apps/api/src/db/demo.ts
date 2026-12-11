@@ -12,6 +12,9 @@ import { seedDemo } from "./demo-seed";
  * --events  Comma-separated event ids (default: taipei-riverside-bike-tour).
  * --complete  Stamp every checkpoint; by default the highest-sequence one
  *             is left open for the demo.
+ *
+ * This replaces the old one-off ops-demo-complete script:
+ *   npm run db:demo -w @map-gallery/api -- --events=taipei-riverside-bike-tour,taiwan-lighthouse-tour --complete
  */
 
 const DEFAULT_EVENT_ID = "taipei-riverside-bike-tour";
