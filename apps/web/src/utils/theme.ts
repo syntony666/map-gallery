@@ -11,17 +11,20 @@ export function themeMode(): ThemeMode {
   return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
+/** Paints body's inline background with the sea var for iOS chrome. */
+export function paintBodySea() {
+  const sea = getComputedStyle(document.documentElement)
+    .getPropertyValue("--map-sea")
+    .trim();
+  document.body.style.backgroundColor = sea || "#9ecdda";
+}
+
 export function applyThemeMode(mode: ThemeMode) {
   localStorage.setItem(STORAGE_KEY, mode);
   document.documentElement.dataset.mode = mode;
   // The map page paints body for iOS chrome; re-read the sea var so a
   // mid-session toggle doesn't leave a stale tint behind.
   if (document.body.style.backgroundColor) {
-    const sea = getComputedStyle(document.documentElement)
-      .getPropertyValue("--map-sea")
-      .trim();
-    if (sea) {
-      document.body.style.backgroundColor = sea;
-    }
+    paintBodySea();
   }
 }

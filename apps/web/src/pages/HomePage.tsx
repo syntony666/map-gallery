@@ -13,6 +13,7 @@ import { DistrictPanel } from "../components/map/DistrictPanel";
 import { TaiwanMap } from "../components/map/TaiwanMap";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { useMapPageController } from "../hooks/useMapPageController";
+import { paintBodySea } from "../utils/theme";
 
 export function HomePage() {
   const { areas, areasError, selectedArea, selectArea, photos } =
@@ -25,10 +26,7 @@ export function HomePage() {
   // background — paint it sea colored while this page is mounted.
   useEffect(() => {
     const prev = document.body.style.backgroundColor;
-    const sea = getComputedStyle(document.documentElement)
-      .getPropertyValue("--map-sea")
-      .trim();
-    document.body.style.backgroundColor = sea || "#9ecdda";
+    paintBodySea();
     return () => {
       document.body.style.backgroundColor = prev;
     };
