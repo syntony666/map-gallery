@@ -7,8 +7,6 @@ import type {
   CollectionPhotosRequest,
   CreateCollectionRequest,
   CreatePhotoRequest,
-  ErrorCode,
-  ErrorDataResponse,
   PhotoDataResponse,
   PhotoListDataResponse,
   UpdateAreaContentRequest,
@@ -25,8 +23,8 @@ import type {
   Photo,
   PhotoDetail,
 } from "../types/gallery.type";
+import { API_BASE, requestData } from "./api-client";
 import { toArea, toCollection, toPhoto, toPhotoDetail } from "./mappers";
-import { getAdminToken } from "../utils/auth";
 
 export type PhotoListResult = {
   photos: Photo[];
@@ -35,58 +33,6 @@ export type PhotoListResult = {
   total: number;
   totalPages: number;
 };
-
-export class GalleryStoreError extends Error {
-  readonly status: number;
-  readonly code: ErrorCode | undefined;
-
-  constructor(status: number, message: string, code?: ErrorCode) {
-    super(message);
-    this.name = "GalleryStoreError";
-    this.status = status;
-    this.code = code;
-  }
-}
-
-export async function requestData<T>(
-  path: string,
-  options: { method?: string; body?: unknown; keepalive?: boolean } = {},
-): Promise<T> {
-  const token = getAdminToken();
-  const isFormData = options.body instanceof FormData;
-
-  const response = await fetch(path, {
-    method: options.method ?? "GET",
-    headers: {
-      ...(options.body !== undefined && !isFormData
-        ? { "Content-Type": "application/json" }
-        : {}),
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
-    body:
-      options.body === undefined
-        ? undefined
-        : isFormData
-          ? (options.body as FormData)
-          : JSON.stringify(options.body),
-    keepalive: options.keepalive,
-  });
-
-  const body = (await response.json().catch(() => null)) as
-    T | ErrorDataResponse | null;
-
-  if (!response.ok) {
-    const errorResponse = body as ErrorDataResponse | null;
-
-    throw new GalleryStoreError(
-      response.status,
-      errorResponse?.error?.message ?? `Request failed: ${response.status}`,
-      errorResponse?.error?.code,
-    );
-  }
-
-  return body as T;
-}
 
 function toSearchParams(
   values: Record<string, string | number | undefined>,
@@ -108,7 +54,7 @@ function toSearchParams(
 
 async function getAreaById(areaId: string): Promise<Area> {
   const areaResponse = await requestData<AreaDataResponse>(
-    `/api/v1/areas/${areaId}`,
+    `${API_BASE}/areas/${areaId}`,
   );
 
   return toArea(areaResponse);
@@ -116,7 +62,7 @@ async function getAreaById(areaId: string): Promise<Area> {
 
 async function getCollectionsByAreaId(areaId: string): Promise<Collection[]> {
   const collectionsResponse = await requestData<CollectionListDataResponse>(
-    `/api/v1/collections?areaId=${areaId}`,
+    `${API_BASE}/collections?areaId=${areaId}`,
   );
 
   return collectionsResponse.items.map(toCollection);
@@ -124,14 +70,14 @@ async function getCollectionsByAreaId(areaId: string): Promise<Collection[]> {
 
 async function getPhotoById(photoId: string): Promise<PhotoDetail> {
   const photoResponse = await requestData<PhotoDataResponse>(
-    `/api/v1/photos/${photoId}`,
+    `${API_BASE}/photos/${photoId}`,
   );
 
   return toPhotoDetail(photoResponse);
 }
 
 async function getAreas(): Promise<Area[]> {
-  const response = await requestData<AreaListDataResponse>("/api/v1/areas");
+  const response = await requestData<AreaListDataResponse>(`${API_BASE}/areas`);
 
   return response.items.map(toArea);
 }
@@ -140,7 +86,7 @@ async function updateAreaContent(
   areaId: string,
   payload: UpdateAreaContentRequest,
 ): Promise<void> {
-  await requestData(`/api/v1/areas/${areaId}/content`, {
+  await requestData(`${API_BASE}/areas/${areaId}/content`, {
     method: "PATCH",
     body: payload,
   });
@@ -148,7 +94,7 @@ async function updateAreaContent(
 
 async function getPhotos(query: GetPhotosQuery = {}): Promise<PhotoListResult> {
   const response = await requestData<PhotoListDataResponse>(
-    `/api/v1/photos${toSearchParams({
+    `${API_BASE}/photos${toSearchParams({
       areaId: query.areaId,
       collectionId: query.collectionId,
       keyword: query.keyword,
@@ -168,7 +114,7 @@ async function getPhotos(query: GetPhotosQuery = {}): Promise<PhotoListResult> {
 }
 
 async function deletePhotos(photoIds: string[]): Promise<void> {
-  await requestData(`/api/v1/photos/batch-delete`, {
+  await requestData(`${API_BASE}/photos/batch-delete`, {
     method: "POST",
     body: { photoIds } satisfies BatchDeletePhotosRequest,
   });
@@ -178,7 +124,7 @@ async function uploadImage(image: Blob): Promise<UploadImageDataResponse> {
   const formData = new FormData();
   formData.set("file", image, "photo.webp");
 
-  return requestData<UploadImageDataResponse>(`/api/v1/uploads`, {
+  return requestData<UploadImageDataResponse>(`${API_BASE}/uploads`, {
     method: "POST",
     body: formData,
   });
@@ -194,14 +140,14 @@ async function deleteUpload(
     return;
   }
 
-  await requestData(`/api/v1/uploads/${name}`, {
+  await requestData(`${API_BASE}/uploads/${name}`, {
     method: "DELETE",
     keepalive: options.keepalive,
   });
 }
 
 async function createPhoto(payload: CreatePhotoRequest): Promise<PhotoDetail> {
-  const response = await requestData<PhotoDataResponse>(`/api/v1/photos`, {
+  const response = await requestData<PhotoDataResponse>(`${API_BASE}/photos`, {
     method: "POST",
     body: payload,
   });
@@ -214,7 +160,7 @@ async function updatePhoto(
   payload: UpdatePhotoRequest,
 ): Promise<PhotoDetail> {
   const response = await requestData<PhotoDataResponse>(
-    `/api/v1/photos/${photoId}`,
+    `${API_BASE}/photos/${photoId}`,
     {
       method: "PATCH",
       body: payload,
@@ -228,7 +174,7 @@ async function createCollection(
   payload: CreateCollectionRequest,
 ): Promise<Collection> {
   const response = await requestData<CollectionDataResponse>(
-    `/api/v1/collections`,
+    `${API_BASE}/collections`,
     {
       method: "POST",
       body: payload,
@@ -243,7 +189,7 @@ async function updateCollection(
   payload: UpdateCollectionRequest,
 ): Promise<Collection> {
   const response = await requestData<CollectionDataResponse>(
-    `/api/v1/collections/${collectionId}`,
+    `${API_BASE}/collections/${collectionId}`,
     {
       method: "PATCH",
       body: payload,
@@ -253,7 +199,7 @@ async function updateCollection(
 }
 
 async function deleteCollection(collectionId: string): Promise<void> {
-  await requestData(`/api/v1/collections/${collectionId}`, {
+  await requestData(`${API_BASE}/collections/${collectionId}`, {
     method: "DELETE",
   });
 }
@@ -262,7 +208,7 @@ async function addPhotosToCollection(
   payload: CollectionPhotosRequest,
 ): Promise<Collection> {
   const response = await requestData<CollectionDataResponse>(
-    `/api/v1/collection-photos`,
+    `${API_BASE}/collection-photos`,
     { method: "POST", body: payload },
   );
   return toCollection(response);
@@ -272,7 +218,7 @@ async function removePhotosFromCollection(
   payload: CollectionPhotosRequest,
 ): Promise<Collection> {
   const response = await requestData<CollectionDataResponse>(
-    `/api/v1/collection-photos/batch-delete`,
+    `${API_BASE}/collection-photos/batch-delete`,
     { method: "POST", body: payload },
   );
   return toCollection(response);

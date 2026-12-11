@@ -12,7 +12,8 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { useDialogs } from "../../hooks/useDialogs";
 import { challengeStore } from "../../stores/challenge.store";
-import { galleryStore, GalleryStoreError } from "../../stores/gallery.store";
+import { ApiError } from "../../stores/api-client";
+import { galleryStore } from "../../stores/gallery.store";
 import { ensureAdminToken } from "../../utils/auth";
 import {
   eventMonthPath,
@@ -35,7 +36,7 @@ import { Stamp } from "./Stamp";
 const FIX_REFRESH_MARGIN_MS = 15_000;
 
 function checkInErrorMessage(reason: unknown, copy: CadenceCopy): string {
-  if (reason instanceof GalleryStoreError) {
+  if (reason instanceof ApiError) {
     switch (reason.code) {
       case "STALE_FIX":
         return "定位已過期，請重新取得定位後再打卡（若重複出現，請檢查裝置的日期時間設定）";

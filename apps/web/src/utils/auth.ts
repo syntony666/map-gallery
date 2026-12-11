@@ -1,4 +1,5 @@
 import type { Dialogs } from "../hooks/useDialogs";
+import { API_BASE } from "../stores/api-client";
 import { readStorage, STORAGE_KEYS, writeStorage } from "./storage";
 
 let cachedToken: string | null | undefined;
@@ -17,7 +18,7 @@ function setAdminToken(token: string): void {
 }
 
 async function checkToken(token: string): Promise<boolean> {
-  const response = await fetch("/api/v1/auth/check", {
+  const response = await fetch(`${API_BASE}/auth/check`, {
     headers: { Authorization: `Bearer ${token}` },
   }).catch(() => null);
 

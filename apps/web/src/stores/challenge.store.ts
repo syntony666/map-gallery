@@ -7,27 +7,27 @@ import type {
   CreateCheckInRequest,
 } from "@map-gallery/shared";
 
-import { requestData } from "./gallery.store";
+import { API_BASE, requestData } from "./api-client";
 
 async function getAreaChallenges(areaId: string) {
   return requestData<ChallengeAreaOverviewDataResponse>(
-    `/api/v1/areas/${areaId}/challenges`,
+    `${API_BASE}/areas/${areaId}/challenges`,
   );
 }
 
 async function getAllChallenges() {
-  return requestData<ChallengeOverviewDataResponse>(`/api/v1/challenges`);
+  return requestData<ChallengeOverviewDataResponse>(`${API_BASE}/challenges`);
 }
 
 async function getChallengeEvent(eventId: string) {
   return requestData<ChallengeEventDataResponse>(
-    `/api/v1/challenges/${eventId}`,
+    `${API_BASE}/challenges/${eventId}`,
   );
 }
 
 async function getChallengeMonth(eventId: string, monthKey: string) {
   return requestData<ChallengeMonthDataResponse>(
-    `/api/v1/challenges/${eventId}/months/${monthKey}`,
+    `${API_BASE}/challenges/${eventId}/months/${monthKey}`,
   );
 }
 
@@ -36,14 +36,14 @@ async function createCheckIn(
   payload: CreateCheckInRequest,
 ) {
   return requestData<CreateCheckInDataResponse>(
-    `/api/v1/challenges/${eventId}/check-ins`,
+    `${API_BASE}/challenges/${eventId}/check-ins`,
     { method: "POST", body: payload },
   );
 }
 
 async function resetChallenge(eventId: string) {
   return requestData<{ deletedRuns: number }>(
-    `/api/v1/challenges/${eventId}/reset`,
+    `${API_BASE}/challenges/${eventId}/reset`,
     { method: "POST" },
   );
 }
