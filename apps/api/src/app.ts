@@ -1,5 +1,5 @@
 import path from "node:path";
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
 import { serveStatic } from "@hono/node-server/serve-static";
 import { isAdminAuthorized, requireAdmin } from "./auth";
 import { fail } from "./routes/errors";
@@ -14,20 +14,16 @@ import { DATA_DIR, WEB_DIST_DIR } from "./paths";
 
 export const app = new Hono();
 
-app.get("/health", (context) => {
-  return context.json({
-    ok: true,
-    service: "map-gallery-api",
-  });
-});
-
-app.get("/api/v1/health", (context) => {
+const health = (context: Context) => {
   return context.json({
     ok: true,
     service: "map-gallery-api",
     version: "v1",
   });
-});
+};
+
+app.get("/health", health);
+app.get("/api/v1/health", health);
 
 app.get("/api/v1/auth/check", (context) => {
   return isAdminAuthorized(context)

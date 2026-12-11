@@ -282,3 +282,31 @@ describe("photo and collection routes", () => {
     expect(await errorCode(second)).toBe("COLLECTION_NAME_CONFLICT");
   });
 });
+
+describe("health and uploads", () => {
+  it("GET /health and /api/v1/health return the same payload", async () => {
+    for (const path of ["/health", "/api/v1/health"]) {
+      const response = await app.request(path);
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({
+        ok: true,
+        service: "map-gallery-api",
+        version: "v1",
+      });
+    }
+  });
+
+  it("POST /uploads 400s with UPLOAD_TOO_LARGE above the cap", async () => {
+    const response = await app.request("/api/v1/uploads", {
+      method: "POST",
+      headers: { "content-length": String(26 * 1024 * 1024) },
+    });
+    expect(response.status).toBe(400);
+
+    const body = (await response.json()) as {
+      error: { code: string; message: string };
+    };
+    expect(body.error.code).toBe("UPLOAD_TOO_LARGE");
+    expect(body.error.message).toBe("Upload must be 25 MB or smaller.");
+  });
+});

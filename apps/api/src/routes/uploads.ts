@@ -8,6 +8,7 @@ import { uploadFilePath } from "../uploads-store";
 import { fail } from "./errors";
 
 const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
+const MAX_UPLOAD_MESSAGE = `Upload must be ${MAX_UPLOAD_BYTES / 1024 / 1024} MB or smaller.`;
 
 const EXTENSION_BY_MIME: Record<string, string> = {
   "image/jpeg": ".jpg",
@@ -23,12 +24,7 @@ uploadsRoute.post("/", async (context) => {
   const contentLength = Number(context.req.header("content-length") ?? 0);
 
   if (contentLength > MAX_UPLOAD_BYTES) {
-    return fail(
-      context,
-      400,
-      "UPLOAD_TOO_LARGE",
-      "Upload must be 25 MB or smaller.",
-    );
+    return fail(context, 400, "UPLOAD_TOO_LARGE", MAX_UPLOAD_MESSAGE);
   }
 
   const body = await context.req.parseBody();
@@ -55,12 +51,7 @@ uploadsRoute.post("/", async (context) => {
   }
 
   if (file.size > MAX_UPLOAD_BYTES) {
-    return fail(
-      context,
-      400,
-      "UPLOAD_TOO_LARGE",
-      "Upload must be 25 MB or smaller.",
-    );
+    return fail(context, 400, "UPLOAD_TOO_LARGE", MAX_UPLOAD_MESSAGE);
   }
 
   const name = `${randomUUID()}${extension}`;
