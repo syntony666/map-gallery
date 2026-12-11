@@ -1,5 +1,6 @@
 import type {
   ChallengeAreaOverviewDataResponse,
+  ChallengeCadence,
   ChallengeEventDataResponse,
   ChallengeMonthDataResponse,
   ChallengeMonthStatus,
@@ -37,13 +38,10 @@ import {
 } from "../data/challenges";
 import {
   getActiveRun,
-  getAllRuns,
-  getCompletedMonthRun,
-  getCompletedRun,
   getRunById,
-  getRunsForMonth,
   type ChallengeRunRow,
 } from "../data/challenge-runs";
+import { cadencePolicy } from "../data/challenge-cadence";
 import { areaExists } from "../data/areas";
 import { fail, readJsonObject } from "./errors";
 import { isNonEmptyString, isValidDateString } from "./validators";
@@ -152,16 +150,11 @@ function toCheckInResponse(row: CheckInWithPhoto): CheckInDataResponse {
 }
 
 function monthStatus(
-  event: { id: string; timeZone: string; cadence: string },
+  event: { id: string; timeZone: string; cadence: ChallengeCadence },
   now: Date,
 ): { monthKey: string; status: ChallengeMonthStatus } {
   const monthKey = monthKeyOf(localDateString(now, event.timeZone));
-  // Open events treat the whole run log as the current challenge — a run
-  // started last month still counts as the ongoing journey.
-  const runs =
-    event.cadence === "open"
-      ? getAllRuns(event.id)
-      : getRunsForMonth(event.id, monthKey);
+  const runs = cadencePolicy(event.cadence).runsInScope(event.id, monthKey);
 
   return {
     monthKey,
@@ -300,9 +293,7 @@ challengesRoute.get("/:eventId", (context) => {
   // checkpoint tiles keep showing them lit after completion.
   if (!currentRun && status === "completed") {
     currentRun =
-      (event.cadence === "open"
-        ? getCompletedRun(event.id)
-        : getCompletedMonthRun(event.id, monthKey)) ?? null;
+      cadencePolicy(event.cadence).completedRun(event.id, monthKey) ?? null;
   }
 
   return context.json({
@@ -352,11 +343,8 @@ challengesRoute.get("/:eventId/months/:monthKey", (context) => {
   const currentMonthKey = monthKeyOf(
     localDateString(now, event.timeZone),
   );
-  // Open events have no month partition — the "month" page is the whole log.
-  const open = event.cadence === "open";
-  const runs = open
-    ? getAllRuns(event.id)
-    : getRunsForMonth(event.id, monthKey);
+  const policy = cadencePolicy(event.cadence);
+  const runs = policy.runsInScope(event.id, monthKey);
   const checkInsByRun = new Map<string, CheckInWithPhoto[]>();
 
   for (const row of getCheckInsWithPhotos(runs.map((run) => run.id))) {
@@ -370,12 +358,14 @@ challengesRoute.get("/:eventId/months/:monthKey", (context) => {
     checkIns: (checkInsByRun.get(run.id) ?? []).map(toCheckInResponse),
   }));
 
+  const reportedMonthKey = policy.reportedMonthKey(monthKey, currentMonthKey);
+
   return context.json({
     eventId: event.id,
-    monthKey: open ? currentMonthKey : monthKey,
+    monthKey: reportedMonthKey,
     monthStatus: monthStatusForRuns(
       runs.map((run) => deriveRunStatus(run, now)),
-      open ? currentMonthKey : monthKey,
+      reportedMonthKey,
       currentMonthKey,
     ),
     runs: runResponses,

@@ -5,7 +5,7 @@ import {
   monthKeyOf,
 } from "@map-gallery/shared";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
-import { nextMidnightUtc } from "../challenge-time";
+import { cadencePolicy } from "./challenge-cadence";
 import { db } from "../db";
 import {
   areas,
@@ -17,13 +17,7 @@ import {
   photoCollections,
   photos,
 } from "../db/schema";
-import {
-  countEventRuns,
-  countMonthRuns,
-  getActiveRun,
-  getCompletedMonthRun,
-  getCompletedRun,
-} from "./challenge-runs";
+import { getActiveRun } from "./challenge-runs";
 import { countRows } from "./query";
 
 export type ChallengeEventRow = typeof challengeEvents.$inferSelect;
@@ -179,12 +173,8 @@ export function performCheckIn(params: {
   const nowIso = now.toISOString();
   const localDate = localDateString(now, event.timeZone);
   const monthKey = monthKeyOf(localDate);
-  const open = event.cadence === "open";
-  // Open runs are a slow journey with no same-day expiry — a far-future
-  // deadline keeps deriveRunStatus "active" until the tour is completed.
-  const deadlineAt = open
-    ? new Date("9999-12-31T23:59:59.999Z")
-    : nextMidnightUtc(localDate, event.timeZone);
+  const policy = cadencePolicy(event.cadence);
+  const deadlineAt = policy.deadline(localDate, event.timeZone);
   const checkpointTotal = getEventCheckpoints(event.id).length;
   // Island-wide events leave the event area null; each checkpoint then
   // carries the county its check-in photo should land in.
@@ -195,13 +185,7 @@ export function performCheckIn(params: {
   }
 
   return db.transaction(() => {
-    // Monthly events reopen each month; an open event closes for good once
-    // the tour is completed.
-    if (
-      open
-        ? getCompletedRun(event.id)
-        : getCompletedMonthRun(event.id, monthKey)
-    ) {
+    if (policy.completedRun(event.id, monthKey)) {
       return { ok: false, code: "MONTH_COMPLETED" };
     }
 
@@ -223,10 +207,7 @@ export function performCheckIn(params: {
         eventId: event.id,
         monthKey,
         challengeDate: localDate,
-        attemptNo:
-          (open
-            ? countEventRuns(event.id)
-            : countMonthRuns(event.id, monthKey)) + 1,
+        attemptNo: policy.attemptCount(event.id, monthKey) + 1,
         startedAt: nowIso,
         deadlineAt: deadlineAt.toISOString(),
         status: "active",

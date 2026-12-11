@@ -19,7 +19,6 @@ export function getRunsForMonth(eventId: string, monthKey: string) {
     .all();
 }
 
-/** Open-cadence events keep one running log across months. */
 export function getAllRuns(eventId: string) {
   return db
     .select()
