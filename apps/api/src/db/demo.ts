@@ -14,6 +14,7 @@ import {
   getEventCheckpoints,
   performCheckIn,
 } from "../data/challenges";
+import { DEMO_PHOTOS_DIR, UPLOADS_DIR } from "../paths";
 
 /**
  * Demo seed for the Taipei ride: stamps every checkpoint but the last one
@@ -25,8 +26,8 @@ import {
 const DEMO_EVENT_ID = "taipei-riverside-bike-tour";
 const DEMO_TOKEN_PREFIX = "demo-";
 
-const demoPhotosDir = path.resolve(import.meta.dirname, "../../demo-photos");
-const uploadsDir = path.resolve(import.meta.dirname, "../../data/uploads");
+const demoPhotosDir = DEMO_PHOTOS_DIR;
+const uploadsDir = UPLOADS_DIR;
 
 async function wipePreviousDemo(eventId: string) {
   const staleCheckIns = db

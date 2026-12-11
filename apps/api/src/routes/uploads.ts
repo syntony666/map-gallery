@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { Hono } from "hono";
+import { UPLOADS_DIR } from "../paths";
 import { fail } from "./errors";
 
 const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
@@ -14,7 +15,7 @@ const EXTENSION_BY_MIME: Record<string, string> = {
   "image/avif": ".avif",
 };
 
-const uploadsDir = path.resolve(import.meta.dirname, "../../data/uploads");
+const uploadsDir = UPLOADS_DIR;
 
 export const uploadsRoute = new Hono();
 

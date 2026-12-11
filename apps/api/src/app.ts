@@ -10,6 +10,7 @@ import { collectionsRoute } from "./routes/collections";
 import { photosRoute } from "./routes/photos";
 import { uploadsRoute } from "./routes/uploads";
 import { getAreaMeta, getHomeMeta, getPhotoMeta, serveMetaPage } from "./seo";
+import { DATA_DIR, WEB_DIST_DIR } from "./paths";
 
 export const app = new Hono();
 
@@ -59,10 +60,10 @@ app.onError((error, context) => {
 });
 
 // SPA static files; /api requests are handled by the routes above
-const distPath = path.resolve(import.meta.dirname, "../../web/dist");
+const distPath = WEB_DIST_DIR;
 // serveStatic joins the full request path onto root, so root is the data
 // dir and /uploads/* lands inside data/uploads/.
-const dataPath = path.resolve(import.meta.dirname, "../data");
+const dataPath = DATA_DIR;
 
 app.use("/uploads/*", serveStatic({ root: dataPath }));
 

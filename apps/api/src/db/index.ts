@@ -1,14 +1,9 @@
-import path from "node:path";
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
+import { DATABASE_PATH } from "../paths";
 import * as schema from "./schema";
 
-const databasePath = path.resolve(
-  import.meta.dirname,
-  "../../data/map-gallery.db",
-);
-
-const sqlite = new Database(databasePath);
+const sqlite = new Database(DATABASE_PATH);
 
 sqlite.pragma("foreign_keys = ON");
 sqlite.pragma("journal_mode = WAL");
