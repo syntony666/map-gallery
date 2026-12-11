@@ -4,7 +4,7 @@ import type {
   ChallengeRunDataResponse,
   CheckpointDataResponse,
 } from "@map-gallery/shared";
-import { Hono, type Context } from "hono";
+import { Hono, type Context, type MiddlewareHandler } from "hono";
 import {
   FRESH_FIX_WINDOW_MS,
   haversineMeters,
@@ -33,6 +33,7 @@ import {
   listAllChallengeEvents,
   listChallengeEventsByArea,
   performCheckIn,
+  type ChallengeEventRow,
   type ChallengeRunRow,
   type CheckInRow,
 } from "../data/challenges";
@@ -44,7 +45,28 @@ const MAX_FUTURE_SKEW_MS = 15_000;
 const MAX_CLIENT_TOKEN_LENGTH = 200;
 const MONTH_KEY_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
 
-export const challengesRoute = new Hono();
+type EventVariables = { Variables: { event: ChallengeEventRow } };
+
+export const challengesRoute = new Hono<EventVariables>();
+
+const loadEvent: MiddlewareHandler<EventVariables> = async (context, next) => {
+  const event = getChallengeEvent(context.req.param("eventId") ?? "");
+
+  if (!event) {
+    return fail(
+      context,
+      404,
+      "CHALLENGE_NOT_FOUND",
+      "Challenge event not found.",
+    );
+  }
+
+  context.set("event", event);
+  return next();
+};
+
+challengesRoute.use("/:eventId", loadEvent);
+challengesRoute.use("/:eventId/*", loadEvent);
 
 type CheckInWithPhoto = {
   checkIn: CheckInRow;
@@ -262,17 +284,7 @@ challengesRoute.get("/", (context) => {
 });
 
 challengesRoute.get("/:eventId", (context) => {
-  const event = getChallengeEvent(context.req.param("eventId"));
-
-  if (!event) {
-    return fail(
-      context,
-      404,
-      "CHALLENGE_NOT_FOUND",
-      "Challenge event not found.",
-    );
-  }
-
+  const event = context.get("event");
   const now = new Date();
   const { status, monthKey } = monthStatus(event, now);
   const activeRun = getActiveRun(event.id);
@@ -320,17 +332,7 @@ challengesRoute.get("/:eventId", (context) => {
 });
 
 challengesRoute.get("/:eventId/months/:monthKey", (context) => {
-  const event = getChallengeEvent(context.req.param("eventId"));
-
-  if (!event) {
-    return fail(
-      context,
-      404,
-      "CHALLENGE_NOT_FOUND",
-      "Challenge event not found.",
-    );
-  }
-
+  const event = context.get("event");
   const monthKey = context.req.param("monthKey");
 
   if (!MONTH_KEY_PATTERN.test(monthKey)) {
@@ -378,32 +380,13 @@ challengesRoute.get("/:eventId/months/:monthKey", (context) => {
 
 /** POST /:eventId/reset — wipe this event's runs for a fresh demo round. */
 challengesRoute.post("/:eventId/reset", (context) => {
-  const event = getChallengeEvent(context.req.param("eventId"));
-
-  if (!event) {
-    return fail(
-      context,
-      404,
-      "CHALLENGE_NOT_FOUND",
-      "Challenge event not found.",
-    );
-  }
+  const event = context.get("event");
 
   return context.json({ deletedRuns: deleteRunsForEvent(event.id) });
 });
 
 challengesRoute.post("/:eventId/check-ins", async (context) => {
-  const event = getChallengeEvent(context.req.param("eventId"));
-
-  if (!event) {
-    return fail(
-      context,
-      404,
-      "CHALLENGE_NOT_FOUND",
-      "Challenge event not found.",
-    );
-  }
-
+  const event = context.get("event");
   const parsedBody = await readJsonObject(context);
 
   if (!parsedBody.ok) {
