@@ -23,25 +23,27 @@ import {
 } from "../challenge-time";
 import {
   deleteRunsForEvent,
-  getActiveRun,
-  getAllRuns,
   getChallengeEvent,
   getCheckInByClientToken,
   getCheckInsWithPhotos,
   getCheckpoint,
-  getCompletedMonthRun,
-  getCompletedRun,
   getEventCheckpoints,
-  getRunById,
-  getRunsForMonth,
   getStampCount,
   listAllChallengeEvents,
   listChallengeEventsByArea,
   performCheckIn,
   type ChallengeEventRow,
-  type ChallengeRunRow,
   type CheckInRow,
 } from "../data/challenges";
+import {
+  getActiveRun,
+  getAllRuns,
+  getCompletedMonthRun,
+  getCompletedRun,
+  getRunById,
+  getRunsForMonth,
+  type ChallengeRunRow,
+} from "../data/challenge-runs";
 import { areaExists } from "../data/areas";
 import { fail, readJsonObject } from "./errors";
 import { isNonEmptyString, isValidDateString } from "./validators";

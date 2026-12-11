@@ -17,6 +17,13 @@ import {
   photoCollections,
   photos,
 } from "../db/schema";
+import {
+  countEventRuns,
+  countMonthRuns,
+  getActiveRun,
+  getCompletedMonthRun,
+  getCompletedRun,
+} from "./challenge-runs";
 import { countRows } from "./query";
 
 export type ChallengeEventRow = typeof challengeEvents.$inferSelect;
@@ -101,78 +108,6 @@ export function getCheckpoint(checkpointId: string) {
     .get();
 }
 
-export function getRunsForMonth(eventId: string, monthKey: string) {
-  return db
-    .select()
-    .from(challengeRuns)
-    .where(
-      and(
-        eq(challengeRuns.eventId, eventId),
-        eq(challengeRuns.monthKey, monthKey),
-      ),
-    )
-    .orderBy(asc(challengeRuns.startedAt))
-    .all();
-}
-
-/** Open-cadence events keep one running log across months. */
-export function getAllRuns(eventId: string) {
-  return db
-    .select()
-    .from(challengeRuns)
-    .where(eq(challengeRuns.eventId, eventId))
-    .orderBy(asc(challengeRuns.startedAt))
-    .all();
-}
-
-export function getActiveRun(eventId: string) {
-  return db
-    .select()
-    .from(challengeRuns)
-    .where(
-      and(
-        eq(challengeRuns.eventId, eventId),
-        eq(challengeRuns.status, "active"),
-      ),
-    )
-    .get();
-}
-
-export function getCompletedMonthRun(eventId: string, monthKey: string) {
-  return db
-    .select()
-    .from(challengeRuns)
-    .where(
-      and(
-        eq(challengeRuns.eventId, eventId),
-        eq(challengeRuns.monthKey, monthKey),
-        eq(challengeRuns.status, "completed"),
-      ),
-    )
-    .get();
-}
-
-export function getCompletedRun(eventId: string) {
-  return db
-    .select()
-    .from(challengeRuns)
-    .where(
-      and(
-        eq(challengeRuns.eventId, eventId),
-        eq(challengeRuns.status, "completed"),
-      ),
-    )
-    .get();
-}
-
-export function getRunById(runId: string) {
-  return db
-    .select()
-    .from(challengeRuns)
-    .where(eq(challengeRuns.id, runId))
-    .get();
-}
-
 export const checkInWithPhotoSelection = {
   checkIn: checkIns,
   photo: { id: photos.id, image: photos.image, areaId: photos.areaId },
@@ -211,20 +146,6 @@ export function deleteRunsForEvent(eventId: string): number {
     .delete(challengeRuns)
     .where(eq(challengeRuns.eventId, eventId))
     .run().changes;
-}
-
-function countMonthRuns(eventId: string, monthKey: string): number {
-  return countRows(
-    challengeRuns,
-    and(
-      eq(challengeRuns.eventId, eventId),
-      eq(challengeRuns.monthKey, monthKey),
-    ),
-  );
-}
-
-function countEventRuns(eventId: string): number {
-  return countRows(challengeRuns, eq(challengeRuns.eventId, eventId));
 }
 
 export type CheckInResult =
