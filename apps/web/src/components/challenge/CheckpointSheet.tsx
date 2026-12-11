@@ -3,7 +3,11 @@ import type {
   CheckpointDataResponse,
   CheckInGpsFix,
 } from "@map-gallery/shared";
-import { challengeAlbumName, haversineMeters } from "@map-gallery/shared";
+import {
+  challengeAlbumName,
+  FRESH_FIX_WINDOW_MS,
+  haversineMeters,
+} from "@map-gallery/shared";
 import { useEffect, useRef, useState } from "react";
 import { useDialogs } from "../../hooks/useDialogs";
 import { challengeStore } from "../../stores/challenge.store";
@@ -20,6 +24,10 @@ import { Button } from "../common/Button";
 import { FloatingCard } from "../common/FloatingCard";
 import { Icon } from "../common/Icon";
 import { Stamp } from "./Stamp";
+
+// Headroom inside the server's fresh-fix window for the pick-photo/admin
+// round trip before the fix is refreshed.
+const FIX_REFRESH_MARGIN_MS = 15_000;
 
 function checkInErrorMessage(reason: unknown, open: boolean): string {
   if (reason instanceof GalleryStoreError) {
@@ -181,10 +189,14 @@ export function CheckpointSheet({
     setSubmitError(null);
 
     try {
-      // The server rejects fixes older than 60s; picking the photo and the
-      // admin prompt can burn through that, so refresh a stale fix quietly.
+      // The server rejects stale fixes; picking the photo and the admin
+      // prompt can burn through the fresh-fix window, so refresh quietly
+      // once the fix ages past the window minus a safety margin.
       let submitFix = fix;
-      if (Date.now() - fixReceivedAtRef.current > 45_000) {
+      if (
+        Date.now() - fixReceivedAtRef.current >
+        FRESH_FIX_WINDOW_MS - FIX_REFRESH_MARGIN_MS
+      ) {
         try {
           submitFix = await getCurrentFix();
           fixReceivedAtRef.current = Date.now();

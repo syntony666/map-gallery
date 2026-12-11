@@ -6,6 +6,7 @@ import type {
 } from "@map-gallery/shared";
 import { Hono, type Context } from "hono";
 import {
+  FRESH_FIX_WINDOW_MS,
   haversineMeters,
   localDateString,
   monthKeyOf,
@@ -38,7 +39,6 @@ import { areaExists } from "../data/areas";
 import { fail, readJsonObject } from "./errors";
 import { isNonEmptyString, isValidDateString } from "./validators";
 
-const FRESH_FIX_WINDOW_MS = 60_000;
 const MAX_FUTURE_SKEW_MS = 15_000;
 const MAX_CLIENT_TOKEN_LENGTH = 200;
 const MONTH_KEY_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
