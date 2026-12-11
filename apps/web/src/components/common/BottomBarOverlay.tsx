@@ -50,7 +50,7 @@ export function BottomBarOverlay({
       >
         <Button
           ghost
-          icon="bi-x-lg"
+          icon="x-lg"
           aria-label="關閉"
           onClick={onClose}
           className="absolute right-4 top-4 z-10 h-6 w-6 text-ink-secondary justify-center"

@@ -37,7 +37,7 @@ export function ReadonlyToggle({
       raised={raised}
       translucent={translucent}
       size={size}
-      icon={readonly ? "bi-lock" : "bi-unlock"}
+      icon={readonly ? "lock" : "unlock"}
       label={readonly ? "閱覽模式" : "編輯模式"}
       expandLabel={label}
       iconOnly={!label}

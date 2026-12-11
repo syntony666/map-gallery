@@ -11,7 +11,7 @@ export function AllRegionsButton({ onClick }: { onClick: () => void }) {
     // opening a list.
     <Button
       translucent
-      icon="bi-geo-alt"
+      icon="geo-alt"
       label="所有地區"
       aria-label="所有地區"
       onClick={onClick}
@@ -41,7 +41,7 @@ export function AllRegionsOverlay({
       open={open}
       onClose={onClose}
       title="所有地區"
-      titleIcon="bi-geo-alt"
+      titleIcon="geo-alt"
       sections={[
         {
           id: "regions",

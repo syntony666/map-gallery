@@ -55,7 +55,7 @@ export function HomePage() {
             className="inline-flex size-9 items-center justify-center rounded-full
               bg-surface text-ink shadow transition-colors hover:bg-page"
           >
-            <Icon name="bi-book" />
+            <Icon name="book" />
           </a>
         </div>
         <DistrictPanel

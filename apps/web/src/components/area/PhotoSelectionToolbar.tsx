@@ -19,13 +19,13 @@ export function PhotoSelectionToolbar({
         {
           id: "cancel-photo-delete",
           label: "取消",
-          icon: "bi-x-lg",
+          icon: "x-lg",
           onClick: onCancel,
         },
         {
           id: "confirm-photo-delete",
           label: `刪除 ${selectedCount} 張`,
-          icon: "bi-trash3",
+          icon: "trash3",
           variant: "danger",
           disabled: selectedCount === 0,
           onClick: onConfirmDelete,

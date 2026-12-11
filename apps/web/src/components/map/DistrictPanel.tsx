@@ -50,7 +50,7 @@ export function DistrictPanel({
             <Button
               raised
               translucent
-              icon="bi-arrow-left"
+              icon="arrow-left"
               aria-label="返回清單"
               onClick={() => setView("list")}
             />
@@ -59,7 +59,7 @@ export function DistrictPanel({
         {action}
       </div>
 
-      {!showInfo && <MenuHeading title="所有地區" titleIcon="bi-geo-alt" />}
+      {!showInfo && <MenuHeading title="所有地區" titleIcon="geo-alt" />}
 
       <div className="scroll-body">
         {/* Keyed so list/info and area-to-area swaps remount and replay

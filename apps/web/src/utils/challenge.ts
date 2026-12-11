@@ -51,13 +51,13 @@ export const MONTH_STATUS_UI: Record<
   ChallengeMonthStatus,
   { icon: IconName; label: string }
 > = {
-  not_started: { icon: "bi-flag", label: "本月尚未開始挑戰" },
-  in_progress: { icon: "bi-bicycle", label: "進行中" },
-  retry_ready: { icon: "bi-arrow-repeat", label: "上次未完成・可隨時再試" },
-  completed: { icon: "bi-check-circle", label: "本月已完成" },
-  expired: { icon: "bi-clock", label: "當月未完成" },
-  not_joined: { icon: "bi-calendar3", label: "未參與" },
-  unavailable: { icon: "bi-lock", label: "尚未開放" },
+  not_started: { icon: "flag", label: "本月尚未開始挑戰" },
+  in_progress: { icon: "bicycle", label: "進行中" },
+  retry_ready: { icon: "arrow-repeat", label: "上次未完成・可隨時再試" },
+  completed: { icon: "check-circle", label: "本月已完成" },
+  expired: { icon: "clock", label: "當月未完成" },
+  not_joined: { icon: "calendar3", label: "未參與" },
+  unavailable: { icon: "lock", label: "尚未開放" },
 };
 
 export const RUN_STATUS_LABEL: Record<ChallengeRunStatus, string> = {

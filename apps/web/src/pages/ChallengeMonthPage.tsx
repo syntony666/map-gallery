@@ -129,7 +129,7 @@ export function ChallengeMonthPage() {
               <Button
                 to={`/area/${albumPhoto.areaId}`}
                 linkState={{ collectionId: albumPhoto.albumId }}
-                icon="bi-images"
+                icon="images"
                 label="查看相簿"
               />
             )}

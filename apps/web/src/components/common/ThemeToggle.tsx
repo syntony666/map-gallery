@@ -27,7 +27,7 @@ export function ThemeToggle({
       raised={raised}
       translucent={translucent}
       size={size}
-      icon={dark ? "bi-moon-stars" : "bi-sun"}
+      icon={dark ? "moon-stars" : "sun"}
       label={dark ? "暗色" : "亮色"}
       expandLabel={label}
       iconOnly={!label}

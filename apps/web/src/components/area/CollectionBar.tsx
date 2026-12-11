@@ -35,7 +35,7 @@ export function CollectionBar({
           onClick={onAdd}
           className="shrink-0 overflow-hidden"
         >
-          <CollectionAvatar icon="bi-plus-lg" label="新增相簿" muted />
+          <CollectionAvatar icon="plus-lg" label="新增相簿" muted />
         </button>
       )}
       {collections.map((collection) => (

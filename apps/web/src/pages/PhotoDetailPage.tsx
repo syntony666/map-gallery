@@ -89,14 +89,14 @@ function PhotoDetailContent({ area, photo, isError }: PhotoDetailContentProps) {
         {
           id: "delete-photo-detail",
           label: "刪除",
-          icon: "bi-trash3",
+          icon: "trash3",
           variant: "danger",
           onClick: deletePhoto,
         },
         {
           id: "manage-photo-detail",
           label: "編輯",
-          icon: "bi-pencil-square",
+          icon: "pencil-square",
           onClick: () =>
             navigate(`/area/${photo.areaId}/photo/${photo.id}/edit`),
         },

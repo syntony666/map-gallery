@@ -268,7 +268,7 @@ function AreaContent({ areaId, initialCollectionId }: AreaContentProps) {
               open={photoMenuOpen}
               onClose={() => setPhotoMenuOpen(false)}
               title="編輯照片"
-              titleIcon="bi-images"
+              titleIcon="images"
               sections={menuSections(photoMenuGroups)}
             />
           }
@@ -287,7 +287,7 @@ function AreaContent({ areaId, initialCollectionId }: AreaContentProps) {
                   <Button
                     size="md"
                     translucent
-                    icon="bi-images"
+                    icon="images"
                     label="編輯照片"
                     labelClassName="hidden md:inline"
                     onClick={() => setPhotoMenuOpen(true)}

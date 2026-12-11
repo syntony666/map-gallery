@@ -59,7 +59,7 @@ function EventCard({
         hover:shadow-md"
     >
       <div className="flex items-center gap-2">
-        <Icon name="bi-flag-fill" className="shrink-0 text-accent" />
+        <Icon name="flag-fill" className="shrink-0 text-accent" />
         <span className="shrink-0 text-xs text-ink-muted">
           {event.areaName ?? "臺灣"}
         </span>
@@ -77,17 +77,17 @@ function EventCard({
 
       <p className="flex items-center gap-3 text-xs text-ink-muted">
         <span>
-          <Icon name="bi-stamp" className="mr-1" />
+          <Icon name="stamp" className="mr-1" />
           {event.checkpointCount} 個打卡點
         </span>
         {event.refDistanceKm && (
           <span>
-            <Icon name="bi-bicycle" className="mr-1" />
+            <Icon name="bicycle" className="mr-1" />
             參考里程約 {event.refDistanceKm} 公里
           </span>
         )}
         <Icon
-          name="bi-arrow-right"
+          name="arrow-right"
           className="ml-auto transition group-hover:translate-x-0.5"
         />
       </p>

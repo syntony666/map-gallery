@@ -41,7 +41,7 @@ export function DistrictInfo({
 
       {area.description && (
         <p className="text-sm leading-relaxed text-ink-secondary">
-          <Icon name="bi-chat-square-heart" className="desc-icon" />
+          <Icon name="chat-square-heart" className="desc-icon" />
           {area.description}
         </p>
       )}
@@ -50,7 +50,7 @@ export function DistrictInfo({
         <Button
           to={`/area/${area.id}`}
           label="查看內容"
-          iconEnd="bi-arrow-right"
+          iconEnd="arrow-right"
           className="mt-1 w-fit"
         />
       )}

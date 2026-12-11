@@ -61,7 +61,7 @@ export function CollectionTagEditor({
               onClick={() => onToggle(collection.id)}
               className="hover:text-primary"
             >
-              <Icon name="bi-x" />
+              <Icon name="x" />
             </button>
           </span>
         ))}

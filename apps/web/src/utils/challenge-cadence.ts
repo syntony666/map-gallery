@@ -73,8 +73,8 @@ export const CADENCE_COPY: Record<ChallengeCadence, CadenceCopy> = {
     // Monthly entries stay the base; only the month-framed chips differ.
     statusUi: {
       ...MONTH_STATUS_UI,
-      not_started: { icon: "bi-flag", label: "尚未開始挑戰" },
-      completed: { icon: "bi-check-circle", label: "已完成" },
+      not_started: { icon: "flag", label: "尚未開始挑戰" },
+      completed: { icon: "check-circle", label: "已完成" },
     },
     ctaLabel: {
       not_started: "前往本次挑戰",

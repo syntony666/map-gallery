@@ -11,7 +11,7 @@ export function ChallengeFlagButton() {
       className="flex items-center gap-1.5 rounded-full bg-primary/95 px-4 py-2
         text-sm font-semibold text-primary-fg shadow-lg transition hover:bg-primary"
     >
-      <Icon name="bi-flag-fill" />
+      <Icon name="flag-fill" />
       當地挑戰
     </Link>
   );
@@ -44,7 +44,7 @@ export function ChallengeEntryCard({ areaId }: { areaId: string }) {
     >
       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full
         bg-secondary text-lg text-secondary-fg">
-        <Icon name="bi-flag-fill" />
+        <Icon name="flag-fill" />
       </span>
       <span className="min-w-0 flex-1">
         <span className="block font-semibold text-ink-strong">{title}</span>
@@ -54,7 +54,7 @@ export function ChallengeEntryCard({ areaId }: { areaId: string }) {
           {subtitle}
         </span>
       </span>
-      <Icon name="bi-arrow-right" className="shrink-0 text-ink-muted" />
+      <Icon name="arrow-right" className="shrink-0 text-ink-muted" />
     </Link>
   );
 }

@@ -26,7 +26,7 @@ export function PhotoGridToolbar({
         {
           id: "photo-add",
           label: "新增照片",
-          icon: "bi-plus-lg",
+          icon: "plus-lg",
           iconOnly: true,
           onClick: action.onAddPhoto,
         },
@@ -35,7 +35,7 @@ export function PhotoGridToolbar({
               {
                 id: "photo-delete",
                 label: "刪除照片",
-                icon: "bi-trash3",
+                icon: "trash3",
                 iconOnly: true,
                 onClick: action.onDeletePhoto,
               } satisfies ButtonConfig,

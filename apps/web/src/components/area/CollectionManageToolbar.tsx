@@ -51,7 +51,7 @@ export function CollectionManageToolbar({
     <Button
       size="md"
       translucent
-      icon="bi-list"
+      icon="list"
       aria-label="管理相簿"
       className="lg:hidden"
       onClick={() => setMenuOpen(true)}
@@ -75,14 +75,14 @@ export function CollectionManageToolbar({
             {
               id: "photo-confirm",
               label: "確認",
-              icon: "bi-check-lg",
+              icon: "check-lg",
               variant: "primary",
               onClick: () => action.onConfirmCollectionPhotoSelection(),
             },
             {
               id: "photo-reject",
               label: "取消",
-              icon: "bi-x-lg",
+              icon: "x-lg",
               variant: "danger",
               onClick: () => action.onRejectCollectionPhotoSelection(),
             },
@@ -96,19 +96,19 @@ export function CollectionManageToolbar({
             {
               id: `${collection.id}-add-photo`,
               label: "加入照片",
-              icon: "bi-plus-square",
+              icon: "plus-square",
               onClick: () => action.onAddCollectionPhoto(),
             },
             {
               id: `${collection.id}-remove-photo`,
               label: "移除照片",
-              icon: "bi-dash-square",
+              icon: "dash-square",
               onClick: () => action.onRemoveCollectionPhoto(),
             },
             {
               id: `${collection.id}-set-cover`,
               label: "設定封面",
-              icon: "bi-star",
+              icon: "star",
               disabled: collection.photoCount === 0,
               onClick: () => action.onSetCollectionCover(),
             },
@@ -120,13 +120,13 @@ export function CollectionManageToolbar({
             {
               id: `rename-${collection.id}`,
               label: "更改名稱",
-              icon: "bi-pencil-square",
+              icon: "pencil-square",
               onClick: () => action.onCollectionRename(collection),
             },
             {
               id: `remove-${collection.id}`,
               label: "刪除相簿",
-              icon: "bi-trash3",
+              icon: "trash3",
               variant: "danger",
               onClick: () => action.onCollectionRemove(collection),
             },
@@ -177,7 +177,7 @@ export function CollectionManageToolbar({
           open={menuOpen}
           onClose={() => setMenuOpen(false)}
           title="管理相簿"
-          titleIcon="bi-pencil-square"
+          titleIcon="pencil-square"
           sections={menuSections(buttons)}
         />
       }

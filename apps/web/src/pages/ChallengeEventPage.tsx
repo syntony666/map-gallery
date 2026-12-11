@@ -61,7 +61,7 @@ export function ChallengeEventPage() {
 
       <section className={cardClassName}>
         <h2 className="flex items-center gap-2 font-semibold text-ink-strong">
-          <Icon name="bi-flag" />
+          <Icon name="flag" />
           {copy.myChallengeHeading}
         </h2>
         <MonthStatusBadge
@@ -81,7 +81,7 @@ export function ChallengeEventPage() {
           <Button
             to={monthPath}
             label={ctaLabel}
-            iconEnd="bi-arrow-right"
+            iconEnd="arrow-right"
             className="w-fit"
           />
         )}
@@ -118,7 +118,7 @@ export function ChallengeEventPage() {
         </ul>
         {event.refDistanceKm && (
           <p className="text-xs text-ink-muted">
-            <Icon name="bi-bicycle" className="mr-1" />
+            <Icon name="bicycle" className="mr-1" />
             參考里程約 {event.refDistanceKm} 公里・打卡證明到訪與拍照，不代表完成里程
           </p>
         )}
@@ -146,7 +146,7 @@ export function ChallengeEventPage() {
                     </span>
                     {!checked && checkpoint.latitude === null && (
                       <Icon
-                        name="bi-exclamation-triangle"
+                        name="exclamation-triangle"
                         className="text-ink-muted"
                       />
                     )}
@@ -171,7 +171,7 @@ export function ChallengeEventPage() {
 
       {event.disclaimer && (
         <p className="px-1 text-xs leading-relaxed text-ink-muted">
-          <Icon name="bi-exclamation-triangle" className="mr-1" />
+          <Icon name="exclamation-triangle" className="mr-1" />
           {event.disclaimer}
         </p>
       )}
@@ -179,7 +179,7 @@ export function ChallengeEventPage() {
       <Button
         ghost
         label="重置挑戰"
-        icon="bi-arrow-repeat"
+        icon="arrow-repeat"
         className="w-fit justify-self-end"
         onClick={() => {
           challengeStore.resetChallenge(event.id).then(refresh);

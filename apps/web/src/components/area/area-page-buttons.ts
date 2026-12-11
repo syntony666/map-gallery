@@ -25,7 +25,7 @@ export function buildTitleButtons({
           {
             id: "cancel",
             label: "取消",
-            icon: "bi-x-lg",
+            icon: "x-lg",
             variant: "danger",
             onClick: action.onCancelEdit,
           },
@@ -33,7 +33,7 @@ export function buildTitleButtons({
             id: "save",
             label: "儲存",
             variant: "primary",
-            icon: "bi-check-lg",
+            icon: "check-lg",
             onClick: action.onSaveEdit,
           },
         ],
@@ -47,13 +47,13 @@ export function buildTitleButtons({
       buttons: [
         {
           id: "manage-description",
-          icon: "bi-pencil-square",
+          icon: "pencil-square",
           label: "編輯地區資訊",
           onClick: action.onEditArea,
         },
         {
           id: "manage-album",
-          icon: "bi-journals",
+          icon: "journals",
           label: "編輯相簿",
           onClick: action.onEditCollection,
         },
@@ -72,7 +72,7 @@ export function buildCollectionDoneGroup(
         {
           id: "done",
           label: "完成",
-          icon: "bi-check-lg",
+          icon: "check-lg",
           variant: "primary",
           onClick: onDone,
         },
@@ -97,7 +97,7 @@ export function buildPhotoMenuGroups({
         {
           id: "photo-add",
           label: "新增照片",
-          icon: "bi-plus-lg",
+          icon: "plus-lg",
           onClick: onAddPhoto,
         },
         ...(hasPhotos
@@ -105,7 +105,7 @@ export function buildPhotoMenuGroups({
               {
                 id: "photo-delete",
                 label: "刪除照片",
-                icon: "bi-trash3",
+                icon: "trash3",
                 onClick: onDeletePhoto,
               } satisfies ButtonConfig,
             ]

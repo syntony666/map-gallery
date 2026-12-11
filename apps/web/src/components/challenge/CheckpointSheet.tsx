@@ -101,13 +101,13 @@ export function CheckpointSheet({
             )}
             {checkpoint.photoHint && (
               <p className="mt-0.5 text-xs text-ink-muted">
-                <Icon name="bi-camera" className="mr-1" />
+                <Icon name="camera" className="mr-1" />
                 {checkpoint.photoHint}
               </p>
             )}
           </div>
           <Button
-            icon="bi-x-lg"
+            icon="x-lg"
             label="關閉"
             iconOnly
             ghost
@@ -133,19 +133,19 @@ export function CheckpointSheet({
             />
           ) : blocked ? (
             <p className="rounded-md bg-fill p-3 text-sm text-ink-secondary">
-              <Icon name="bi-lock" className="mr-1.5" />
+              <Icon name="lock" className="mr-1.5" />
               {blocked}
             </p>
           ) : !hasCoords ? (
             <p className="rounded-md bg-fill p-3 text-sm text-ink-secondary">
-              <Icon name="bi-exclamation-triangle" className="mr-1.5" />
+              <Icon name="exclamation-triangle" className="mr-1.5" />
               此站點位置資料待確認，暫時無法打卡
             </p>
           ) : (
             <>
               <section className="grid gap-2">
                 <span className="text-sm font-semibold text-ink-strong">
-                  <Icon name="bi-camera" className="mr-1.5" />
+                  <Icon name="camera" className="mr-1.5" />
                   打卡照片
                 </span>
 
@@ -174,12 +174,12 @@ export function CheckpointSheet({
                     />
                   ) : (
                     <span className="absolute inset-3 flex items-center justify-center rounded-md border-2 border-dashed border-ink-muted/30 text-3xl text-ink-muted/50">
-                      <Icon name="bi-plus-lg" />
+                      <Icon name="plus-lg" />
                     </span>
                   )}
                   {photo && (
                     <span className="absolute right-2 top-2 rounded-full bg-ink/60 px-2.5 py-1 text-xs text-ink-invert opacity-0 transition group-hover:opacity-100">
-                      <Icon name="bi-arrow-repeat" className="mr-1" />
+                      <Icon name="arrow-repeat" className="mr-1" />
                       換一張
                     </span>
                   )}
@@ -189,12 +189,12 @@ export function CheckpointSheet({
               <section className="grid gap-2 rounded-md bg-fill/70 p-3">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-sm font-semibold text-ink-strong">
-                    <Icon name="bi-navigation" className="mr-1.5" />
+                    <Icon name="navigation" className="mr-1.5" />
                     定位
                   </span>
                   <Button
                     size="sm"
-                    icon="bi-geo-alt"
+                    icon="geo-alt"
                     label={fix ? "重新定位" : "取得定位"}
                     onClick={() => void locate()}
                     disabled={locating || submitting}
@@ -213,7 +213,7 @@ export function CheckpointSheet({
                       }
                     >
                       <Icon
-                        name={inRange ? "bi-check" : "bi-x-lg"}
+                        name={inRange ? "check" : "x-lg"}
                         className="mr-1"
                       />
                       距離約 {Math.round(distanceMeters)} m（需在{" "}
@@ -225,7 +225,7 @@ export function CheckpointSheet({
                       }
                     >
                       <Icon
-                        name={accurateEnough ? "bi-check" : "bi-x-lg"}
+                        name={accurateEnough ? "check" : "x-lg"}
                         className="mr-1"
                       />
                       誤差 ±{Math.round(fix.accuracyMeters)} m（上限{" "}
@@ -246,7 +246,7 @@ export function CheckpointSheet({
               <Button
                 variant="primary"
                 size="md"
-                icon="bi-stamp"
+                icon="stamp"
                 label={submitting ? "打卡中…" : "確認打卡"}
                 disabled={!photo || !fix || submitting}
                 onClick={() => void submit()}
@@ -329,7 +329,7 @@ function DoneView({
           label={
             albumId && albumAreaId ? "查看相簿" : copy.viewRecordLabel
           }
-          iconEnd="bi-arrow-right"
+          iconEnd="arrow-right"
           to={
             albumId && albumAreaId
               ? `/area/${albumAreaId}`

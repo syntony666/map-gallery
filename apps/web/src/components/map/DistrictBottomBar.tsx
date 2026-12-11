@@ -87,7 +87,7 @@ export function DistrictBottomBar({
                   className="mt-0.5 line-clamp-2 text-xs leading-relaxed
                     text-ink-secondary"
                 >
-                  <Icon name="bi-chat-square-heart" className="desc-icon" />
+                  <Icon name="chat-square-heart" className="desc-icon" />
                   {cardArea.description}
                 </p>
               )}
@@ -96,7 +96,7 @@ export function DistrictBottomBar({
               translucent
               to={`/area/${cardArea.id}`}
               label="查看內容"
-              icon="bi-arrow-up-right"
+              icon="arrow-up-right"
               className="shrink-0"
             />
             <span className="flex shrink-0 items-center gap-1.5">
@@ -105,7 +105,7 @@ export function DistrictBottomBar({
             <Button
               raised
               translucent
-              icon="bi-x-lg"
+              icon="x-lg"
               aria-label="關閉簡介"
               onClick={onClose}
               className="shrink-0"
@@ -132,7 +132,7 @@ export function DistrictBottomBar({
                 <Button
                   raised
                   translucent
-                  icon="bi-x-lg"
+                  icon="x-lg"
                   aria-label="關閉簡介"
                   onClick={onClose}
                 />
@@ -146,7 +146,7 @@ export function DistrictBottomBar({
                 translucent
                 to={`/area/${cardArea.id}`}
                 label="查看內容"
-                iconEnd="bi-arrow-right"
+                iconEnd="arrow-right"
               />
             </div>
           </div>

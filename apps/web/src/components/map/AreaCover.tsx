@@ -21,7 +21,7 @@ export function AreaCover({
       <span
         className={`flex items-center justify-center bg-fill/50 text-ink-faint ${className}`}
       >
-        <Icon name="bi-images" className={iconClassName} />
+        <Icon name="images" className={iconClassName} />
       </span>
     );
   }

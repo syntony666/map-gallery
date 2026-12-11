@@ -24,7 +24,7 @@ export function Stamp({ eventId, seq, lit, className = "" }: StampProps) {
               : "border-dashed border-line text-ink-muted"
           } ${className}`}
       >
-        <Icon name="bi-stamp" className="text-3xl" />
+        <Icon name="stamp" className="text-3xl" />
       </span>
     );
   }

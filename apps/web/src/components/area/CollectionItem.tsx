@@ -21,7 +21,7 @@ export function CollectionItem({
       <CollectionAvatar
         image={collection.coverImage}
         alt={collection.name}
-        icon="bi-images"
+        icon="images"
         label={collection.name}
       />
     </button>

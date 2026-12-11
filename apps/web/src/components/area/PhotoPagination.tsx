@@ -16,7 +16,7 @@ export function PhotoPagination({
       <Button
         ghost
         size="md"
-        icon="bi-chevron-left"
+        icon="chevron-left"
         label="上一頁"
         disabled={page <= 1}
         onClick={() => onPageChange(page - 1)}
@@ -27,7 +27,7 @@ export function PhotoPagination({
       <Button
         ghost
         size="md"
-        iconEnd="bi-chevron-right"
+        iconEnd="chevron-right"
         label="下一頁"
         disabled={page >= totalPages}
         onClick={() => onPageChange(page + 1)}

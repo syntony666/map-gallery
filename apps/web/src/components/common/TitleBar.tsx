@@ -36,7 +36,7 @@ export function TitleBar({
         <Heading className="min-w-0">
           <Button ghost onClick={handleBack} className="min-w-0">
             <Icon
-              name="bi-arrow-left-short"
+              name="arrow-left-short"
               className="text-3xl leading-none text-ink-strong"
             />
 
@@ -51,7 +51,7 @@ export function TitleBar({
 
       {description && (
         <div className="ml-3 text-sm text-ink-muted">
-          <Icon name="bi-chat-square-heart" className="desc-icon" />
+          <Icon name="chat-square-heart" className="desc-icon" />
           <span>{description}</span>
         </div>
       )}

@@ -42,7 +42,7 @@ export function PhotoCard({
           }`}
           aria-hidden="true"
         >
-          <Icon name="bi-check" />
+          <Icon name="check" />
         </span>
       )}
 

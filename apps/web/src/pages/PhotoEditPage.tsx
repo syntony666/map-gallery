@@ -90,7 +90,7 @@ export function PhotoEditPage() {
         {
           id: "cancel",
           label: "取消",
-          icon: "bi-x-lg",
+          icon: "x-lg",
           variant: "danger",
           disabled: isSubmitting,
           onClick: () => navigate(-1),
@@ -98,7 +98,7 @@ export function PhotoEditPage() {
         {
           id: "save",
           label: "儲存",
-          icon: "bi-check-lg",
+          icon: "check-lg",
           variant: "primary",
           disabled: isSubmitting || isUploading,
           onClick: () => formRef.current?.requestSubmit(),
@@ -133,7 +133,7 @@ export function PhotoEditPage() {
             <div className="mt-2 flex items-center gap-3">
               {isUploadedImage(form.image) ? (
                 <Button
-                  icon="bi-trash3"
+                  icon="trash3"
                   label="清除照片"
                   variant="danger"
                   disabled={isUploading}
@@ -141,7 +141,7 @@ export function PhotoEditPage() {
                 />
               ) : (
                 <Button
-                  icon="bi-upload"
+                  icon="upload"
                   label="上傳圖片"
                   disabled={isUploading}
                   onClick={() => fileInputRef.current?.click()}
