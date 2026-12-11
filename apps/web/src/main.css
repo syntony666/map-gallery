@@ -243,14 +243,14 @@ img {
       rgb(255 255 255 / 0.14),
       transparent 45%
     ),
-    url("/map-sea.webp") center / 560px repeat,
+    url("/map-sea.webp") center / 672px repeat,
     var(--map-sea);
 }
 
 :root[data-mode="dark"] .map-page {
   background:
     linear-gradient(rgb(16 31 40 / 0.88), rgb(16 31 40 / 0.88)),
-    url("/map-sea.webp") center / 560px repeat,
+    url("/map-sea.webp") center / 672px repeat,
     var(--map-sea);
 }
 
