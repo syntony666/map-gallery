@@ -59,7 +59,7 @@ export const CHALLENGE_SHOWCASE: Record<string, ShowcasePerson[]> = {
       photos: [
         {
           seq: 1,
-          image: `${DIR}/yun-01.jpg`,
+          image: `${DIR}/yun-01.webp`,
           date: "2026-09-05",
           comments: [
             { user: "mor_chang", text: "台灣極北點！好想去", timeAgo: "3 個月前", likes: 12 },
@@ -68,7 +68,7 @@ export const CHALLENGE_SHOWCASE: Record<string, ShowcasePerson[]> = {
         },
         {
           seq: 2,
-          image: `${DIR}/yun-02.jpg`,
+          image: `${DIR}/yun-02.webp`,
           date: "2026-09-13",
           comments: [
             { user: "fish_around", text: "三貂角的展望台超遼闊", timeAgo: "2 個月前", likes: 8 },
@@ -77,7 +77,7 @@ export const CHALLENGE_SHOWCASE: Record<string, ShowcasePerson[]> = {
         },
         {
           seq: 3,
-          image: `${DIR}/yun-03.jpg`,
+          image: `${DIR}/yun-03.webp`,
           date: "2026-09-20",
           comments: [
             { user: "tsai_tsai", text: "墾丁的太陽有夠大", timeAgo: "2 個月前", likes: 15 },
@@ -86,7 +86,7 @@ export const CHALLENGE_SHOWCASE: Record<string, ShowcasePerson[]> = {
         },
         {
           seq: 4,
-          image: `${DIR}/yun-04.jpg`,
+          image: `${DIR}/yun-04.webp`,
           date: "2026-10-04",
           comments: [
             { user: "beach_bum99", text: "國聖港燈塔沙丘感超特別", timeAgo: "2 個月前", likes: 9 },
@@ -102,7 +102,7 @@ export const CHALLENGE_SHOWCASE: Record<string, ShowcasePerson[]> = {
       photos: [
         {
           seq: 1,
-          image: `${DIR}/ray-01.jpg`,
+          image: `${DIR}/ray-01.webp`,
           date: "2026-10-11",
           comments: [
             { user: "小勻", text: "你也開始環島集章啦", timeAgo: "1 個月前", likes: 4 },
@@ -111,7 +111,7 @@ export const CHALLENGE_SHOWCASE: Record<string, ShowcasePerson[]> = {
         },
         {
           seq: 2,
-          image: `${DIR}/ray-02.jpg`,
+          image: `${DIR}/ray-02.webp`,
           date: "2026-10-18",
           comments: [
             { user: "fish_around", text: "順時針第二站！", timeAgo: "1 個月前", likes: 3 },
@@ -120,7 +120,7 @@ export const CHALLENGE_SHOWCASE: Record<string, ShowcasePerson[]> = {
         },
         {
           seq: 3,
-          image: `${DIR}/ray-03.jpg`,
+          image: `${DIR}/ray-03.webp`,
           date: "2026-11-01",
           comments: [
             { user: "beach_bum99", text: "鵝鑾鼻的純白塔身永遠經典", timeAgo: "1 個月前", likes: 14 },
@@ -128,7 +128,7 @@ export const CHALLENGE_SHOWCASE: Record<string, ShowcasePerson[]> = {
         },
         {
           seq: 4,
-          image: `${DIR}/ray-04.jpg`,
+          image: `${DIR}/ray-04.webp`,
           date: "2026-11-08",
           comments: [
             { user: "mor_chang", text: "七股沙漠裡的燈塔耶", timeAgo: "1 個月前", likes: 6 },
@@ -144,7 +144,7 @@ export const CHALLENGE_SHOWCASE: Record<string, ShowcasePerson[]> = {
       photos: [
         {
           seq: 1,
-          image: `${DIR}/fish-01.jpg`,
+          image: `${DIR}/fish-01.webp`,
           date: "2026-11-22",
           comments: [
             { user: "wind_rider", text: "從最北開始，好有儀式感", timeAgo: "2 週前", likes: 5 },
@@ -152,7 +152,7 @@ export const CHALLENGE_SHOWCASE: Record<string, ShowcasePerson[]> = {
         },
         {
           seq: 2,
-          image: `${DIR}/fish-02.jpg`,
+          image: `${DIR}/fish-02.webp`,
           date: "2026-11-23",
           comments: [
             { user: "tsai_tsai", text: "東北角海岸線真的看不膩", timeAgo: "2 週前", likes: 8 },
@@ -161,7 +161,7 @@ export const CHALLENGE_SHOWCASE: Record<string, ShowcasePerson[]> = {
         },
         {
           seq: 3,
-          image: `${DIR}/fish-03.jpg`,
+          image: `${DIR}/fish-03.webp`,
           date: "2026-11-29",
           comments: [
             { user: "beach_bum99", text: "最南點達成！", timeAgo: "1 週前", likes: 11 },
@@ -170,7 +170,7 @@ export const CHALLENGE_SHOWCASE: Record<string, ShowcasePerson[]> = {
         },
         {
           seq: 4,
-          image: `${DIR}/fish-04.jpg`,
+          image: `${DIR}/fish-04.webp`,
           date: "2026-12-06",
           comments: [
             { user: "阿睿", text: "最後一站！完成恭喜", timeAgo: "1 天前", likes: 9 },

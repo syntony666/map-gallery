@@ -110,9 +110,9 @@ try {
   for (const [index, checkpoint] of demoCheckpoints.entries()) {
     const source = path.join(
       demoPhotosDir,
-      `${String(checkpoint.seq).padStart(2, "0")}.jpg`,
+      `${String(checkpoint.seq).padStart(2, "0")}.webp`,
     );
-    const image = `/uploads/demo-${checkpoint.id}.jpg`;
+    const image = `/uploads/demo-${checkpoint.id}${path.extname(source)}`;
 
     await copyFile(source, path.join(uploadsDir, path.basename(image)));
 
