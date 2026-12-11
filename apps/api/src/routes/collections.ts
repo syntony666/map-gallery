@@ -3,7 +3,7 @@ import type {
   CollectionDataResponse,
   CollectionListDataResponse,
 } from "@map-gallery/shared";
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
 import { areaExists } from "../data/areas";
 import {
   collectionHasPhoto,
@@ -28,6 +28,25 @@ function isUniqueConstraintError(error: unknown): boolean {
     "code" in error &&
     error.code === "SQLITE_CONSTRAINT_UNIQUE"
   );
+}
+
+/** Runs a write, returning the 409 response on a name-uniqueness violation. */
+function withNameConflict(context: Context, run: () => void) {
+  try {
+    run();
+    return undefined;
+  } catch (error) {
+    if (isUniqueConstraintError(error)) {
+      return fail(
+        context,
+        409,
+        "COLLECTION_NAME_CONFLICT",
+        "A collection with this name already exists in the area.",
+      );
+    }
+
+    throw error;
+  }
 }
 
 collectionsRoute.get("/", (context) => {
@@ -78,25 +97,18 @@ collectionsRoute.post("/", async (context) => {
   const id = randomUUID();
   const now = new Date().toISOString();
 
-  try {
+  const conflict = withNameConflict(context, () =>
     createCollection({
       id,
       areaId,
       name: name.trim(),
       createdAt: now,
       updatedAt: now,
-    });
-  } catch (error) {
-    if (isUniqueConstraintError(error)) {
-      return fail(
-        context,
-        409,
-        "COLLECTION_NAME_CONFLICT",
-        "A collection with this name already exists in the area.",
-      );
-    }
+    }),
+  );
 
-    throw error;
+  if (conflict) {
+    return conflict;
   }
 
   return context.json(
@@ -175,22 +187,15 @@ collectionsRoute.patch("/:collectionId", async (context) => {
     }
   }
 
-  try {
+  const conflict = withNameConflict(context, () =>
     updateCollection(collectionId, {
       ...(hasName ? { name: (name as string).trim() } : {}),
       ...(hasCoverPhotoId ? { coverPhotoId: nextCoverPhotoId } : {}),
-    });
-  } catch (error) {
-    if (isUniqueConstraintError(error)) {
-      return fail(
-        context,
-        409,
-        "COLLECTION_NAME_CONFLICT",
-        "A collection with this name already exists in the area.",
-      );
-    }
+    }),
+  );
 
-    throw error;
+  if (conflict) {
+    return conflict;
   }
 
   return context.json(
