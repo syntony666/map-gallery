@@ -1,10 +1,9 @@
+import { readStorage, STORAGE_KEYS, writeStorage } from "./storage";
+
 export type ThemeMode = "light" | "dark";
 
-// Keep in sync with the inline bootstrap script in index.html.
-const STORAGE_KEY = "map-gallery:theme";
-
 export function themeMode(): ThemeMode {
-  const stored = localStorage.getItem(STORAGE_KEY);
+  const stored = readStorage(STORAGE_KEYS.theme);
   if (stored === "light" || stored === "dark") {
     return stored;
   }
@@ -20,7 +19,7 @@ export function paintBodySea() {
 }
 
 export function applyThemeMode(mode: ThemeMode) {
-  localStorage.setItem(STORAGE_KEY, mode);
+  writeStorage(STORAGE_KEYS.theme, mode);
   document.documentElement.dataset.mode = mode;
   // The map page paints body for iOS chrome; re-read the sea var so a
   // mid-session toggle doesn't leave a stale tint behind.

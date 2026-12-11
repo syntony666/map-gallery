@@ -1,27 +1,19 @@
 import type { Dialogs } from "../hooks/useDialogs";
-
-const STORAGE_KEY = "map-gallery:adminToken";
+import { readStorage, STORAGE_KEYS, writeStorage } from "./storage";
 
 let cachedToken: string | null | undefined;
 
 export function getAdminToken(): string | null {
   if (cachedToken === undefined) {
-    try {
-      cachedToken = localStorage.getItem(STORAGE_KEY);
-    } catch {
-      cachedToken = null;
-    }
+    cachedToken = readStorage(STORAGE_KEYS.adminToken);
   }
   return cachedToken;
 }
 
 function setAdminToken(token: string): void {
   cachedToken = token;
-  try {
-    localStorage.setItem(STORAGE_KEY, token);
-  } catch {
-    // Storage unavailable; the token still applies to this session.
-  }
+  // When storage is unavailable the token still applies to this session.
+  writeStorage(STORAGE_KEYS.adminToken, token);
 }
 
 async function checkToken(token: string): Promise<boolean> {

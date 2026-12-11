@@ -1,27 +1,19 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { ViewModeContext } from "../../hooks/useViewMode";
-
-const STORAGE_KEY = "map-gallery:viewOnly";
+import { readStorage, STORAGE_KEYS, writeStorage } from "../../utils/storage";
 
 function readStoredReadonly(): boolean {
-  try {
-    return localStorage.getItem(STORAGE_KEY) !== "0";
-  } catch {
-    return true;
-  }
+  return readStorage(STORAGE_KEYS.viewOnly) !== "0";
 }
 
 export function ViewModeProvider({ children }: { children: ReactNode }) {
   const [readonly, setReadonly] = useState(readStoredReadonly);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, readonly ? "1" : "0");
-    } catch {
-      // Storage may be unavailable (private mode); the toggle still works
-      // for the session.
-    }
+    // Storage may be unavailable (private mode); the toggle still works
+    // for the session.
+    writeStorage(STORAGE_KEYS.viewOnly, readonly ? "1" : "0");
   }, [readonly]);
 
   const toggleReadonly = useCallback(() => {
