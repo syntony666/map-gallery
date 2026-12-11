@@ -1,11 +1,24 @@
 import { AREA_REGISTRY } from "@map-gallery/shared";
-import { and, inArray, notInArray, sql } from "drizzle-orm";
+import { and, getTableColumns, inArray, notInArray, sql, type SQL } from "drizzle-orm";
+import type { SQLiteTable } from "drizzle-orm/sqlite-core";
 import { db, sqlite } from "./index";
 import { areas, challengeEvents, checkpoints } from "./schema";
 import {
   challengeEventSeedData,
   checkpointSeedData,
 } from "./seed-data/challenges";
+
+/** ON CONFLICT set clause: every column except the omitted keys → excluded.*. */
+function excludedSet(table: SQLiteTable, omit: string[]): Record<string, SQL> {
+  return Object.fromEntries(
+    Object.entries(getTableColumns(table))
+      .filter(([key]) => !omit.includes(key))
+      .map(([key, column]) => [
+        key,
+        sql`excluded.${sql.identifier(column.name)}`,
+      ]),
+  );
+}
 
 async function seedAreas() {
   for (const area of AREA_REGISTRY) {
@@ -14,9 +27,7 @@ async function seedAreas() {
       .values({ id: area.id, name: area.name })
       .onConflictDoUpdate({
         target: areas.id,
-        set: {
-          name: sql`excluded.name`,
-        },
+        set: excludedSet(areas, ["id"]),
       });
   }
 
@@ -32,23 +43,9 @@ async function seedChallenges() {
       .values({ ...event, createdAt: now, updatedAt: now })
       .onConflictDoUpdate({
         target: challengeEvents.id,
-        set: {
-          areaId: sql`excluded.area_id`,
-          albumEnabled: sql`excluded.album_enabled`,
-          cadence: sql`excluded.cadence`,
-          sortOrder: sql`excluded.sort_order`,
-          title: sql`excluded.title`,
-          description: sql`excluded.description`,
-          coverImage: sql`excluded.cover_image`,
-          routeImage: sql`excluded.route_image`,
-          routeTitle: sql`excluded.route_title`,
-          refDistanceKm: sql`excluded.ref_distance_km`,
-          rulesVersion: sql`excluded.rules_version`,
-          timeZone: sql`excluded.time_zone`,
-          disclaimer: sql`excluded.disclaimer`,
-          rulesText: sql`excluded.rules_text`,
-          updatedAt: now,
-        },
+        // createdAt keeps its first-seeded value; excluded.updated_at is the
+        // same `now` carried by the attempted insert.
+        set: excludedSet(challengeEvents, ["id", "createdAt"]),
       });
   }
 
@@ -58,22 +55,7 @@ async function seedChallenges() {
       .values(checkpoint)
       .onConflictDoUpdate({
         target: checkpoints.id,
-        set: {
-          eventId: sql`excluded.event_id`,
-          areaId: sql`excluded.area_id`,
-          seq: sql`excluded.seq`,
-          name: sql`excluded.name`,
-          intro: sql`excluded.intro`,
-          photoHint: sql`excluded.photo_hint`,
-          displayX: sql`excluded.display_x`,
-          displayY: sql`excluded.display_y`,
-          latitude: sql`excluded.latitude`,
-          longitude: sql`excluded.longitude`,
-          coordsSource: sql`excluded.coords_source`,
-          coordsVerified: sql`excluded.coords_verified`,
-          radiusMeters: sql`excluded.radius_meters`,
-          maxAccuracyMeters: sql`excluded.max_accuracy_meters`,
-        },
+        set: excludedSet(checkpoints, ["id"]),
       });
   }
 
