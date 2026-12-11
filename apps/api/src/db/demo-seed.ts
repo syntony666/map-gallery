@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { copyFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 import { and, eq, inArray, like, notInArray } from "drizzle-orm";
-import { isChallengeAlbumName } from "@map-gallery/shared";
+import { isChallengeAlbumName, UPLOADS_PREFIX } from "@map-gallery/shared";
 import { db, sqlite } from "./index";
 import {
   challengeRuns,
@@ -201,7 +201,7 @@ export async function seedDemo(options: {
         continue;
       }
 
-      const image = `/uploads/demo-${checkpoint.id}${path.extname(source)}`;
+      const image = `${UPLOADS_PREFIX}demo-${checkpoint.id}${path.extname(source)}`;
 
       await copyFile(source, uploadFilePath(image));
 

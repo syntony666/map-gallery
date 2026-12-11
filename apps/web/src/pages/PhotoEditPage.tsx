@@ -1,3 +1,4 @@
+import { isUploadedImage } from "@map-gallery/shared";
 import { useRef } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 import { Navigate, useNavigate, useParams } from "react-router";
@@ -125,12 +126,12 @@ export function PhotoEditPage() {
             label="圖片網址"
             type="text"
             required
-            disabled={form.image.startsWith("/uploads/")}
+            disabled={isUploadedImage(form.image)}
             value={form.image}
             onChange={(value) => updateField("image", value)}
           >
             <div className="mt-2 flex items-center gap-3">
-              {form.image.startsWith("/uploads/") ? (
+              {isUploadedImage(form.image) ? (
                 <Button
                   icon="bi-trash3"
                   label="清除照片"

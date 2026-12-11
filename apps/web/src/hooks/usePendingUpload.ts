@@ -1,3 +1,4 @@
+import { isUploadedImage } from "@map-gallery/shared";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { galleryStore } from "../stores/gallery.store";
 import { compressImage } from "../utils/image";
@@ -108,7 +109,7 @@ export function usePendingUpload() {
     const owned = ownedRef.current;
     ownedRef.current = savedImage;
 
-    if (owned && owned !== savedImage && owned.startsWith("/uploads/")) {
+    if (owned && owned !== savedImage && isUploadedImage(owned)) {
       await galleryStore.deleteUpload(owned);
     }
   }

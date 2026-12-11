@@ -1,5 +1,6 @@
 import { unlink } from "node:fs/promises";
 import path from "node:path";
+import { isUploadedImage } from "@map-gallery/shared";
 import { UPLOADS_DIR } from "./paths";
 
 export function uploadFilePath(name: string): string {
@@ -8,7 +9,7 @@ export function uploadFilePath(name: string): string {
 
 /** Removes the file behind an /uploads/ path; other URLs are left alone. */
 export async function removeUploadedImage(image: string): Promise<void> {
-  if (!image.startsWith("/uploads/")) {
+  if (!isUploadedImage(image)) {
     return;
   }
 

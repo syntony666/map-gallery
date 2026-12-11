@@ -8,6 +8,7 @@ import { Hono, type Context } from "hono";
 import {
   FRESH_FIX_WINDOW_MS,
   haversineMeters,
+  isUploadedImage,
   localDateString,
   monthKeyOf,
 } from "@map-gallery/shared";
@@ -157,7 +158,7 @@ function parseCheckInBody(
     return invalid("checkpointId must be a non-empty string.");
   }
 
-  if (!isNonEmptyString(image) || !image.startsWith("/uploads/")) {
+  if (!isNonEmptyString(image) || !isUploadedImage(image)) {
     return invalid("image must be an uploaded image path.");
   }
 

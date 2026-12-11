@@ -16,6 +16,7 @@ import type {
   UpdatePhotoRequest,
   UploadImageDataResponse,
 } from "@map-gallery/shared";
+import { isUploadedImage } from "@map-gallery/shared";
 
 import type {
   Area,
@@ -189,7 +190,7 @@ async function deleteUpload(
 ): Promise<void> {
   const name = image.split("/").pop();
 
-  if (!image.startsWith("/uploads/") || !name) {
+  if (!isUploadedImage(image) || !name) {
     return;
   }
 
