@@ -2,7 +2,7 @@ export const STORAGE_KEYS = {
   // Keep in sync with the inline bootstrap script in index.html.
   theme: "map-gallery:theme",
   adminToken: "map-gallery:adminToken",
-  viewOnly: "map-gallery:viewOnly",
+  viewOnly: "map-gallery:viewOnly:v2",
 } as const;
 
 /** Reads a key; returns null when storage is unavailable or missing. */

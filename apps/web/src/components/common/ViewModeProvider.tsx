@@ -4,7 +4,7 @@ import { ViewModeContext } from "../../hooks/useViewMode";
 import { readStorage, STORAGE_KEYS, writeStorage } from "../../utils/storage";
 
 function readStoredReadonly(): boolean {
-  return readStorage(STORAGE_KEYS.viewOnly) !== "0";
+  return readStorage(STORAGE_KEYS.viewOnly) === "1";
 }
 
 export function ViewModeProvider({ children }: { children: ReactNode }) {
