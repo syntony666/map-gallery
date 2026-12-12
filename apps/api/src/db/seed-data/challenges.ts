@@ -206,7 +206,7 @@ export const checkpointSeedData = [
     coordsSource: "google-maps",
     coordsVerified: true,
     radiusMeters: 150,
-    maxAccuracyMeters: 80,
+    maxAccuracyMeters: 300,
   },
   {
     id: "tw-lh-cp01",
