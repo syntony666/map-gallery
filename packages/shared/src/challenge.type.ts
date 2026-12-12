@@ -80,6 +80,8 @@ export type ChallengeEventDataResponse = {
   description: string | null;
   coverImage: string | null;
   routeImage: string | null;
+  /** Further images shown under routeImage, in order. */
+  extraRouteImages: string[];
   routeTitle: string | null;
   refDistanceKm: number | null;
   rulesVersion: number;

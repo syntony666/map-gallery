@@ -360,6 +360,7 @@ challengesRoute.get("/:eventId", (context) => {
     description: event.description,
     coverImage: event.coverImage,
     routeImage: event.routeImage,
+    extraRouteImages: [...(event.extraRouteImages ?? [])],
     routeTitle: event.routeTitle,
     refDistanceKm: event.refDistanceKm,
     rulesVersion: event.rulesVersion,

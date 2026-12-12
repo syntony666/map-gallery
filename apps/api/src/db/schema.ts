@@ -124,6 +124,10 @@ export const challengeEvents = sqliteTable("challenge_events", {
   description: text("description"),
   coverImage: text("cover_image"),
   routeImage: text("route_image"),
+  // Further images shown under routeImage in the same section, in order.
+  extraRouteImages: text("extra_route_images", { mode: "json" }).$type<
+    readonly string[]
+  >(),
   // Section label for the image block; defaults to 路線圖 on the page.
   routeTitle: text("route_title"),
   refDistanceKm: real("ref_distance_km"),

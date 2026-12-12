@@ -103,6 +103,14 @@ export function ChallengeEventPage() {
               {event.routeTitle}待上傳
             </div>
           )}
+          {event.extraRouteImages.map((image, index) => (
+            <img
+              key={image}
+              src={image}
+              alt={`${event.title}${event.routeTitle ?? "路線圖"} ${index + 2}`}
+              className="w-full rounded-md"
+            />
+          ))}
         </section>
       )}
 

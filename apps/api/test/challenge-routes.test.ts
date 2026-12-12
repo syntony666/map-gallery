@@ -12,7 +12,7 @@ import {
 import { beforeEach, describe, expect, it } from "vitest";
 import { app } from "../src/app";
 import { db } from "../src/db";
-import { collections } from "../src/db/schema";
+import { challengeEvents, collections } from "../src/db/schema";
 import { insertArea, insertCheckpoint, insertEvent, wipeAll } from "./fixtures";
 
 const CHECKPOINT_LAT = 25.0;
@@ -78,6 +78,22 @@ describe("challenge routes", () => {
     const response = await app.request("/api/v1/challenges/unknown");
     expect(response.status).toBe(404);
     expect(await errorCode(response)).toBe("CHALLENGE_NOT_FOUND");
+  });
+
+  it("GET /challenges/:eventId returns extra route images in order", async () => {
+    seedChallenge();
+    const empty = await app.request("/api/v1/challenges/test-monthly");
+    expect(((await empty.json()) as ChallengeEventDataResponse).extraRouteImages).toEqual([]);
+
+    db.update(challengeEvents)
+      .set({ extraRouteImages: ["/maps/a.webp", "/maps/b.webp"] })
+      .where(eq(challengeEvents.id, "test-monthly"))
+      .run();
+    const filled = await app.request("/api/v1/challenges/test-monthly");
+    expect(((await filled.json()) as ChallengeEventDataResponse).extraRouteImages).toEqual([
+      "/maps/a.webp",
+      "/maps/b.webp",
+    ]);
   });
 
   it("GET /challenges/:eventId/months/:monthKey 400s on a bad month key", async () => {
