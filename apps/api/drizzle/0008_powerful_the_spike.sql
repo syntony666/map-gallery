@@ -1,0 +1,1 @@
+ALTER TABLE `challenge_events` ADD `cadence` text DEFAULT 'monthly' NOT NULL;

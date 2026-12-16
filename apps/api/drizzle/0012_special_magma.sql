@@ -1,0 +1,1 @@
+ALTER TABLE `challenge_events` ADD `extra_route_images` text;

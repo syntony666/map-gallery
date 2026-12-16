@@ -1,0 +1,214 @@
+import type { CheckpointDataResponse } from "@map-gallery/shared";
+import { formatCheckpointSeq } from "@map-gallery/shared";
+import { useState } from "react";
+import { useParams } from "react-router";
+import { CheckpointSheet } from "../components/challenge/CheckpointSheet";
+import { MonthStatusBadge } from "../components/challenge/MonthStatusBadge";
+import { ShowcaseSection } from "../components/challenge/ShowcaseSection";
+import { Stamp } from "../components/challenge/Stamp";
+import { Button } from "../components/common/Button";
+import { Icon } from "../components/common/Icon";
+import { PageStatus } from "../components/common/PageStatus";
+import { TitleBar } from "../components/common/TitleBar";
+import { useAsyncData } from "../hooks/useAsyncData";
+import { useDelayedUnmount } from "../hooks/useDelayedUnmount";
+import { useDocumentTitle } from "../hooks/useDocumentTitle";
+import { challengeStore } from "../stores/challenge.store";
+import { eventMonthPath, monthKeyFor } from "../utils/challenge";
+import { CADENCE_COPY } from "../utils/challenge-cadence";
+import {
+  cardClassName,
+  cardSurfaceClassName,
+} from "../utils/ui-classes";
+
+export function ChallengeEventPage() {
+  const { eventId } = useParams();
+  const [sheetCheckpoint, setSheetCheckpoint] =
+    useState<CheckpointDataResponse | null>(null);
+  const mountedCheckpoint = useDelayedUnmount(sheetCheckpoint);
+  const { status, data, error, refresh } = useAsyncData(
+    () => challengeStore.getChallengeEvent(eventId ?? ""),
+    [eventId],
+  );
+
+  useDocumentTitle(data?.title ?? "當地挑戰");
+
+  if (!data) {
+    return (
+      <PageStatus
+        heading="當地挑戰"
+        error={status === "error" ? error : null}
+        errorTitle="無法載入挑戰"
+      />
+    );
+  }
+
+  const event = data;
+  const copy = CADENCE_COPY[event.cadence];
+  const monthPath = eventMonthPath(
+    event.areaId,
+    event.id,
+    monthKeyFor(event.timeZone),
+  );
+  const ctaLabel = copy.ctaLabel[event.currentMonthStatus];
+  const checkedById = new Map(
+    event.checkedCheckpoints.map((row) => [row.checkpointId, row.photo]),
+  );
+
+  return (
+    <main className="grid content-start gap-4 pb-8">
+      <TitleBar areaName={event.title} description={event.description ?? ""} />
+
+      <section className={cardClassName}>
+        <h2 className="flex items-center gap-2 font-semibold text-ink-strong">
+          <Icon name="flag" />
+          {copy.myChallengeHeading}
+        </h2>
+        <MonthStatusBadge
+          status={event.currentMonthStatus}
+          cadence={event.cadence}
+        />
+        {event.currentRun && (
+          <p className="text-sm text-ink-secondary">
+            已收集 {event.currentRun.stampCount}／{event.checkpoints.length}{" "}
+            章
+            {event.currentRun.status === "active"
+              ? copy.activeRunSuffix
+              : ""}
+          </p>
+        )}
+        {ctaLabel && (
+          <Button
+            to={monthPath}
+            label={ctaLabel}
+            iconEnd="arrow-right"
+            className="w-fit"
+          />
+        )}
+      </section>
+
+      {(event.routeImage || event.routeTitle) && (
+        <section className={`${cardSurfaceClassName} grid gap-2`}>
+          <h2 className="font-semibold text-ink-strong">
+            {event.routeTitle ?? "路線圖"}
+          </h2>
+          {event.routeImage ? (
+            <img
+              src={event.routeImage}
+              alt={`${event.title}${event.routeTitle ?? "路線圖"}`}
+              className="w-full rounded-md"
+            />
+          ) : (
+            <div className="flex h-40 items-center justify-center rounded-md border border-dashed border-line text-sm text-ink-muted">
+              {event.routeTitle}待上傳
+            </div>
+          )}
+          {event.extraRouteImages.map((image, index) => (
+            <img
+              key={image}
+              src={image}
+              alt={`${event.title}${event.routeTitle ?? "路線圖"} ${index + 2}`}
+              className="w-full rounded-md"
+            />
+          ))}
+        </section>
+      )}
+
+      <section className={`${cardSurfaceClassName} grid gap-2 text-sm`}>
+        <h2 className="font-semibold text-ink-strong">玩法</h2>
+        <ul className="grid gap-1 text-ink-secondary">
+          {(event.rulesText
+            ? event.rulesText.split("\n")
+            : copy.defaultRules(event.checkpoints.length)
+          ).map((rule) => (
+            <li key={rule}>・{rule}</li>
+          ))}
+        </ul>
+        {event.refDistanceKm && (
+          <p className="text-xs text-ink-muted">
+            <Icon name="bicycle" className="mr-1" />
+            參考里程約 {event.refDistanceKm} 公里・打卡證明到訪與拍照，不代表完成里程
+          </p>
+        )}
+      </section>
+
+      <section className="grid gap-2">
+        <h2 className="px-1 font-semibold text-ink-strong">
+          {event.checkpoints.length} 個打卡點
+        </h2>
+        <ol className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {event.checkpoints.map((checkpoint) => {
+            const checked = checkedById.has(checkpoint.id);
+
+            return (
+              <li key={checkpoint.id} className="min-w-0">
+                <button
+                  type="button"
+                  onClick={() => setSheetCheckpoint(checkpoint)}
+                  className="glass flex h-full w-full flex-col items-start gap-1.5
+                    rounded-md p-3 text-left shadow-sm transition hover:shadow-md"
+                >
+                  <span className="flex w-full items-center justify-between">
+                    <span className="text-xs font-semibold text-ink-muted">
+                      {formatCheckpointSeq(checkpoint.seq)}
+                    </span>
+                    {!checked && checkpoint.latitude === null && (
+                      <Icon
+                        name="exclamation-triangle"
+                        className="text-ink-muted"
+                      />
+                    )}
+                  </span>
+                  <span className="line-clamp-2 min-h-10 text-sm font-semibold text-ink-strong">
+                    {checkpoint.name}
+                  </span>
+                  <Stamp
+                    eventId={event.id}
+                    seq={checkpoint.seq}
+                    lit={checked}
+                    className="mx-auto mt-auto aspect-square w-28 object-contain"
+                  />
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+
+      {copy.showShowcase && <ShowcaseSection event={event} />}
+
+      {event.disclaimer && (
+        <p className="px-1 text-xs leading-relaxed text-ink-muted">
+          <Icon name="exclamation-triangle" className="mr-1" />
+          {event.disclaimer}
+        </p>
+      )}
+
+      <Button
+        ghost
+        label="重置挑戰"
+        icon="arrow-repeat"
+        className="w-fit justify-self-end"
+        onClick={() => {
+          challengeStore.resetChallenge(event.id).then(refresh);
+        }}
+      />
+
+      {mountedCheckpoint && (
+        <CheckpointSheet
+          event={event}
+          checkpoint={mountedCheckpoint}
+          stampedPhoto={checkedById.get(mountedCheckpoint.id)}
+          blockedReason={
+            event.currentMonthStatus === "completed"
+              ? copy.monthCompletedText
+              : null
+          }
+          exiting={!sheetCheckpoint}
+          onClose={() => setSheetCheckpoint(null)}
+          onDone={refresh}
+        />
+      )}
+    </main>
+  );
+}

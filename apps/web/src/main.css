@@ -1,0 +1,318 @@
+@import "tailwindcss";
+/* terra palette from sakulime-ui; seeds live under :root[data-theme="terra"]
+   in index.html. Transparency stays local to each component. */
+@import "@sakulime-ui/theme/terra.css";
+
+/* Semantic hooks onto the sakulime variables so utilities like
+   `text-primary` / `bg-page` resolve at runtime. --color-fill and
+   --color-ink-faint are local ramp steps mixed from the same seeds to
+   cover the quiet fills and faintest ink the theme leaves open. */
+@theme {
+  /* Kill Tailwind's entire default palette; terra semantic tokens below
+     are the only colors utilities can resolve. transparent/current stay
+     (they are keywords, not palette colors) for the img alt-text pattern. */
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentcolor;
+  --color-page: var(--sl-bg);
+  --color-surface: var(--sl-surface);
+  --color-line: var(--sl-border);
+  --color-fill: color-mix(in srgb, var(--sl-secondary) 75%, var(--sl-surface));
+  --color-ink: var(--sl-text);
+  --color-ink-strong: var(--sl-text-strong);
+  --color-ink-secondary: var(--sl-text-secondary);
+  --color-ink-muted: var(--sl-text-muted);
+  --color-ink-faint: color-mix(in srgb, var(--sl-text) 45%, transparent);
+  --color-ink-invert: var(--sl-text-invert);
+  --color-accent: var(--sl-text-accent);
+  --color-primary: var(--sl-primary);
+  --color-primary-fg: var(--sl-primary-fg);
+  --color-primary-bg: var(--sl-primary-bg);
+  --color-secondary: var(--sl-secondary);
+  --color-secondary-fg: var(--sl-secondary-fg);
+  --color-secondary-bg: var(--sl-secondary-bg);
+  --color-ok: var(--sl-ok);
+  --color-warn: var(--sl-warn);
+  --color-danger: var(--sl-danger);
+  /* Fixed dark chrome (photo viewers) — never flips with color-scheme. */
+  --color-night: #242019;
+  --color-night-fg: #f4efe8;
+}
+
+/* The shared frosted-glass surface: mostly-solid warm fill over a
+   hairline edge, backdrop blur underneath. 60% fill keeps a hint of
+   the map bleeding through without competing with the content on top.
+   Floaters pair it with shadow-lg, in-flow cards with shadow-sm. */
+@utility glass {
+  background: color-mix(in srgb, var(--color-fill) 60%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-line) 60%, transparent);
+  /* Keep unprefixed — the minifier adds -webkit- for Safari but drops
+     the standard property when both are written by hand. */
+  backdrop-filter: blur(8px) saturate(150%);
+}
+
+/* Barely-there glass for toolbars and other low-chrome bars — over a
+   flat page background a heavy fill just reads as a solid panel, so
+   this tier is only a light tint plus the hairline edge. */
+@utility glass-thin {
+  background: color-mix(in srgb, var(--color-fill) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-line) 45%, transparent);
+  backdrop-filter: blur(4px) saturate(120%);
+}
+
+/* Keep alt text hidden while an image is loading or broken; it still
+   reaches assistive technology. */
+img {
+  color: transparent;
+}
+
+/* Shimmer behind loading images; the loaded image paints over it.
+   transform-based so it composites on the GPU instead of repainting
+   every frame. img-error stops the sweep for broken images. */
+.img-loading {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  background: var(--color-fill);
+}
+
+.img-loading::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 30%,
+    color-mix(in srgb, var(--color-surface) 55%, transparent) 50%,
+    transparent 70%
+  );
+  transform: translateX(-100%);
+  animation: img-shimmer 1.4s ease-in-out infinite;
+}
+
+.img-loading img {
+  position: relative;
+}
+
+.img-error::before {
+  display: none;
+}
+
+@keyframes img-shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .img-loading::before {
+    display: none;
+  }
+}
+
+:root {
+  --map-land: #f6f1e7;
+  --map-boundary: #57534e;
+  --map-sea: #9ecdda;
+  --region-color: #4a4a4a;
+  --region-stroke: #232323;
+}
+
+/* Dark mode is only a color-scheme flip — every --sl-* seed in terra.css
+   already carries its dark half behind light-dark(). Map chrome vars
+   need explicit dark values, so they ride the same attribute. */
+:root[data-mode="dark"] {
+  color-scheme: dark;
+  --map-land: #2e2b26;
+  --map-boundary: #b0a89c;
+  --map-sea: #101f28;
+  --region-color: #d4d0ca;
+  --region-stroke: #dcd8d2;
+}
+
+/* Regions with an inline --region-color get a matching rim by default;
+   an explicit --region-stroke still wins. */
+.map-region[style] {
+  --region-stroke: var(--region-color);
+}
+
+/* Flex body that scrolls within a bounded parent (floating cards). */
+.scroll-body {
+  min-height: 0;
+  flex: 1 1 0%;
+  overflow-y: auto;
+}
+
+/* Optically align the inline description icon with adjacent text. */
+.desc-icon {
+  position: relative;
+  top: -0.1em;
+  margin-right: 0.4em;
+}
+
+.map-viewport {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+}
+
+.map-stage {
+  height: 100%;
+  overflow: hidden;
+}
+
+.map-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+  /* Lifts the island off the sea like an acrylic slab. Applied to the svg
+     element, not the island group — CSS filters misrender on transformed
+     SVG nodes in Chromium. */
+  filter: drop-shadow(0 8px 16px rgb(20 60 80 / 0.22));
+}
+
+.map-canvas__land-fill {
+  fill: var(--map-land);
+  stroke: var(--map-land);
+  stroke-width: 6;
+}
+
+.map-region__fill {
+  fill: color-mix(in srgb, var(--region-color) 40%, transparent);
+  pointer-events: all;
+  cursor: pointer;
+  transition: fill 160ms ease;
+}
+
+.map-region__stroke {
+  fill: none;
+  stroke: var(--map-boundary);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+  transition:
+    stroke 160ms ease,
+    stroke-width 160ms ease;
+}
+
+.map-region:hover .map-region__fill,
+.map-region:focus-visible .map-region__fill,
+.map-region.is-active .map-region__fill {
+  fill: color-mix(in srgb, var(--region-color) 70%, transparent);
+}
+
+.map-region:hover .map-region__stroke,
+.map-region:focus-visible .map-region__stroke,
+.map-region.is-active .map-region__stroke {
+  stroke: var(--region-stroke);
+  stroke-width: 2px;
+}
+
+/* Bright inner edge on the emphasized tile — clipped to the region so it
+   reads as the lit rim of an acrylic pane. */
+.map-region__rim {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.55);
+  stroke-width: 2.5px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+:root[data-mode="dark"] .map-svg {
+  filter: drop-shadow(0 8px 16px rgb(0 0 0 / 0.55));
+}
+
+:root[data-mode="dark"] .map-region__rim {
+  stroke: rgb(255 255 255 / 0.18);
+}
+
+.map-page {
+  height: 100dvh;
+  overflow: hidden;
+  width: 100dvw;
+  margin: -1.5rem 0 -1.5rem calc(50% - 50dvw);
+  padding-top: env(safe-area-inset-top);
+  padding-right: env(safe-area-inset-right);
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
+  background:
+    radial-gradient(
+      circle at 50% 42%,
+      rgb(255 255 255 / 0.14),
+      transparent 45%
+    ),
+    url("/map-sea.webp") center / contain repeat,
+    var(--map-sea);
+}
+
+:root[data-mode="dark"] .map-page {
+  background:
+    linear-gradient(rgb(16 31 40 / 0.88), rgb(16 31 40 / 0.88)),
+    url("/map-sea.webp") center / contain repeat,
+    var(--map-sea);
+}
+
+.map-svg :focus {
+  outline: none;
+}
+
+/* Quiet global paint transitions: anything that only repaints eases
+   instead of snapping, so hover, selection, disabled, and data-theme
+   swaps all soften at once. The pan-zoom viewport is excluded —
+   svg-pan-zoom writes its transform every frame and a tween there
+   would lag the drag. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Kept in @layer base so utility classes like transition-all and
+     duration-300 still win on the elements that carry them — unlayered
+     this shorthand would clobber every Tailwind transition utility. */
+  @layer base {
+    *:not(.svg-pan-zoom_viewport, .svg-pan-zoom_viewport *) {
+      transition:
+        background-color 160ms ease,
+        border-color 160ms ease,
+        color 160ms ease,
+        outline-color 160ms ease,
+        fill 160ms ease,
+        stroke 160ms ease,
+        opacity 160ms ease,
+        box-shadow 160ms ease,
+        transform 160ms ease;
+    }
+  }
+
+  /* Mount animation for floating chrome (FloatingCard + toasts).
+     Adding .overlay-exit swaps the animation name, replaying it as
+     the exit keyframes — declared after .overlay-enter so the name
+     longhand wins at equal specificity. */
+  .overlay-enter {
+    animation: overlay-in 180ms ease-out;
+  }
+
+  .overlay-exit {
+    animation-name: overlay-out;
+    animation-timing-function: ease-in;
+  }
+
+  @keyframes overlay-in {
+    from {
+      opacity: 0;
+      translate: 0 8px;
+    }
+  }
+
+  @keyframes overlay-out {
+    to {
+      opacity: 0;
+      translate: 0 8px;
+    }
+  }
+
+  /* Route changes ride the default view-transition crossfade, tuned
+     down to match the rest of the chrome. */
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 200ms;
+  }
+}

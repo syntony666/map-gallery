@@ -1,0 +1,34 @@
+{
+  "name": "map-gallery",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev --workspace=@map-gallery/web\" \"npm run dev --workspace=@map-gallery/api\"",
+    "dev:web": "npm run dev --workspace=@map-gallery/web",
+    "dev:api": "npm run dev --workspace=@map-gallery/api",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "db:generate": "npm run db:generate --workspace=@map-gallery/api",
+    "db:migrate": "npm run db:migrate --workspace=@map-gallery/api",
+    "db:seed": "npm run db:seed --workspace=@map-gallery/api",
+    "db:seed:demo": "npm run db:seed:demo --workspace=@map-gallery/api",
+    "init": "npm run db:migrate && npm run db:seed && npm run build",
+    "prepare:production": "npm run typecheck && npm run build && npm run db:migrate",
+    "start": "npm run start --workspace=@map-gallery/api"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  },
+  "allowScripts": {
+    "better-sqlite3@13.0.3": true,
+    "esbuild@0.28.2": true,
+    "fsevents@2.3.3": true,
+    "es5-ext": false,
+    "esbuild@0.18.20": true,
+    "esbuild@0.25.12": true
+  }
+}

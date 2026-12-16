@@ -1,0 +1,24 @@
+.collection-item {
+  box-sizing: border-box;
+  cursor: pointer;
+  border: 0 solid transparent;
+  padding: 0;
+  background-clip: content-box;
+  transition:
+    border-width 0.1s ease,
+    padding 0.1s ease;
+}
+
+@media (hover: hover) {
+  .collection-item:hover {
+    border: 2px solid var(--color-line);
+    padding: 2px;
+    background-color: var(--color-surface);
+  }
+}
+
+.collection-item:active {
+  border: 2px solid var(--color-line);
+  padding: 2px;
+  background-color: var(--color-surface);
+}

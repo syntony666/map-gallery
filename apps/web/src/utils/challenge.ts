@@ -1,0 +1,67 @@
+import type {
+  ChallengeMonthStatus,
+  ChallengeRunStatus,
+} from "@map-gallery/shared";
+import { localDateString, monthKeyOf } from "@map-gallery/shared";
+import type { IconName } from "../components/common/Icon";
+
+/** Island-wide events (areaId null) route under /challenges directly. */
+export function eventPath(areaId: string | null, eventId: string): string {
+  return areaId
+    ? `/area/${areaId}/challenges/${eventId}`
+    : `/challenges/${eventId}`;
+}
+
+export function eventMonthPath(
+  areaId: string | null,
+  eventId: string,
+  monthKey: string,
+): string {
+  return `${eventPath(areaId, eventId)}/months/${monthKey}`;
+}
+
+/** Month key (YYYY-MM) of `now` in the event's own time zone. */
+export function monthKeyFor(timeZone: string, now = new Date()): string {
+  return monthKeyOf(localDateString(now, timeZone));
+}
+
+export function monthKeyLabel(monthKey: string): string {
+  const [year, month] = monthKey.split("-");
+
+  return `${year} 年 ${Number(month)} 月`;
+}
+
+/**
+ * crypto.randomUUID needs a secure context; plain HTTP on a LAN address
+ * only guarantees crypto.getRandomValues.
+ */
+export function newClientToken(): string {
+  if (typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+
+  return Array.from(bytes, (byte) =>
+    byte.toString(16).padStart(2, "0"),
+  ).join("");
+}
+
+export const MONTH_STATUS_UI: Record<
+  ChallengeMonthStatus,
+  { icon: IconName; label: string }
+> = {
+  not_started: { icon: "flag", label: "本月尚未開始挑戰" },
+  in_progress: { icon: "bicycle", label: "進行中" },
+  retry_ready: { icon: "arrow-repeat", label: "上次未完成・可隨時再試" },
+  completed: { icon: "check-circle", label: "本月已完成" },
+  expired: { icon: "clock", label: "當月未完成" },
+  not_joined: { icon: "calendar3", label: "未參與" },
+  unavailable: { icon: "lock", label: "尚未開放" },
+};
+
+export const RUN_STATUS_LABEL: Record<ChallengeRunStatus, string> = {
+  active: "進行中",
+  completed: "已完成",
+  expired: "未完成",
+};

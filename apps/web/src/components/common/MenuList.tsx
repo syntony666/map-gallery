@@ -1,0 +1,79 @@
+import type { ReactNode } from "react";
+import type { MenuRow, MenuSection } from "../../types/menu.type";
+import { Icon } from "./Icon";
+import type { IconName } from "./Icon";
+
+type MenuHeadingProps = {
+  title: ReactNode;
+  titleIcon?: IconName;
+};
+
+/** Heading row of a menu: optional icon + title. Render it outside the
+    scrollable row area so it stays put while rows scroll. */
+export function MenuHeading({ title, titleIcon }: MenuHeadingProps) {
+  return (
+    <h2 className="py-2 px-2 text-base font-semibold text-ink-strong">
+      {titleIcon && (
+        <Icon name={titleIcon} className="mr-1.5 text-ink-secondary" />
+      )}
+      {title}
+    </h2>
+  );
+}
+
+type MenuListProps = {
+  sections: MenuSection[];
+  /** Thin rules between rows (long lists like the region menu). */
+  dividers?: boolean;
+  /** Fires when an enabled row is picked, before its own onClick. */
+  onSelect?: (row: MenuRow) => void;
+};
+
+/** The one menu list: RegionList-style rows shared by every menu. Group
+    boundaries get the deeper group rule (outer divide); row rules, when
+    `dividers` is on, stay lighter — a boundary never gets both. */
+export function MenuList({ sections, dividers, onSelect }: MenuListProps) {
+  return (
+    <div className="divide-y divide-line/40">
+      {sections.map((section) => (
+        <div
+          key={section.id}
+          className={dividers ? "divide-y divide-line/20 py-1" : "py-1"}
+        >
+          {section.rows.map((row) => (
+            <button
+              key={row.id}
+              type="button"
+              disabled={row.disabled}
+              onClick={() => {
+                if (row.disabled) return;
+                onSelect?.(row);
+                row.onClick?.();
+              }}
+              className={[
+                "flex min-h-11 w-full items-center justify-between gap-3 px-2",
+                "rounded text-left text-sm transition-colors",
+                "disabled:cursor-not-allowed disabled:opacity-50",
+                row.selected
+                  ? "bg-fill/70 font-medium text-ink-strong"
+                  : row.danger
+                    ? "text-danger hover:bg-danger/20"
+                    : "text-ink hover:bg-fill/50",
+              ].join(" ")}
+            >
+              <span className="flex min-w-0 items-center gap-2.5">
+                {row.icon && <Icon name={row.icon} className="text-lg" />}
+                <span className="truncate">{row.label}</span>
+              </span>
+              {row.meta && (
+                <span className="shrink-0 text-xs text-ink-faint">
+                  {row.meta}
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
